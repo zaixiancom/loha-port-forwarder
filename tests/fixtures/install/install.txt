@@ -1,0 +1,144 @@
+$ loha-install --non-interactive
+
+Install Prechecks
+  [PASS] Running as root
+  [PASS] Python: 3.11.2 meets >= 3.11
+  [PASS] Dependency: python3 found
+  [PASS] Dependency: ip found
+  [PASS] Dependency: nft found
+  [PASS] Dependency: sysctl found
+  [PASS] Dependency: systemctl found
+  [PASS] Asset: package:install.py found
+  [PASS] Asset: package:cli.py found
+  [PASS] Asset: package:loader.py found
+  [PASS] Asset: package:startup.py found
+  [PASS] Asset: locale:en_US.toml found
+  [PASS] Asset: locale:zh_CN.toml found
+  [PASS] Asset: keys:loha-release-2026.allowed_signers found
+  [PASS] Asset: keys:loha-release-2026.fingerprint found
+  [PASS] Asset: keys:revoked found
+  [PASS] Capabilities: the LOHA table loads and reads back (kernel 6.12.0, nftables v1.0.8)
+  [PASS] systemd: unit-file listing succeeded
+All prechecks passed.
+Detected upstream firewall target: firewalld.service
+Installation files are in place.
+exit status: 0
+-- host
+active: firewalld.service loha.service
+enabled: firewalld.service loha.service
+LOHA table: present
+-- files
++ d 0700 etc/.loha-locks
++ f 0600 etc/.loha-locks/control.lock
++ d 0700 etc/loha
++ d 0700 etc/loha/history
++ f 0600 etc/loha/loha.conf
+    | EXTERNAL_IFS="eth0"
+    | LISTEN_IPS="203.0.113.10"
+    | DEFAULT_SNAT_IP="203.0.113.10"
+    | LAN_IFS="eth1"
+    | LAN_NETS="192.168.10.0/24"
+    | HAIRPIN_EXCLUDE_NETS=""
+    | PROTECTION_MODE="both"
+    | PROTECTED_NETS=""
+    | ENABLE_HAIRPIN="on"
+    | ENABLE_WAN_TO_WAN="off"
+    | ENABLE_EGRESS_SNAT="off"
+    | EGRESS_NETS=""
+    | ENABLE_TCPMSS_CLAMP="off"
+    | ENABLE_STRICT_LAN_VALIDATION="off"
+    | INTERNAL_IFS=""
+    | TRUSTED_INTERNAL_NETS=""
+    | COUNTER_MODE="minimal"
+    | ENABLE_CONFIG_HISTORY="on"
+    | ENABLE_UPDATE_CHECK="off"
+    | UPDATE_FALLBACK_URL=""
+    | RP_FILTER_MODE="system"
+    | CONNTRACK_MODE="system"
+    | CONNTRACK_TARGET_MAX=""
+    | LOCALE="en_US"
++ f 0600 etc/loha/rules.conf
++ d 0755 etc/modprobe.d
++ d 0755 etc/sysctl.d
++ d 0755 prefix
++ d 0755 prefix/bin
++ f 0755 prefix/bin/loha
+    | #!/bin/sh
+    | # Managed by LOHA Port Forwarder: LOHA replaces and removes this file. Delete this line to keep LOHA from touching it.
+    | PATH=/usr/sbin:/usr/bin:/sbin:/bin; export PATH
+    | unset PYTHON PYTHONPATH PYTHONHOME PYTHONUSERBASE PYTHONSTARTUP PYTHONWARNINGS
+    | exec <python> -I -S <root>/prefix/lib/loha-port-forwarder/loha/startup.py loha.cli "$@"
++ f 0755 prefix/bin/loha-install
+    | #!/bin/sh
+    | # Managed by LOHA Port Forwarder: LOHA replaces and removes this file. Delete this line to keep LOHA from touching it.
+    | PATH=/usr/sbin:/usr/bin:/sbin:/bin; export PATH
+    | unset PYTHON PYTHONPATH PYTHONHOME PYTHONUSERBASE PYTHONSTARTUP PYTHONWARNINGS
+    | exec <python> -I -S <root>/prefix/lib/loha-port-forwarder/loha/startup.py loha.install "$@"
++ d 0755 prefix/lib
++ d 0755 prefix/lib/loha-port-forwarder
++ d 0755 prefix/lib/loha-port-forwarder/loha
+    (a copy of the source tree: same entries)
++ d 0755 prefix/libexec
++ d 0755 prefix/libexec/loha
++ f 0755 prefix/libexec/loha/loader.sh
+    | #!/bin/sh
+    | # Managed by LOHA Port Forwarder: LOHA replaces and removes this file. Delete this line to keep LOHA from touching it.
+    | PATH=/usr/sbin:/usr/bin:/sbin:/bin; export PATH
+    | unset PYTHON PYTHONPATH PYTHONHOME PYTHONUSERBASE PYTHONSTARTUP PYTHONWARNINGS
+    | exec <python> -I -S <root>/prefix/lib/loha-port-forwarder/loha/startup.py loha.loader "$@"
++ d 0755 prefix/share
++ d 0755 prefix/share/loha
++ d 0755 prefix/share/loha/keys
+    (a copy of the source tree: same entries)
++ d 0755 prefix/share/loha/locales
+    (a copy of the source tree: same entries)
++ d 0700 run
++ d 0700 run/loha
++ f 0600 run/loha/loha_debug.nft
++ f 0600 run/loha/nft_drift.json
++ d 0755 systemd
++ f 0644 systemd/loha.service
+    | # Managed by LOHA Port Forwarder: LOHA replaces and removes this file. Delete this line to keep LOHA from touching it.
+    | [Unit]
+    | Description=LOHA Port Forwarder (nftables engine)
+    | After=network.target
+    | 
+    | [Service]
+    | Type=oneshot
+    | RuntimeDirectory=loha
+    | RuntimeDirectoryMode=0700
+    | RuntimeDirectoryPreserve=yes
+    | ExecStart=<root>/prefix/libexec/loha/loader.sh reconcile
+    | ExecReload=<root>/prefix/libexec/loha/loader.sh reconcile
+    | ExecStop=<root>/prefix/libexec/loha/loader.sh stop
+    | RemainAfterExit=yes
+    | TimeoutStartSec=30min
+    | TimeoutStopSec=90s
+    | 
+    | [Install]
+    | WantedBy=multi-user.target
++ d 0755 systemd/loha.service.d
++ f 0644 systemd/loha.service.d/host.conf
+    | # Managed by LOHA Port Forwarder: LOHA replaces and removes this file. Delete this line to keep LOHA from touching it.
+    | # Written by the LOHA installer for this host; uninstall removes it.
+    | [Unit]
+    | After=firewalld.service
+-- commands
+nft -f - (timeout 30s)
+nft delete table ip loha_probe_<random> (timeout 30s)
+nft --version (timeout 10s)
+nft list tables ip (timeout 30s)
+nft -f - (timeout 30s)
+nft --json list table ip loha_probe_<random> (timeout 30s)
+nft delete table ip loha_probe_<random> (timeout 30s)
+nft --version (timeout 10s)
+systemctl --version (timeout 10s)
+systemctl list-unit-files
+systemctl is-active --quiet firewalld.service
+systemctl daemon-reload
+systemctl enable loha.service
+systemctl reload-or-restart loha.service (no time limit)
+systemctl is-enabled loha.service
+systemctl is-active --quiet loha.service
+systemctl is-active --quiet loha.service (timeout 10s)
+systemctl is-enabled loha.service

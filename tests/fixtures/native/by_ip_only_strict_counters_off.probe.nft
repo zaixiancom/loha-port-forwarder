@@ -1,0 +1,115 @@
+define EXTERNAL_IF = "eth0"
+define EXTERNAL_IFS = { "eth0" }
+define DEFAULT_SNAT_IP = 203.0.113.10
+define LAN_IFS = { "br0" }
+
+table ip loha_probe_golden {
+    map dnat_rules {
+        type inet_proto . inet_service : ipv4_addr . inet_service
+    }
+
+    set dnat_bindings {
+        type inet_proto . inet_service . ipv4_addr . inet_service
+    }
+
+    map dnat_rules_by_ip {
+        type ipv4_addr . inet_proto . inet_service : ipv4_addr . inet_service
+        elements = {
+            203.0.113.11 . tcp . 8443 : 192.168.10.22 . 443,
+        }
+    }
+
+    set dnat_bindings_by_ip {
+        type ipv4_addr . inet_proto . inet_service . ipv4_addr . inet_service
+        elements = {
+            203.0.113.11 . tcp . 8443 . 192.168.10.22 . 443,
+        }
+    }
+
+    set listen_ips {
+        type ipv4_addr
+        elements = {
+            203.0.113.10,
+            203.0.113.11,
+        }
+    }
+
+    set protected_backend_hosts {
+        type ipv4_addr
+        elements = {
+            192.168.10.22,
+        }
+    }
+
+    set lan_nets {
+        type ipv4_addr
+        flags interval
+        elements = {
+            192.168.10.0/24,
+        }
+    }
+
+    counter foreign_dnat {
+        packets 0 bytes 0
+    }
+
+    counter strict_drop {
+        packets 0 bytes 0
+    }
+
+    chain port_forwarding {
+        # DNAT TCP traffic for one listen address using the address/protocol/service map
+        meta l4proto tcp dnat ip addr . port to ip daddr . meta l4proto . th dport map @dnat_rules_by_ip
+        # DNAT UDP traffic for one listen address using the address/protocol/service map
+        meta l4proto udp dnat ip addr . port to ip daddr . meta l4proto . th dport map @dnat_rules_by_ip
+    }
+
+    chain prerouting {
+        ip daddr @listen_ips fib daddr type local jump port_forwarding
+    }
+    chain prerouting_hook {
+        type nat hook prerouting priority -128; policy accept;
+        ip version 5 jump prerouting
+    }
+
+    chain output {
+        ip daddr @listen_ips fib daddr type local jump port_forwarding
+    }
+    chain output_hook {
+        type nat hook output priority -128; policy accept;
+        ip version 5 jump output
+    }
+
+    chain postrouting {
+        # Regular LAN Internet access to primary WAN egress NAT
+        ip saddr @lan_nets oifname $EXTERNAL_IF snat to $DEFAULT_SNAT_IP
+    }
+    chain postrouting_hook {
+        type nat hook postrouting priority 99; policy accept;
+        ip version 5 jump postrouting
+    }
+
+    chain forward {
+        # Drop invalid packets arriving from an external interface
+        iifname $EXTERNAL_IFS ct state invalid drop
+        # Drop invalid packets leaving to the WAN: they skip NAT and would leak LAN addresses
+        oifname $EXTERNAL_IF ct state invalid drop
+        # Drop TCP packets leaving to the WAN that start a new conntrack entry without a SYN: loose tracking picks up the middle of a connection it lost, and egress NAT could join it to a client again after its mapping was revoked
+        oifname $EXTERNAL_IF ct state new tcp flags & (fin|syn|rst|ack) != syn drop
+        ct state established,related accept
+        iifname $LAN_IFS ip saddr 0.0.0.0 ip daddr 255.255.255.255 udp sport 68 udp dport 67 accept
+        # Drop spoofed LAN source addresses arriving from an external interface
+        iifname $EXTERNAL_IFS ip saddr @lan_nets drop
+        # Allow new flows whose DNAT matches a LOHA mapping
+        ct status dnat meta l4proto { tcp, udp } ct original ip daddr . ct original protocol . ct original proto-dst . ct reply ip saddr . ct reply proto-src @dnat_bindings_by_ip accept
+        iifname $LAN_IFS ip saddr @lan_nets oifname $EXTERNAL_IF accept
+        # Count and drop flows another program DNATed into the protected range
+        iifname $EXTERNAL_IFS ct status dnat counter name foreign_dnat drop
+        # Strict mode: drop every other new flow from an external interface
+        iifname $EXTERNAL_IFS counter name strict_drop drop
+    }
+    chain forward_hook {
+        type filter hook forward priority -5; policy accept;
+        ip version 5 jump forward
+    }
+}

@@ -1,0 +1,292 @@
+#!/bin/sh
+# Download a LOHA Debian package and its signature and verify them. This installs nothing and never calls sudo.
+#
+# Run it as your ordinary user, and only after checking that the copy from the official website and the copy from
+# the platform you name are byte for byte the same. Everything it relies on afterwards must also agree between those
+# two places: the latest version, the release key, the revocation lists, and the package digest. Nothing runs until
+# the last line, so a download cut short does nothing.
+set -eu
+
+# The official website's verification directory.
+SITE=https://loha.zaixian.com/verify
+# The official platforms, one per line: the name for --platform, the address of a file in the repository with {ref}
+# and {path} to fill in, and the address of a release file with {version} and {file} to fill in.
+PLATFORMS='
+github https://raw.githubusercontent.com/zaixiancom/loha-port-forwarder/{ref}/{path} https://github.com/zaixiancom/loha-port-forwarder/releases/download/v{version}/{file}
+'
+# Size limits in bytes: the package, and each of the other files.
+DEB_LIMIT=67108864
+TEXT_LIMIT=1048576
+
+fail() {
+  printf 'ERROR: %s\n' "$1" >&2
+  exit 1
+}
+
+usage() {
+  echo "usage: sh get.txt --platform NAME [--version X.Y.Z] [--dir DIRECTORY] [--accept-key FINGERPRINT]" >&2
+  printf '%s\n' "platforms:$(printf '%s\n' "$PLATFORMS" | while read -r name rest; do [ -z "$name" ] || printf ' %s' "$name"; done)" >&2
+  exit 2
+}
+
+# Replace the first {name} in a template with a value.
+fill() {
+  printf '%s' "${1%%"{$2}"*}$3${1#*"{$2}"}"
+}
+
+# Only curl: it can keep every request and redirect on HTTPS, which GNU Wget does only for recursive downloads. -q,
+# first, keeps the user's .curlrc out.
+fetch() {
+  curl -q -fsSL --proto '=https' --proto-redir '=https' --max-filesize "$3" -o "$2" "$1" || fail "cannot download $1"
+  # Before 8.4.0, curl enforces --max-filesize only when the server sends a Content-Length, so check the size again.
+  [ "$(wc -c < "$2")" -le "$3" ] || fail "$1 is larger than $3 bytes"
+}
+
+# Fetch the same file from the official website and from the platform.
+fetch_pair() {
+  fetch "$SITE/$1" "$work/site.$4" "$TEXT_LIMIT"
+  fetch "$(fill "$(fill "$raw" ref "$2")" path "$3")" "$work/platform.$4" "$TEXT_LIMIT"
+}
+
+# Fetch the pair and require the two to be the same bytes.
+fetch_both() {
+  fetch_pair "$@"
+  cmp -s -- "$work/site.$4" "$work/platform.$4" || fail "$5 differs between the official website and $platform"
+}
+
+valid_version() {
+  case $1 in
+    *[!0-9.]* | .* | *. | *..*) return 1 ;;
+  esac
+  [ "$(printf '%s' "$1" | tr -cd . | wc -c)" -eq 2 ]
+}
+
+# The identity whose key signs a version.
+release_identity() {
+  case $1 in
+    *) echo loha-release-2026 ;;
+  esac
+}
+
+# The installed keys are trusted only when root alone controls their path, by the same rules as
+# release/verify/verify-tag.txt: from / down, no level is a symbolic link, and each is owned by root and not
+# writable by group or others, except that a sticky directory such as /tmp may be passed through.
+check_level() {
+  [ -e "$1" ] || [ -L "$1" ] || fail "$1 does not exist"
+  [ ! -L "$1" ] || fail "$1 is a symbolic link"
+  if [ "$2" = file ]; then [ -f "$1" ] || fail "$1 is not a regular file"; else [ -d "$1" ] || fail "$1 is not a directory"; fi
+  info=$(stat -c "%u %a" -- "$1") || fail "cannot read the owner and mode of $1"
+  [ "${info% *}" -eq 0 ] || [ "${info% *}" -eq "$owner" ] || fail "$1 is not owned by root"
+  sticky=
+  if [ $((0${info#* } & 022)) -ne 0 ]; then
+    [ "$2" = through ] && [ $((0${info#* } & 01000)) -ne 0 ] || fail "$1 is writable by group or others"
+    sticky=yes
+  fi
+}
+
+# Succeed when grep with the arguments after the file finds no line of it. grep exits 2 when it cannot read the
+# file, and that must not pass as finding nothing.
+no_match() {
+  file=$1
+  shift
+  status=0
+  grep -q "$@" "$file" || status=$?
+  [ "$status" -le 1 ] || fail "cannot read $file"
+  [ "$status" -eq 1 ]
+}
+
+check_keys_dir() {
+  level= rest=${keys#/}
+  check_level / through
+  while [ -n "$rest" ]; do
+    level=$level/${rest%%/*}
+    case $rest in */*) rest=${rest#*/} ;; *) rest= ;; esac
+    if [ -n "$rest" ] && [ -z "$sticky" ]; then check_level "$level" through; else check_level "$level" directory; fi
+  done
+}
+
+# Take the key from the installed keys when they hold it. Otherwise take it from the official website and from the
+# platform's tag of this version, which must agree; when keys are installed but lack this identity, the key set has
+# changed and the user must confirm the new key. Every revocation list read names identities that are refused.
+choose_key() {
+  owner=0
+  keys=/usr/share/loha-port-forwarder/keys
+  [ -e "$keys" ] || [ -L "$keys" ] || keys=/usr/local/share/loha/keys
+  installed= changed=
+  if [ -e "$keys" ] || [ -L "$keys" ]; then
+    check_keys_dir
+    check_level "$keys/revoked" file
+    cp -- "$keys/revoked" "$work/revoked.installed"
+    if [ -e "$keys/$identity.allowed_signers" ] || [ -L "$keys/$identity.allowed_signers" ]; then
+      installed=yes
+    else
+      changed=yes
+    fi
+  fi
+  if [ -n "$installed" ]; then
+    check_level "$keys/$identity.allowed_signers" file
+    check_level "$keys/$identity.fingerprint" file
+    cp -- "$keys/$identity.allowed_signers" "$work/signers"
+    cp -- "$keys/$identity.fingerprint" "$work/fingerprint"
+  else
+    fetch_both "keys/$identity.allowed_signers.txt" "v$version" "release/keys/$identity.allowed_signers" signers \
+      "the release key $identity"
+    fetch_both "keys/$identity.fingerprint.txt" "v$version" "release/keys/$identity.fingerprint" fingerprint \
+      "the fingerprint of the release key $identity"
+    mv -- "$work/site.signers" "$work/signers"
+    mv -- "$work/site.fingerprint" "$work/fingerprint"
+  fi
+  # The default branch, not the tag: an old tag cannot list an identity revoked after it.
+  fetch "$SITE/keys/revoked.txt" "$work/revoked.site" "$TEXT_LIMIT"
+  fetch "$(fill "$(fill "$raw" ref main)" path release/keys/revoked)" "$work/revoked.platform" "$TEXT_LIMIT"
+  for list in "$work"/revoked.*; do
+    no_match "$list" -E "^[[:space:]]*$identity[[:space:]]*\$" || fail "the release key $identity has been revoked"
+  done
+}
+
+# The same checks as release/verify/verify-tag.txt: one allowed_signers line for the identity, an Ed25519 key, and a
+# published fingerprint that is well formed and equals the key's.
+check_key() {
+  fingerprint=$(cat -- "$work/fingerprint")
+  case $fingerprint in
+    SHA256:*) digest_part=${fingerprint#SHA256:} ;;
+    *) digest_part= ;;
+  esac
+  case $digest_part in
+    *[!ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/]*) digest_part= ;;
+  esac
+  [ "${#digest_part}" -eq 43 ] || fail "FINGERPRINT is not a SHA256 key fingerprint"
+  [ "$(grep -c "" "$work/signers")" -eq 1 ] || fail "the allowed_signers file must hold exactly one key"
+  read -r signer key_type key rest < "$work/signers" || :
+  [ "$signer" = "$identity" ] || fail "allowed_signers names $signer, not $identity"
+  [ "$key_type" = ssh-ed25519 ] || fail "allowed_signers does not hold an ssh-ed25519 key"
+  printf "ssh-ed25519 %s\n" "$key" > "$work/release.pub"
+  listing=$(ssh-keygen -E sha256 -lf "$work/release.pub") || fail "cannot compute the fingerprint of the allowed_signers key"
+  listing=${listing#* }
+  [ "${listing%% *}" = "$fingerprint" ] || fail "release-key fingerprint mismatch"
+  printf "%s ssh-ed25519 %s\n" "$identity" "$key" > "$work/allowed_signers"
+}
+
+shell_word() {
+  case $1 in
+    *[!A-Za-z0-9._/+-]*) printf "'%s'" "$(printf '%s' "$1" | sed "s/'/'\\\\''/g")" ;;
+    *) printf '%s' "$1" ;;
+  esac
+}
+
+main() {
+  PATH=/usr/sbin:/usr/bin:/sbin:/bin
+  LC_ALL=C
+  export PATH LC_ALL
+  umask 077
+  platform= version= dir= accept=
+  while [ "$#" -gt 0 ]; do
+    case $1 in
+      --platform | --version | --dir | --accept-key)
+        [ "$#" -ge 2 ] || usage
+        # An empty value must not fall back to the default as if the option had not been given.
+        [ -n "$2" ] || { printf 'ERROR: %s needs a value\n' "$1" >&2; usage; }
+        case $1 in
+          --platform) platform=$2 ;;
+          --version) version=$2 ;;
+          --dir) dir=$2 ;;
+          --accept-key) accept=$2 ;;
+        esac
+        shift 2
+        ;;
+      *) printf 'ERROR: unknown argument: %s\n' "$1" >&2; usage ;;
+    esac
+  done
+  [ "$(id -u)" -ne 0 ] || fail "run this as your ordinary user, not as root; it installs nothing"
+  [ -n "$platform" ] || usage
+  entry=
+  case $platform in
+    *[!a-z0-9-]*) ;;
+    *) entry=$(printf '%s\n' "$PLATFORMS" | grep -E "^$platform " | head -n 1) || : ;;
+  esac
+  [ -n "$entry" ] || { printf 'ERROR: unknown platform: %s\n' "$platform" >&2; usage; }
+  release=${entry##* }
+  raw=${entry#* }
+  raw=${raw%% *}
+  case $SITE in https://*) ;; *) fail "this copy of the downloader does not name the official website" ;; esac
+  # Each tool with the Debian package that has it; one that is missing would otherwise fail a check later.
+  for tool in curl:curl ssh-keygen:openssh-client dpkg-deb:dpkg sha256sum:coreutils cmp:diffutils; do
+    command -v "${tool%%:*}" > /dev/null || fail "${tool%%:*} is not installed; install it with: sudo apt install ${tool#*:}"
+  done
+  work=$(mktemp -d /tmp/loha-get.XXXXXX)
+  trap 'rm -rf -- "$work"' EXIT
+  trap 'exit 130' HUP INT TERM
+  HOME=$work
+  export HOME
+
+  # The latest version unless one is named; the two places must agree, so neither alone can hold back or roll back.
+  if [ -z "$version" ]; then
+    fetch_pair latest.txt main release/verify/latest latest
+    if ! cmp -s -- "$work/site.latest" "$work/platform.latest"; then
+      site_latest=$(cat -- "$work/site.latest")
+      platform_latest=$(cat -- "$work/platform.latest")
+      # Two versions are what the minutes between publishing on the platform and on the website look like.
+      ! valid_version "$site_latest" || ! valid_version "$platform_latest" || [ "$site_latest" = "$platform_latest" ] \
+        || fail "the latest version is $site_latest on the official website and $platform_latest on $platform; a new release may be being published: retry in about 10 minutes, or name a version with --version"
+      fail "the latest version differs between the official website and $platform"
+    fi
+    version=$(cat -- "$work/site.latest")
+    agreed="the latest on the official website and on $platform"
+  else
+    agreed="as requested"
+  fi
+  valid_version "$version" || fail "not a version: $version"
+  identity=$(release_identity "$version")
+  deb=loha-port-forwarder_${version}_all.deb
+  [ -n "$dir" ] || { dir=loha-port-forwarder-$version; [ ! -e "$dir" ] || fail "$dir already exists; name another one with --dir"; }
+  [ ! -e "$dir" ] || [ -d "$dir" ] || fail "$dir is not a directory"
+  for file in "$dir/$deb" "$dir/$deb.sig"; do
+    [ ! -e "$file" ] && [ ! -L "$file" ] || fail "$file already exists"
+  done
+
+  choose_key
+  check_key
+  if [ -n "$changed" ] && [ "$accept" != "$fingerprint" ]; then
+    printf '%s\n' "The release key for LOHA $version is $identity, which the keys installed on this host do not hold." >&2
+    printf '%s\n' "Its fingerprint, the same on the official website and on $platform, is $fingerprint." >&2
+    printf '%s\n' "Check it against the fingerprint the official website publishes, then rerun with --accept-key $fingerprint" >&2
+    exit 1
+  fi
+  [ -z "$accept" ] || [ "$accept" = "$fingerprint" ] || fail "--accept-key $accept is not the fingerprint of $identity, $fingerprint"
+
+  fetch "$(fill "$(fill "$release" version "$version")" file "$deb")" "$work/$deb" "$DEB_LIMIT"
+  fetch "$(fill "$(fill "$release" version "$version")" file "$deb.sig")" "$work/$deb.sig" "$TEXT_LIMIT"
+  ssh-keygen -Y verify -f "$work/allowed_signers" -I "$identity" -n loha-release-deb -s "$work/$deb.sig" \
+    < "$work/$deb" > /dev/null || fail "package signature verification failed"
+  # A validly signed package of another version under this file name must not pass.
+  [ "$(dpkg-deb -f "$work/$deb" Package)" = loha-port-forwarder ] && [ "$(dpkg-deb -f "$work/$deb" Version)" = "$version" ] \
+    || fail "the package is not loha-port-forwarder $version"
+  # The website's digest does not depend on the key, so a package signed with a stolen key still fails here.
+  fetch "$SITE/v$version/SHA256SUMS.txt" "$work/sums" "$TEXT_LIMIT"
+  # No pipeline: a failed sha256sum or awk must stop here, not leave an empty digest that an empty listing equals.
+  digest=$(sha256sum < "$work/$deb") || fail "cannot compute the SHA-256 of $deb"
+  digest=${digest%% *}
+  case $digest in *[!0-9a-f]*) digest= ;; esac
+  [ "${#digest}" -eq 64 ] || fail "sha256sum printed no SHA-256 digest for $deb"
+  listed=$(awk -v name="  $deb" 'substr($0, 65) == name { print substr($0, 1, 64) }' "$work/sums") \
+    || fail "cannot read the SHA256SUMS.txt of the official website"
+  [ -n "$listed" ] || fail "the SHA256SUMS.txt of the official website does not list $deb"
+  case $listed in *[!0-9a-f]*) listed= ;; esac
+  [ "${#listed}" -eq 64 ] || fail "the SHA256SUMS.txt line for $deb is not one SHA-256 digest"
+  [ "$listed" = "$digest" ] || fail "the SHA-256 of $deb is not the one the official website lists for $version"
+
+  # apt reads a local package as its unprivileged _apt user where it can, so what this makes is readable by all.
+  [ -e "$dir" ] || { mkdir -p -- "$dir"; chmod 0755 -- "$dir"; }
+  chmod 0644 -- "$work/$deb" "$work/$deb.sig"
+  mv -- "$work/$deb" "$work/$deb.sig" "$dir/"
+  case $dir in /* | ./* | ../*) path=$dir/$deb ;; *) path=./$dir/$deb ;; esac
+  printf '%s\n' "Verified: $dir/$deb"
+  printf '%s\n' "Version: $version, $agreed"
+  printf '%s\n' "Signed by: $identity, $fingerprint"
+  printf '%s\n' "SHA-256: $digest, as the official website lists it"
+  echo "Install it, then configure and start LOHA, with:"
+  printf '%s\n' "  sudo apt install $(shell_word "$path")"
+  echo "  sudo loha setup"
+}
+
+main "$@"

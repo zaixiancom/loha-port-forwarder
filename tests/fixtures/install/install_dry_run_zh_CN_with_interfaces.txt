@@ -1,0 +1,97 @@
+$ loha-install --non-interactive --dry-run --config <root>/config.conf
+
+安装前检查
+  [通过] 当前以 root 身份运行
+  [通过] Python：3.11.2 满足 >= 3.11
+  [通过] 依赖：已找到 python3
+  [通过] 依赖：已找到 ip
+  [通过] 依赖：已找到 nft
+  [通过] 依赖：已找到 sysctl
+  [通过] 依赖：已找到 systemctl
+  [通过] 资源：已找到 package:install.py
+  [通过] 资源：已找到 package:cli.py
+  [通过] 资源：已找到 package:loader.py
+  [通过] 资源：已找到 package:startup.py
+  [通过] 资源：已找到 locale:en_US.toml
+  [通过] 资源：已找到 locale:zh_CN.toml
+  [通过] 资源：已找到 keys:loha-release-2026.allowed_signers
+  [通过] 资源：已找到 keys:loha-release-2026.fingerprint
+  [通过] 资源：已找到 keys:revoked
+  [通过] systemd：查询 unit files 成功
+  [通过] Dry-run 模式：不会实际应用任何变更
+所有前置检查均已通过。
+检测到的上游防火墙目标：firewalld.service
+[dry-run] 未实际写入文件系统
+[dry-run] 执行 mkdir -p <root>/prefix/bin
+[dry-run] 执行 mkdir -p <root>/prefix/libexec/loha
+[dry-run] 执行 mkdir -p <root>/prefix/lib
+[dry-run] 执行 mkdir -p <root>/prefix/share/loha
+[dry-run] 执行 mkdir -p <root>/prefix/share/loha
+[dry-run] 执行 mkdir -p <root>/systemd
+[dry-run] 执行 mkdir -p <root>/prefix/lib/loha-port-forwarder
+[dry-run] 复制 <source>/src/loha -> <root>/prefix/lib/loha-port-forwarder/loha
+[dry-run] 复制 <source>/locales -> <root>/prefix/share/loha/locales
+[dry-run] 复制 <source>/release/keys -> <root>/prefix/share/loha/keys
+[dry-run] 写入 <root>/prefix/bin/loha
+#!/bin/sh
+# Managed by LOHA Port Forwarder: LOHA replaces and removes this file. Delete this line to keep LOHA from touching it.
+PATH=/usr/sbin:/usr/bin:/sbin:/bin; export PATH
+unset PYTHON PYTHONPATH PYTHONHOME PYTHONUSERBASE PYTHONSTARTUP PYTHONWARNINGS
+exec <python> -I -S <root>/prefix/lib/loha-port-forwarder/loha/startup.py loha.cli "$@"
+[dry-run] 写入 <root>/prefix/libexec/loha/loader.sh
+#!/bin/sh
+# Managed by LOHA Port Forwarder: LOHA replaces and removes this file. Delete this line to keep LOHA from touching it.
+PATH=/usr/sbin:/usr/bin:/sbin:/bin; export PATH
+unset PYTHON PYTHONPATH PYTHONHOME PYTHONUSERBASE PYTHONSTARTUP PYTHONWARNINGS
+exec <python> -I -S <root>/prefix/lib/loha-port-forwarder/loha/startup.py loha.loader "$@"
+[dry-run] 写入 <root>/prefix/bin/loha-install
+#!/bin/sh
+# Managed by LOHA Port Forwarder: LOHA replaces and removes this file. Delete this line to keep LOHA from touching it.
+PATH=/usr/sbin:/usr/bin:/sbin:/bin; export PATH
+unset PYTHON PYTHONPATH PYTHONHOME PYTHONUSERBASE PYTHONSTARTUP PYTHONWARNINGS
+exec <python> -I -S <root>/prefix/lib/loha-port-forwarder/loha/startup.py loha.install "$@"
+[dry-run] 写入 <root>/systemd/loha.service
+# Managed by LOHA Port Forwarder: LOHA replaces and removes this file. Delete this line to keep LOHA from touching it.
+[Unit]
+Description=LOHA Port Forwarder (nftables engine)
+After=network.target
+
+[Service]
+Type=oneshot
+RuntimeDirectory=loha
+RuntimeDirectoryMode=0700
+RuntimeDirectoryPreserve=yes
+ExecStart=<root>/prefix/libexec/loha/loader.sh reconcile
+ExecReload=<root>/prefix/libexec/loha/loader.sh reconcile
+ExecStop=<root>/prefix/libexec/loha/loader.sh stop
+RemainAfterExit=yes
+TimeoutStartSec=30min
+TimeoutStopSec=90s
+
+[Install]
+WantedBy=multi-user.target
+[dry-run] 执行 mkdir -p <root>/etc/loha
+[dry-run] 执行 mkdir -p <root>/etc/loha/history
+[dry-run] 执行 mkdir -p <root>/etc/sysctl.d
+[dry-run] 执行 mkdir -p <root>/etc/modprobe.d
+[dry-run] 执行 mkdir -p <root>/systemd/loha.service.d
+[dry-run] 执行 touch <root>/etc/loha/rules.conf
+[dry-run] 写入 <root>/systemd/loha.service.d/host.conf
+# Managed by LOHA Port Forwarder: LOHA replaces and removes this file. Delete this line to keep LOHA from touching it.
+# Written by the LOHA installer for this host; uninstall removes it.
+[Unit]
+After=firewalld.service
+[dry-run] 执行 systemctl daemon-reload
+[dry-run] 执行 systemctl enable loha.service
+[dry-run] 执行 systemctl reload-or-restart loha.service
+安装文件已就位。
+exit status: 0
+-- host
+active: firewalld.service
+enabled: firewalld.service
+LOHA table: absent
+-- files
+(no change)
+-- commands
+systemctl list-unit-files
+systemctl is-active --quiet firewalld.service

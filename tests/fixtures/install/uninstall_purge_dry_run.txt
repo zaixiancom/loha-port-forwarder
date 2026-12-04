@@ -1,0 +1,38 @@
+$ loha-install --uninstall --purge --non-interactive --dry-run
+Uninstall plan (dry run; nothing will be changed):
+  - Stop and disable loha.service and remove the nftables table ip loha_port_forwarder; port forwarding and LOHA forward filtering stop immediately.
+  - Remove the LOHA program files, the loha.service unit and its drop-in directory loha.service.d.
+  - No LOHA kernel tuning files are present.
+  - Runtime values that LOHA set, such as net.ipv4.ip_forward, rp_filter, and nf_conntrack_max, stay in effect until reboot; the conntrack hash size stays until the nf_conntrack module is reloaded or the host reboots. LOHA does not record or restore the values from before installation.
+  - Permanently delete the user data in <root>/etc/loha (loha.conf, rules.conf, history/).
+  - Delete the lock directory <root>/etc/.loha-locks once the uninstall has released its lock, unless another process still holds a lock in it.
+[dry-run] systemctl stop loha.service
+[dry-run] systemctl disable loha.service
+[dry-run] nft destroy table ip loha_port_forwarder
+[dry-run] remove <root>/etc/loha
+[dry-run] remove <root>/etc/modprobe.d/loha-conntrack.conf
+[dry-run] remove <root>/etc/sysctl.d/90-loha-forwarding.conf
+[dry-run] remove <root>/etc/sysctl.d/90-loha-conntrack.conf
+[dry-run] remove <root>/run/loha/loha_debug.nft
+[dry-run] remove <root>/prefix/bin/loha
+[dry-run] remove <root>/prefix/libexec/loha/loader.sh
+[dry-run] remove <root>/systemd/loha.service
+[dry-run] remove <root>/systemd/loha.service.d/host.conf
+[dry-run] remove <root>/prefix/libexec/loha if empty
+[dry-run] remove <root>/systemd/loha.service.d if empty
+[dry-run] systemctl daemon-reload
+[dry-run] remove <root>/run/loha
+[dry-run] remove <root>/prefix/bin/loha-install
+[dry-run] remove <root>/prefix/share/loha
+[dry-run] remove <root>/prefix/lib/loha-port-forwarder
+[dry-run] remove <root>/etc/.loha-locks
+[dry-run] filesystem changes were not applied
+exit status: 0
+-- host
+active: firewalld.service loha.service
+enabled: firewalld.service loha.service
+LOHA table: present
+-- files
+(no change)
+-- commands
+nft -c -f - (timeout 10s)

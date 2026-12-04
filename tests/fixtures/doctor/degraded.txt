@@ -1,0 +1,61 @@
+$ loha doctor
+[PASS] Dependency check: python3 is available
+[FAIL] Dependency check: missing nft
+[FAIL] Dependency check: missing ip
+[WARN] Control-plane runtime check: runtime synchronization is not proven
+  sync reason: apply_unrecorded
+[WARN] No completed apply is recorded since the service last started, reloaded or stopped; run 'loha reload'
+[PASS] Capability check: no missing capability recorded since boot
+[PASS] Config check: loha.conf is valid
+[PASS] Rules check: rules.conf is valid
+[FAIL] Systemd check: missing systemctl
+[PASS] Runtime sysctl check: net.ipv4.ip_forward=1
+[PASS] Runtime sysctl check: net.ipv4.conf.all.rp_filter=0
+[PASS] Runtime sysctl check: net.ipv4.conf.default.rp_filter=0
+[FAIL] nft runtime check: missing nft
+[WARN] Listener conflict check: local listeners overlap with exposed ports
+  tcp 8080
+[PASS] Exposure check: open ports by listen address: 203.0.113.10: tcp 8080
+[PASS] Protection check: exposed backends only
+[PASS] Runtime binding check: external binding uses configured values
+  EXTERNAL_IFS=eth0
+[PASS] Runtime binding check: listener binding uses configured values
+  LISTEN_IPS=203.0.113.10 DEFAULT_SNAT_IP=203.0.113.10
+[PASS] Address check: no external address is dynamic
+[WARN] IPv6 check: IPv6 forwarding is on, and the IPv6 addresses and routes of the internal interfaces cannot be read, so whether they are reachable from outside is not checked
+  Missing 'ip' command; cannot read IPv6 addresses and routes
+[FAIL] Renderer check: rules render failed
+  unable to determine whether nft table ip loha_port_forwarder exists
+[PASS] rp_filter config check: system mode is coherent
+[PASS] rp_filter runtime check: effective runtime state is coherent
+  default=0, all=0; eth0=0(eff=0), eth1=0(eff=0)
+[PASS] Conntrack config check: system mode is coherent
+Doctor summary: 5 fail, 4 warn
+exit status: 1
+$ loha doctor --json
+{"ok": false, "result": {"category": "doctor_report", "code": "report"}, "schema_version": 2, "summary": {"exit_code": 1, "fail": 5, "pass": 15, "text": "Doctor summary: 5 fail, 4 warn", "warn": 4}}
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "pass", "summary": "Dependency check: python3 is available", "summary_key": "doctor.dependency.available", "values": {"binary": "python3"}}
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "fail", "summary": "Dependency check: missing nft", "summary_key": "doctor.dependency.missing", "values": {"binary": "nft"}}
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "fail", "summary": "Dependency check: missing ip", "summary_key": "doctor.dependency.missing", "values": {"binary": "ip"}}
+{"detail": "sync reason: apply_unrecorded", "detail_key": "doctor.control.runtime_unsynced_detail", "hint": "", "hint_key": "", "level": "warn", "summary": "Control-plane runtime check: runtime synchronization is not proven", "summary_key": "doctor.control.runtime_unsynced", "values": {"reason": "apply_unrecorded"}}
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "warn", "summary": "No completed apply is recorded since the service last started, reloaded or stopped; run 'loha reload'", "summary_key": "doctor.control.runtime_reason_apply_unrecorded", "values": {}}
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "pass", "summary": "Capability check: no missing capability recorded since boot", "summary_key": "doctor.capability.none", "values": {}}
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "pass", "summary": "Config check: loha.conf is valid", "summary_key": "doctor.config.valid", "values": {}}
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "pass", "summary": "Rules check: rules.conf is valid", "summary_key": "doctor.rules.valid", "values": {}}
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "fail", "summary": "Systemd check: missing systemctl", "summary_key": "doctor.systemd.missing_systemctl", "values": {}}
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "pass", "summary": "Runtime sysctl check: net.ipv4.ip_forward=1", "summary_key": "doctor.runtime_sysctl.ip_forward_ok", "values": {}}
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "pass", "summary": "Runtime sysctl check: net.ipv4.conf.all.rp_filter=0", "summary_key": "doctor.runtime_sysctl.rp_all_ok", "values": {"current": "0"}}
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "pass", "summary": "Runtime sysctl check: net.ipv4.conf.default.rp_filter=0", "summary_key": "doctor.runtime_sysctl.rp_default_ok", "values": {"current": "0"}}
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "fail", "summary": "nft runtime check: missing nft", "summary_key": "doctor.nft.missing_binary", "values": {}}
+{"detail": "tcp 8080", "detail_key": "doctor.listener.conflict_detail", "hint": "", "hint_key": "", "level": "warn", "summary": "Listener conflict check: local listeners overlap with exposed ports", "summary_key": "doctor.listener.conflict", "values": {"conflicts": "tcp 8080"}}
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "pass", "summary": "Exposure check: open ports by listen address: 203.0.113.10: tcp 8080", "summary_key": "doctor.exposure.summary", "values": {"count": 1, "exposure": "203.0.113.10: tcp 8080"}}
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "pass", "summary": "Protection check: exposed backends only", "summary_key": "doctor.protection.backends", "values": {}}
+{"detail": "EXTERNAL_IFS=eth0", "detail_key": "doctor.runtime_binding.external_explicit_detail", "hint": "", "hint_key": "", "level": "pass", "summary": "Runtime binding check: external binding uses configured values", "summary_key": "doctor.runtime_binding.external_explicit", "values": {"external_ifs": "eth0"}}
+{"detail": "LISTEN_IPS=203.0.113.10 DEFAULT_SNAT_IP=203.0.113.10", "detail_key": "doctor.runtime_binding.listener_explicit_detail", "hint": "", "hint_key": "", "level": "pass", "summary": "Runtime binding check: listener binding uses configured values", "summary_key": "doctor.runtime_binding.listener_explicit", "values": {"default_snat_ip": "203.0.113.10", "listen_ips": "203.0.113.10"}}
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "pass", "summary": "Address check: no external address is dynamic", "summary_key": "doctor.dynamic.none", "values": {}}
+{"detail": "Missing 'ip' command; cannot read IPv6 addresses and routes", "detail_key": "", "hint": "", "hint_key": "", "level": "warn", "summary": "IPv6 check: IPv6 forwarding is on, and the IPv6 addresses and routes of the internal interfaces cannot be read, so whether they are reachable from outside is not checked", "summary_key": "doctor.ipv6.exposure_unreadable", "values": {}}
+{"detail": "unable to determine whether nft table ip loha_port_forwarder exists", "detail_key": "", "hint": "", "hint_key": "", "level": "fail", "summary": "Renderer check: rules render failed", "summary_key": "doctor.renderer.fail", "values": {}}
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "pass", "summary": "rp_filter config check: system mode is coherent", "summary_key": "doctor.rpfilter.config.system_coherent", "values": {}}
+{"detail": "default=0, all=0; eth0=0(eff=0), eth1=0(eff=0)", "detail_key": "", "hint": "", "hint_key": "", "level": "pass", "summary": "rp_filter runtime check: effective runtime state is coherent", "summary_key": "doctor.rpfilter.runtime.coherent", "values": {}}
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "pass", "summary": "Conntrack config check: system mode is coherent", "summary_key": "doctor.conntrack.config.system_coherent", "values": {}}
+exit status: 1

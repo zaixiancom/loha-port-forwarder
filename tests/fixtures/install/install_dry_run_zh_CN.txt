@@ -1,0 +1,32 @@
+$ loha-install --non-interactive --dry-run --config <root>/config.conf
+
+安装前检查
+  [通过] 当前以 root 身份运行
+  [通过] Python：3.11.2 满足 >= 3.11
+  [通过] 依赖：已找到 python3
+  [通过] 依赖：已找到 ip
+  [通过] 依赖：已找到 nft
+  [通过] 依赖：已找到 sysctl
+  [通过] 依赖：已找到 systemctl
+  [通过] 资源：已找到 package:install.py
+  [通过] 资源：已找到 package:cli.py
+  [通过] 资源：已找到 package:loader.py
+  [通过] 资源：已找到 package:startup.py
+  [通过] 资源：已找到 locale:en_US.toml
+  [通过] 资源：已找到 locale:zh_CN.toml
+  [通过] 资源：已找到 keys:loha-release-2026.allowed_signers
+  [通过] 资源：已找到 keys:loha-release-2026.fingerprint
+  [通过] 资源：已找到 keys:revoked
+  [通过] systemd：查询 unit files 成功
+  [通过] Dry-run 模式：不会实际应用任何变更
+所有前置检查均已通过。
+ERROR: iface list must not be empty
+exit status: 1
+-- host
+active: firewalld.service
+enabled: firewalld.service
+LOHA table: absent
+-- files
+(no change)
+-- commands
+systemctl list-unit-files

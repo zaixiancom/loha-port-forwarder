@@ -1,0 +1,171 @@
+External Interface
+Choose the single external interface used as the entry surface.
+ 1. eth0 (recommended)
+ 2. eth9
+Enter a number to choose, or press Enter for 1: 2
+External Address Handling
+Choose fixed external addresses, or let the mappings follow the addresses on eth9.
+ 1. Fixed: list the external addresses (when they do not change)
+ 2. Dynamic: follow the addresses on eth9 (for DHCP, PPPoE and other changing addresses)
+Enter a number to choose, or press Enter for 1: 7
+Invalid choice.
+Enter a number to choose, or press Enter for 1: 1
+External IPv4 Addresses Used for Exposure
+Enter one or more external IPv4 addresses used for exposure, separated by commas.
+ 1. 198.51.100.10 (current)
+ 2. 198.51.100.11 (current)
+Enter comma-separated menu numbers, or enter values directly (198.51.100.10,198.51.100.11): 198.51.100.11,198.51.100.10
+Primary External IP
+Choose the primary external IP used for default egress SNAT.
+ 1. 198.51.100.11 (recommended)
+ 2. 198.51.100.10
+Enter a number to choose, or press Enter for 1: 2
+Internal Interfaces
+Choose the internal interfaces managed by LOHA.
+ 1. eth0
+ 2. eth1 (current)
+ 3. eth2
+ 4. eth3
+Enter comma-separated numbers (eth1): 4
+Internal Networks
+Enter one or more IPv4 CIDRs for the managed internal networks.
+cidr,cidr [192.168.10.0/24]: not-a-cidr
+ERROR: invalid IPv4 CIDR: not-a-cidr
+cidr,cidr [192.168.10.0/24]: 10.30.0.0/24
+Protection Scope
+Choose what LOHA should protect from direct WAN access.
+ 1. Exposed backends only
+ 2. Protected networks
+ 3. Exposed backends and protected networks (recommended)
+ 4. All destinations (strict mode; drops other programs' forwarding)
+Enter a number to choose, or press Enter for 3: 2
+Protected Networks
+Enter "auto" to protect the private parts of the internal networks (recommended; follows later LAN_NETS changes), or the IPv4 CIDRs to protect.
+auto or cidr,cidr [auto]: 10.30.0.0/25
+Hairpin NAT
+Internal clients that connect to an external address on a mapped port are forwarded to the backend either way. Enabled, LOHA rewrites their source address to this host's, so clients in the backend's own network get the replies too. Disabled, only clients that reach the backend through this host from another network can connect.
+ 1. Enable (recommended)
+ 2. Disable
+Enter a number to choose, or press Enter for 1: 2
+Default Egress NAT
+Decide whether LOHA manages default egress SNAT for internal networks.
+ 1. Enable
+ 2. Disable (recommended)
+Enter a number to choose, or press Enter for 2: 1
+Egress NAT Networks
+Enter the IPv4 CIDRs that should use LOHA-managed default egress SNAT.
+cidr,cidr [10.30.0.0/24]: 10.30.0.128/25
+Advanced Settings
+Use the recommended advanced settings, or adjust them manually.
+ 1. Use recommended settings (recommended)
+ 2. Adjust manually
+Enter a number to choose, or press Enter for 1: 2
+Allow WAN-to-WAN Forwarding
+Enable this only when external clients must use port forwarding on this gateway's exposure address to reach services on other external hosts. Most deployments can leave this disabled.
+ 1. Enable
+ 2. Disable (recommended)
+Enter a number to choose, or press Enter for 2: 1
+Automatic TCP MSS Adjustment
+Enable this when PMTU black holes are a risk; LOHA will adjust WAN egress TCP MSS to avoid stalled connections.
+ 1. Enable
+ 2. Disable (recommended)
+Enter a number to choose, or press Enter for 2: 1
+Rule Counters
+Choose how many nft rule counters to keep for troubleshooting and traffic observation.
+ 1. Off
+ 2. Minimal (important rules only) (recommended)
+ 3. All rules
+Enter a number to choose, or press Enter for 2: 3
+Strict Internal Source Validation
+Drop internal traffic early when its source address does not match the expected trusted networks. Enable this only when you know which interfaces and IPv4 CIDRs should be trusted.
+ 1. Enable
+ 2. Disable (recommended)
+Enter a number to choose, or press Enter for 2: 1
+Interfaces to Validate
+Choose the internal interfaces that should use strict source validation.
+ 1. eth3 (current)
+Enter comma-separated numbers (eth3): 1
+Trusted Source Networks
+Enter the trusted IPv4 CIDRs allowed on those interfaces. Sources outside these ranges will be dropped early.
+cidr,cidr [10.30.0.0/24]: 10.30.0.0/24
+Advanced NAT Support (rp_filter)
+Hairpin NAT and WAN-to-WAN forwarding may require a different rp_filter handling mode. Choose how LOHA should manage rp_filter.
+ 1. Keep system defaults (recommended)
+ 2. Loose (managed interfaces only)
+Enter a number to choose, or press Enter for 1: 2
+Connection Capacity Tuning (conntrack)
+Choose how LOHA manages concurrent connection capacity and conntrack tuning.
+ 1. Keep system defaults (recommended)
+ 2. [Conservative] 65k concurrent connections (better for low-memory systems)
+ 3. [Standard] 262k concurrent connections (fits most deployments)
+ 4. [High] 1,048k concurrent connections (better for high-memory gateways)
+ 5. [Custom] Enter the maximum concurrent connections manually
+Enter a number to choose, or press Enter for 1: 5
+Maximum Concurrent Connections
+Enter a maximum concurrent connection target from 1 to 1,048,576. This writes nf_conntrack_max.
+integer: 200000
+Network Topology
+  External interface: eth9
+  External IPv4 addresses used for exposure: 198.51.100.11,198.51.100.10
+  Primary external IP: 198.51.100.10
+  Internal interfaces: eth3
+  Internal networks: 10.30.0.0/24
+  External interface binding: compatible now via the configured single-interface binding
+  Exposure address binding: compatible now via the configured external IP list used for exposure
+
+Exposure and Protection
+  Protection scope: protected networks
+  Protected networks (set explicitly): 10.30.0.0/25
+  Hairpin NAT: disabled
+
+Default Egress NAT
+  Managed by LOHA: enabled
+  Networks: 10.30.0.128/25
+  Default egress source IP: 198.51.100.10
+
+Advanced Settings
+  WAN-to-WAN forwarding: on
+  Automatic TCP MSS adjustment: on
+  Rule counters: all
+  Strict internal source validation: on
+  Interfaces to validate: eth3
+  Trusted source networks: 10.30.0.0/24
+  rp_filter handling: loose_scoped
+  Connection capacity tuning: custom
+  Maximum concurrent connections: 200000
+
+Confirm Configuration
+Choose how to proceed.
+ 1. Confirm (recommended)
+ 2. Back to network topology
+ 3. Back to exposure and protection
+ 4. Back to default egress NAT
+ 5. Back to advanced settings
+ 0. Cancel
+Enter a number to choose, or press Enter for 1: 1
+--- outcome ---
+CONNTRACK_MODE=custom
+CONNTRACK_TARGET_MAX=200000
+COUNTER_MODE=all
+DEFAULT_SNAT_IP=198.51.100.10
+EGRESS_NETS=10.30.0.128/25
+ENABLE_CONFIG_HISTORY=on
+ENABLE_EGRESS_SNAT=on
+ENABLE_HAIRPIN=off
+ENABLE_STRICT_LAN_VALIDATION=on
+ENABLE_TCPMSS_CLAMP=on
+ENABLE_UPDATE_CHECK=off
+ENABLE_WAN_TO_WAN=on
+EXTERNAL_IFS=eth9
+HAIRPIN_EXCLUDE_NETS=
+INTERNAL_IFS=eth3
+LAN_IFS=eth3
+LAN_NETS=10.30.0.0/24
+LISTEN_IPS=198.51.100.11,198.51.100.10
+LOCALE=en_US
+PROTECTED_NETS=10.30.0.0/25
+PROTECTION_MODE=nets
+RP_FILTER_MODE=loose_scoped
+TRUSTED_INTERNAL_NETS=10.30.0.0/24
+UPDATE_FALLBACK_URL=
+advanced_checked=True

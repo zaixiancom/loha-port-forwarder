@@ -1,0 +1,72 @@
+$ loha doctor
+[通过] 依赖检查：python3 可用
+[通过] 依赖检查：nft 可用
+[通过] 依赖检查：ip 可用
+[警告] 控制面运行状态检查：无法证明运行状态已同步
+  同步原因：apply_unrecorded
+[警告] 服务上次启动、reload 或停止之后，没有完成过的应用记录；请运行 'loha reload'
+[通过] 能力检查：开机以来没有记录到缺失的能力
+[通过] 配置检查：loha.conf 有效
+[通过] 规则检查：rules.conf 有效
+[通过] systemd 检查：unit 文件 loha.service 已存在
+[通过] systemd 检查：loha 服务已启用
+[通过] systemd 检查：loha 服务正在运行
+[通过] 运行时 sysctl 检查：net.ipv4.ip_forward=1
+[通过] 运行时 sysctl 检查：net.ipv4.conf.all.rp_filter=0
+[通过] 运行时 sysctl 检查：net.ipv4.conf.default.rp_filter=0
+[失败] nft 运行检查：loha 服务正在运行，但 live loha_port_forwarder table 不存在
+  Error: No such file or directory
+  请执行 `loha reload`，或检查 `systemctl status loha` 以恢复 live table。
+[警告] 保护检查：LOHA 的规则（含保护规则）未生效（服务未运行或表不存在）；内核转发可能仍然开启
+[通过] 共存检查：没有其他 nft 表对 LOHA 的监听地址和端口做端口转发
+[通过] 共存检查：没有其他默认丢弃的 forward 链
+[通过] 网桥检查：外部接口 eth0 不是网桥
+[通过] 监听冲突检查：未发现本地监听冲突
+[通过] 对外暴露检查：各监听地址开放的端口：203.0.113.10: tcp 8080
+[通过] 保护检查：仅对外暴露的后端
+[通过] 运行时绑定检查：外部接口绑定使用已配置值
+  EXTERNAL_IFS=eth0
+[通过] 运行时绑定检查：监听地址绑定使用已配置值
+  LISTEN_IPS=203.0.113.10 DEFAULT_SNAT_IP=203.0.113.10
+[通过] 地址检查：外部接口没有动态地址
+[通过] IPv6 检查：IPv6 转发未开启
+[通过] 渲染检查：规则渲染成功
+[通过] rp_filter 配置检查：system 模式一致
+[通过] rp_filter 运行检查：当前运行状态一致
+  default=0, all=0; eth0=0(eff=0), eth1=0(eff=0)
+[通过] Conntrack 配置检查：system 模式一致
+诊断总结：1 项失败，3 项警告
+exit status: 1
+$ loha doctor --json
+{"ok": false, "result": {"category": "doctor_report", "code": "report"}, "schema_version": 2, "summary": {"exit_code": 1, "fail": 1, "pass": 26, "text": "Doctor summary: 1 fail, 3 warn", "warn": 3}}
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "pass", "summary": "Dependency check: python3 is available", "summary_key": "doctor.dependency.available", "values": {"binary": "python3"}}
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "pass", "summary": "Dependency check: nft is available", "summary_key": "doctor.dependency.available", "values": {"binary": "nft"}}
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "pass", "summary": "Dependency check: ip is available", "summary_key": "doctor.dependency.available", "values": {"binary": "ip"}}
+{"detail": "sync reason: apply_unrecorded", "detail_key": "doctor.control.runtime_unsynced_detail", "hint": "", "hint_key": "", "level": "warn", "summary": "Control-plane runtime check: runtime synchronization is not proven", "summary_key": "doctor.control.runtime_unsynced", "values": {"reason": "apply_unrecorded"}}
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "warn", "summary": "No completed apply is recorded since the service last started, reloaded or stopped; run 'loha reload'", "summary_key": "doctor.control.runtime_reason_apply_unrecorded", "values": {}}
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "pass", "summary": "Capability check: no missing capability recorded since boot", "summary_key": "doctor.capability.none", "values": {}}
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "pass", "summary": "Config check: loha.conf is valid", "summary_key": "doctor.config.valid", "values": {}}
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "pass", "summary": "Rules check: rules.conf is valid", "summary_key": "doctor.rules.valid", "values": {}}
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "pass", "summary": "Systemd check: unit file loha.service exists", "summary_key": "doctor.systemd.unit_file_exists", "values": {"unit": "loha.service"}}
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "pass", "summary": "Systemd check: loha service is enabled", "summary_key": "doctor.systemd.service_enabled", "values": {}}
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "pass", "summary": "Systemd check: loha service is active", "summary_key": "doctor.systemd.service_active", "values": {}}
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "pass", "summary": "Runtime sysctl check: net.ipv4.ip_forward=1", "summary_key": "doctor.runtime_sysctl.ip_forward_ok", "values": {}}
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "pass", "summary": "Runtime sysctl check: net.ipv4.conf.all.rp_filter=0", "summary_key": "doctor.runtime_sysctl.rp_all_ok", "values": {"current": "0"}}
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "pass", "summary": "Runtime sysctl check: net.ipv4.conf.default.rp_filter=0", "summary_key": "doctor.runtime_sysctl.rp_default_ok", "values": {"current": "0"}}
+{"detail": "Error: No such file or directory", "detail_key": "", "hint": "Run `loha reload` or inspect `systemctl status loha` to restore the live table.", "hint_key": "doctor.hint.nft_table_restore", "level": "fail", "summary": "nft runtime check: loha service is active but live loha_port_forwarder table is absent", "summary_key": "doctor.nft.table_missing_while_active", "values": {}}
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "warn", "summary": "Protection check: LOHA's rules, protection included, are not in effect (the service is not running or its table is missing); kernel forwarding may still be on", "summary_key": "doctor.structure.protection_inactive", "values": {}}
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "pass", "summary": "Coexistence check: no other nft table port-forwards LOHA listen addresses and ports", "summary_key": "doctor.coexistence.no_foreign_dnat_rules", "values": {}}
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "pass", "summary": "Coexistence check: no other forward chain drops by default", "summary_key": "doctor.coexistence.no_forward_drop_policy", "values": {}}
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "pass", "summary": "Bridge check: external interface eth0 is not a bridge", "summary_key": "doctor.bridge.not_bridge", "values": {"interface": "eth0"}}
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "pass", "summary": "Listener conflict check: no local listener conflicts detected", "summary_key": "doctor.listener.no_conflict", "values": {}}
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "pass", "summary": "Exposure check: open ports by listen address: 203.0.113.10: tcp 8080", "summary_key": "doctor.exposure.summary", "values": {"count": 1, "exposure": "203.0.113.10: tcp 8080"}}
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "pass", "summary": "Protection check: exposed backends only", "summary_key": "doctor.protection.backends", "values": {}}
+{"detail": "EXTERNAL_IFS=eth0", "detail_key": "doctor.runtime_binding.external_explicit_detail", "hint": "", "hint_key": "", "level": "pass", "summary": "Runtime binding check: external binding uses configured values", "summary_key": "doctor.runtime_binding.external_explicit", "values": {"external_ifs": "eth0"}}
+{"detail": "LISTEN_IPS=203.0.113.10 DEFAULT_SNAT_IP=203.0.113.10", "detail_key": "doctor.runtime_binding.listener_explicit_detail", "hint": "", "hint_key": "", "level": "pass", "summary": "Runtime binding check: listener binding uses configured values", "summary_key": "doctor.runtime_binding.listener_explicit", "values": {"default_snat_ip": "203.0.113.10", "listen_ips": "203.0.113.10"}}
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "pass", "summary": "Address check: no external address is dynamic", "summary_key": "doctor.dynamic.none", "values": {}}
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "pass", "summary": "IPv6 check: IPv6 forwarding is off", "summary_key": "doctor.ipv6.forwarding_off", "values": {}}
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "pass", "summary": "Renderer check: rules render successfully", "summary_key": "doctor.renderer.pass", "values": {}}
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "pass", "summary": "rp_filter config check: system mode is coherent", "summary_key": "doctor.rpfilter.config.system_coherent", "values": {}}
+{"detail": "default=0, all=0; eth0=0(eff=0), eth1=0(eff=0)", "detail_key": "", "hint": "", "hint_key": "", "level": "pass", "summary": "rp_filter runtime check: effective runtime state is coherent", "summary_key": "doctor.rpfilter.runtime.coherent", "values": {}}
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "pass", "summary": "Conntrack config check: system mode is coherent", "summary_key": "doctor.conntrack.config.system_coherent", "values": {}}
+exit status: 1

@@ -1,0 +1,159 @@
+LOHA_VERSION=0.8.0
+LOHA_TAG="v$LOHA_VERSION"
+SOURCE_REPO=/absolute/path/to/loha-port-forwarder
+# Left empty, these two come from the release keys installed with LOHA. FINGERPRINT may name a file holding it.
+ALLOWED_SIGNERS=
+FINGERPRINT=
+# The official website's current keys/revoked.txt, or installed for the list installed with LOHA.
+REVOKED=
+# The official website's v<version>/SHA256SUMS.txt for this version.
+SHA256SUMS=
+# This block runs in your own shell, so it sets no signal trap there and never exits it. An earlier paste in this
+# shell left its archive directory to the EXIT trap below, which this paste replaces: remove that directory first.
+case ${ARCHIVE_DIR-} in */loha-source.??????) [ -L "$ARCHIVE_DIR" ] || [ ! -d "$ARCHIVE_DIR" ] || rm -rf -- "$ARCHIVE_DIR" ;; esac
+ARCHIVE_DIR=$(mktemp -d "${TMPDIR:-/tmp}/loha-source.XXXXXX")
+trap 'rm -rf -- "$ARCHIVE_DIR"' EXIT
+ARCHIVE_PATH="$ARCHIVE_DIR/loha-port-forwarder-$LOHA_VERSION.tar"
+EXPECTED_SHA256=$(sh -eu -c '
+export LC_ALL=C
+repo=$1 tag=$2 signers=$3 fingerprint=$4 revoked=$5 sums=$6 archive=$7
+fail() { echo "ERROR: $1" >&2; exit 1; }
+# Succeed when grep with the arguments after the file finds no line of it. grep exits 2 when it cannot read the
+# file, and that must not pass as finding nothing.
+no_match() {
+  file=$1
+  shift
+  status=0
+  grep -q "$@" "$file" || status=$?
+  [ "$status" -le 1 ] || fail "cannot read $file"
+  [ "$status" -eq 1 ]
+}
+# 1. An ordinary user, a private work directory, and git without replacement refs or system and global settings.
+[ "$(id -u)" -ne 0 ] || fail "run this as your ordinary user, not as root"
+work=$(mktemp -d /tmp/loha-verify.XXXXXX)
+cleanup() { rm -rf -- "$work"; }
+abort() { exit 130; }
+trap cleanup EXIT
+trap abort HUP INT TERM
+export HOME="$work" GIT_NO_REPLACE_OBJECTS=1 GIT_CONFIG_NOSYSTEM=1 GIT_ATTR_NOSYSTEM=1
+unset XDG_CONFIG_HOME GIT_CONFIG_GLOBAL
+[ -n "$revoked" ] || fail "set REVOKED to the current revoked.txt of the official website, or to installed for the list installed with LOHA"
+[ -n "$sums" ] || fail "set SHA256SUMS to the SHA256SUMS.txt of the official website for $tag"
+[ -f "$sums" ] && [ -r "$sums" ] || fail "cannot read SHA256SUMS $sums"
+# 2. The release key: one allowed_signers line for the identity below whose Ed25519 key has the published fingerprint,
+# and an identity that neither the given revocation list nor the one on the default branch of the clone names. What
+# is not given comes from the keys the package installed or, when the package directory does not exist at all, from
+# those a source install put in place. Installed keys are trusted only when root alone controls their path: from /
+# down, no level is a symbolic link, and each is owned by root and not writable by group or others, except that a
+# sticky directory such as /tmp may be passed through.
+identity=loha-release-2026
+owner=0
+keys=/usr/share/loha-port-forwarder/keys
+[ -e "$keys" ] || [ -L "$keys" ] || keys=/usr/local/share/loha/keys
+check_level() {
+  [ -e "$1" ] || [ -L "$1" ] || fail "$1 does not exist"
+  [ ! -L "$1" ] || fail "$1 is a symbolic link"
+  if [ "$2" = file ]; then [ -f "$1" ] || fail "$1 is not a regular file"; else [ -d "$1" ] || fail "$1 is not a directory"; fi
+  info=$(stat -c "%u %a" -- "$1") || fail "cannot read the owner and mode of $1"
+  [ "${info% *}" -eq 0 ] || [ "${info% *}" -eq "$owner" ] || fail "$1 is not owned by root"
+  sticky=
+  if [ $((0${info#* } & 022)) -ne 0 ]; then
+    [ "$2" = through ] && [ $((0${info#* } & 01000)) -ne 0 ] || fail "$1 is writable by group or others"
+    sticky=yes
+  fi
+}
+check_keys_dir() {
+  level= rest=${keys#/}
+  check_level / through
+  while [ -n "$rest" ]; do
+    level=$level/${rest%%/*}
+    case $rest in */*) rest=${rest#*/} ;; *) rest= ;; esac
+    if [ -n "$rest" ] && [ -z "$sticky" ]; then check_level "$level" through; else check_level "$level" directory; fi
+  done
+}
+if [ -z "$signers" ] || [ -z "$fingerprint" ] || [ "$revoked" = installed ]; then
+  [ -e "$keys" ] || [ -L "$keys" ] || fail "no LOHA release keys are installed; set ALLOWED_SIGNERS and FINGERPRINT, and REVOKED to the revoked.txt of the official website"
+  check_keys_dir
+fi
+if [ -z "$signers" ]; then
+  signers=$keys/$identity.allowed_signers
+  check_level "$signers" file
+fi
+if [ "$revoked" = installed ]; then
+  revoked=$keys/revoked
+  check_level "$revoked" file
+fi
+if [ -z "$fingerprint" ]; then
+  fingerprint=$keys/$identity.fingerprint
+  check_level "$fingerprint" file
+fi
+# A FINGERPRINT that names an existing path is the file holding the fingerprint; anything else is the fingerprint.
+# Only a regular file is read, so a FIFO cannot stall the block and a device cannot stand in for the file.
+if [ -e "$fingerprint" ] || [ -L "$fingerprint" ]; then
+  file=$fingerprint
+  [ -f "$file" ] && [ -r "$file" ] || fail "cannot read the fingerprint file $file"
+  fingerprint=$(cat -- "$file") || fail "cannot read the fingerprint file $file"
+fi
+[ -f "$revoked" ] && [ -r "$revoked" ] || fail "cannot read the revocation list $revoked"
+# The default branch, not the tag: an old tag cannot list an identity revoked after it.
+git -C "$repo" cat-file blob refs/remotes/origin/main:release/keys/revoked > "$work/revoked.platform" \
+  || fail "cannot read release/keys/revoked on origin/main of the clone; update it with: git -C \"\$SOURCE_REPO\" fetch origin"
+for list in "$revoked" "$work/revoked.platform"; do
+  no_match "$list" -E "^[[:space:]]*$identity[[:space:]]*\$" || fail "the release key $identity has been revoked"
+done
+case $fingerprint in
+  SHA256:*) digest_part=${fingerprint#SHA256:} ;;
+  *) digest_part= ;;
+esac
+case $digest_part in
+  *[!ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/]*) digest_part= ;;
+esac
+[ "${#digest_part}" -eq 43 ] || fail "FINGERPRINT is not a SHA256 key fingerprint"
+[ -f "$signers" ] && [ -r "$signers" ] || fail "cannot read the allowed_signers file $signers"
+[ "$(grep -c "" "$signers")" -eq 1 ] || fail "the allowed_signers file must hold exactly one key"
+read -r signer key_type key rest < "$signers" || :
+[ "$signer" = "$identity" ] || fail "allowed_signers names $signer, not $identity"
+[ "$key_type" = ssh-ed25519 ] || fail "allowed_signers does not hold an ssh-ed25519 key"
+printf "ssh-ed25519 %s\n" "$key" > "$work/release.pub"
+listing=$(ssh-keygen -E sha256 -lf "$work/release.pub") || fail "cannot compute the fingerprint of the allowed_signers key"
+listing=${listing#* }
+[ "${listing%% *}" = "$fingerprint" ] || fail "release-key fingerprint mismatch"
+printf "%s ssh-ed25519 %s\n" "$identity" "$key" > "$work/allowed_signers"
+# 3. The tag object: annotated, plain ASCII, and ending with exactly one SSH signature block.
+git -C "$repo" cat-file tag "refs/tags/$tag" > "$work/tag" || fail "$tag is not an annotated tag"
+tr -d "\t\n -~" < "$work/tag" > "$work/tag.other" || fail "cannot read the tag object"
+[ ! -s "$work/tag.other" ] || fail "the tag object is not plain ASCII text"
+begin=$(grep -n -m 1 -x -e "-----BEGIN SSH SIGNATURE-----" "$work/tag" | cut -d : -f 1)
+[ -n "$begin" ] || fail "the tag does not end with exactly one SSH signature block"
+head -n "$((begin - 1))" "$work/tag" > "$work/tag.payload"
+tail -n "+$begin" "$work/tag" > "$work/tag.sig"
+[ "$(tail -n 1 "$work/tag.sig")" = "-----END SSH SIGNATURE-----" ] || fail "the tag does not end with exactly one SSH signature block"
+[ "$(grep -c -x -e "-----BEGIN SSH SIGNATURE-----" -e "-----END SSH SIGNATURE-----" "$work/tag.sig")" -eq 2 ] || fail "the tag does not end with exactly one SSH signature block"
+no_match "$work/tag.sig" -v -x -e "-----BEGIN SSH SIGNATURE-----" -e "-----END SSH SIGNATURE-----" -e "[A-Za-z0-9+/=]*" || fail "the tag does not end with exactly one SSH signature block"
+# 4. The signature covers every byte before its block, for that one key, in the git namespace.
+ssh-keygen -Y verify -f "$work/allowed_signers" -I "$identity" -n git -s "$work/tag.sig" < "$work/tag.payload" >&2 || fail "tag signature verification failed"
+# 5. The signed header: line 1 a full commit ID, line 2 type commit, line 3 the pinned tag name.
+commit=$(head -n 1 "$work/tag.payload" | grep -Ex "object [0-9a-f]{40}" | cut -d " " -f 2)
+[ -n "$commit" ] && [ "$(sed -n 2p "$work/tag.payload")" = "type commit" ] || fail "the signed tag header is not an object line with a commit ID followed by type commit"
+[ "$(sed -n 3p "$work/tag.payload")" = "tag $tag" ] || fail "the signed tag names a different version"
+[ "$(git -C "$repo" cat-file -t "$commit")" = commit ] || fail "the signed tag does not point to a commit"
+# 6. The archive of that commit, refused if its tree has a .gitattributes file or its digest is not the one the
+# official website lists, which does not depend on the release key; then the archive digest on stdout.
+git -C "$repo" ls-tree -r -z --name-only "$commit" > "$work/files"
+tr "\000" "\n" < "$work/files" > "$work/files.lines" || fail "cannot read the file list of the release tree"
+no_match "$work/files.lines" -Ex "(.*/)?\.gitattributes" || fail "the release tree contains a .gitattributes file"
+git -C "$repo" archive --format=tar "$commit" > "$work/source.tar" || fail "the source archive could not be written"
+# No pipeline: a failed sha256sum or awk must stop here, not leave an empty digest that an empty listing equals.
+name=loha-port-forwarder-${tag#v}.tar
+digest=$(sha256sum < "$work/source.tar") || fail "cannot compute the SHA-256 of the source archive"
+digest=${digest%% *}
+case $digest in *[!0-9a-f]*) digest= ;; esac
+[ "${#digest}" -eq 64 ] || fail "sha256sum printed no SHA-256 digest for the source archive"
+listed=$(awk -v name="  $name" "substr(\$0, 65) == name { print substr(\$0, 1, 64) }" "$sums") || fail "cannot read SHA256SUMS $sums"
+[ -n "$listed" ] || fail "the SHA256SUMS.txt of the official website does not list $name"
+case $listed in *[!0-9a-f]*) listed= ;; esac
+[ "${#listed}" -eq 64 ] || fail "the SHA256SUMS.txt line for $name is not one SHA-256 digest"
+[ "$listed" = "$digest" ] || fail "the SHA-256 of the source archive is not the one the official website lists for $tag"
+mv -- "$work/source.tar" "$archive"
+printf "%s\n" "$digest"
+' loha-verify-tag "$SOURCE_REPO" "$LOHA_TAG" "$ALLOWED_SIGNERS" "$FINGERPRINT" "$REVOKED" "$SHA256SUMS" "$ARCHIVE_PATH")

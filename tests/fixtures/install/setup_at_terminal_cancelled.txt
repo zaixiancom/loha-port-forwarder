@@ -1,0 +1,107 @@
+$ loha setup
+LOHA Port Forwarder Language Selection
+Choose the language.
+ 1. en_US - English (recommended)
+ 2. zh_CN - 简体中文
+Enter number or locale code (press Enter for en_US): 
+Setup Prechecks
+  [PASS] Running as root
+  [PASS] Python: 3.11.2 meets >= 3.11
+  [PASS] Dependency: python3 found
+  [PASS] Dependency: ip found
+  [PASS] Dependency: nft found
+  [PASS] Dependency: sysctl found
+  [PASS] Dependency: systemctl found
+  [PASS] Capabilities: the LOHA table loads and reads back (kernel 6.12.0, nftables v1.0.8)
+  [PASS] systemd: unit-file listing succeeded
+All prechecks passed.
+Import Existing Configuration
+Choose which existing configuration to start from.
+ 1. Installed loha.conf: <root>/etc/loha/loha.conf
+ 0. Start from recommended defaults
+Choice (press Enter for 1): External Interface
+Choose the single external interface used as the entry surface.
+ 1. eth0 (recommended)
+Enter a number to choose, or press Enter for 1: External Address Handling
+Choose fixed external addresses, or let the mappings follow the addresses on eth0.
+ 1. Fixed: list the external addresses (when they do not change)
+ 2. Dynamic: follow the addresses on eth0 (for DHCP, PPPoE and other changing addresses)
+Enter a number to choose, or press Enter for 1: External IPv4 Addresses Used for Exposure
+Enter one or more external IPv4 addresses used for exposure, separated by commas.
+ 1. 203.0.113.10 (current)
+Enter comma-separated menu numbers, or enter values directly (203.0.113.10): Internal Interfaces
+Choose the internal interfaces managed by LOHA.
+ 1. eth1 (current)
+Enter comma-separated numbers (eth1): Internal Networks
+Enter one or more IPv4 CIDRs for the managed internal networks.
+ 1. 192.168.10.0/24 (current)
+Enter comma-separated menu numbers, or enter values directly (192.168.10.0/24): Protection Scope
+Choose what LOHA should protect from direct WAN access.
+ 1. Exposed backends only
+ 2. Protected networks
+ 3. Exposed backends and protected networks (recommended)
+ 4. All destinations (strict mode; drops other programs' forwarding)
+Enter a number to choose, or press Enter for 3: Protected Networks
+Enter "auto" to protect the private parts of the internal networks (recommended; follows later LAN_NETS changes), or the IPv4 CIDRs to protect.
+auto or cidr,cidr [auto]: Hairpin NAT
+Internal clients that connect to an external address on a mapped port are forwarded to the backend either way. Enabled, LOHA rewrites their source address to this host's, so clients in the backend's own network get the replies too. Disabled, only clients that reach the backend through this host from another network can connect.
+ 1. Enable (recommended)
+ 2. Disable
+Enter a number to choose, or press Enter for 1: Default Egress NAT
+Decide whether LOHA manages default egress SNAT for internal networks.
+ 1. Enable
+ 2. Disable (recommended)
+Enter a number to choose, or press Enter for 2: Advanced Settings
+Use the recommended advanced settings, or adjust them manually.
+ 1. Use recommended settings (recommended)
+ 2. Adjust manually
+Enter a number to choose, or press Enter for 1: Network Topology
+  External interface: eth0
+  External IPv4 addresses used for exposure: 203.0.113.10
+  Primary external IP: 203.0.113.10
+  Internal interfaces: eth1
+  Internal networks: 192.168.10.0/24
+  External interface binding: compatible now via the configured single-interface binding
+  Exposure address binding: compatible now via the configured external IP list used for exposure
+
+Exposure and Protection
+  Protection scope: exposed backends and protected networks
+  Protected networks (private parts of the internal networks): 192.168.10.0/24
+  Hairpin NAT: enabled
+
+Default Egress NAT
+  Managed by LOHA: disabled
+
+Advanced Settings
+  Advanced settings: checked, kept recommended values
+
+  Language: English
+  Open ports by listen address
+    203.0.113.10: (none)
+Setup Summary
+Review the planned configuration and choose how to proceed.
+ 1. Confirm and apply (recommended)
+ 2. Return to network topology
+ 3. Return to exposure and protection
+ 4. Return to default egress NAT
+ 5. Return to advanced settings
+ 0. Cancel setup
+Enter a number to choose, or press Enter for 1: Setup was cancelled before applying changes.
+exit status: 130
+-- host
+active: firewalld.service loha.service
+enabled: firewalld.service loha.service
+LOHA table: present
+-- files
+(no change)
+-- commands
+nft -f - (timeout 30s)
+nft delete table ip loha_probe_<random> (timeout 30s)
+nft --version (timeout 10s)
+nft list tables ip (timeout 30s)
+nft -f - (timeout 30s)
+nft --json list table ip loha_probe_<random> (timeout 30s)
+nft delete table ip loha_probe_<random> (timeout 30s)
+nft --version (timeout 10s)
+systemctl --version (timeout 10s)
+systemctl list-unit-files

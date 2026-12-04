@@ -1,0 +1,467 @@
+## dependency.missing
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "fail", "summary": "Dependency check: missing python3", "summary_key": "doctor.dependency.missing", "values": {"binary": "python3"}}
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "pass", "summary": "Dependency check: nft is available", "summary_key": "doctor.dependency.available", "values": {"binary": "nft"}}
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "fail", "summary": "Dependency check: missing ip", "summary_key": "doctor.dependency.missing", "values": {"binary": "ip"}}
+
+## systemd.ok
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "pass", "summary": "Systemd check: unit file loha.service exists", "summary_key": "doctor.systemd.unit_file_exists", "values": {"unit": "loha.service"}}
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "pass", "summary": "Systemd check: loha service is enabled", "summary_key": "doctor.systemd.service_enabled", "values": {}}
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "pass", "summary": "Systemd check: loha service is active", "summary_key": "doctor.systemd.service_active", "values": {}}
+
+## systemd.no_systemctl
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "fail", "summary": "Systemd check: missing systemctl", "summary_key": "doctor.systemd.missing_systemctl", "values": {}}
+
+## systemd.unit_missing
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "fail", "summary": "Systemd check: missing unit file loha.service", "summary_key": "doctor.systemd.missing_unit_file", "values": {"unit": "loha.service"}}
+
+## systemd.state_unknown
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "pass", "summary": "Systemd check: unit file loha.service exists", "summary_key": "doctor.systemd.unit_file_exists", "values": {"unit": "loha.service"}}
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "warn", "summary": "Systemd check: service state could not be determined", "summary_key": "doctor.systemd.service_state_unknown", "values": {}}
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "pass", "summary": "Systemd check: loha service is enabled", "summary_key": "doctor.systemd.service_enabled", "values": {}}
+
+## systemd.enabled_unknown
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "pass", "summary": "Systemd check: unit file loha.service exists", "summary_key": "doctor.systemd.unit_file_exists", "values": {"unit": "loha.service"}}
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "warn", "summary": "Systemd check: service state could not be determined", "summary_key": "doctor.systemd.service_state_unknown", "values": {}}
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "pass", "summary": "Systemd check: loha service is active", "summary_key": "doctor.systemd.service_active", "values": {}}
+
+## systemd.enabled_times_out
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "pass", "summary": "Systemd check: unit file loha.service exists", "summary_key": "doctor.systemd.unit_file_exists", "values": {"unit": "loha.service"}}
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "warn", "summary": "Systemd check: service state could not be determined", "summary_key": "doctor.systemd.service_state_unknown", "values": {}}
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "pass", "summary": "Systemd check: loha service is active", "summary_key": "doctor.systemd.service_active", "values": {}}
+
+## systemd.not_enabled
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "pass", "summary": "Systemd check: unit file loha.service exists", "summary_key": "doctor.systemd.unit_file_exists", "values": {"unit": "loha.service"}}
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "warn", "summary": "Systemd check: loha service is not enabled", "summary_key": "doctor.systemd.service_not_enabled", "values": {}}
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "pass", "summary": "Systemd check: loha service is active", "summary_key": "doctor.systemd.service_active", "values": {}}
+
+## systemd.not_active
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "pass", "summary": "Systemd check: unit file loha.service exists", "summary_key": "doctor.systemd.unit_file_exists", "values": {"unit": "loha.service"}}
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "pass", "summary": "Systemd check: loha service is enabled", "summary_key": "doctor.systemd.service_enabled", "values": {}}
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "warn", "summary": "Systemd check: loha service is not active", "summary_key": "doctor.systemd.service_not_active", "values": {}}
+
+## nft.ok
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "pass", "summary": "nft runtime check: live loha_port_forwarder table is present", "summary_key": "doctor.nft.table_present", "values": {}}
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "pass", "summary": "nft runtime check: dnat_rules map is present", "summary_key": "doctor.nft.dnat_map_present", "values": {}}
+
+## nft.missing_binary
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "fail", "summary": "nft runtime check: missing nft", "summary_key": "doctor.nft.missing_binary", "values": {}}
+
+## nft.list_times_out
+{"detail": "nft list table timed out after 5 seconds and was killed", "detail_key": "", "hint": "Ensure the nft command can inspect the live ruleset in this environment.", "hint_key": "doctor.hint.nft_inspect_unavailable", "level": "warn", "summary": "nft runtime check: unable to inspect live loha_port_forwarder table", "summary_key": "doctor.nft.inspect_unavailable", "values": {}}
+
+## nft.permission_denied
+{"detail": "Operation not permitted", "detail_key": "", "hint": "Re-run `loha doctor` as root to inspect live nft runtime state.", "hint_key": "doctor.hint.run_as_root", "level": "warn", "summary": "nft runtime check: unable to inspect live loha_port_forwarder table without elevated privileges", "summary_key": "doctor.nft.inspect_permission_denied", "values": {}}
+
+## nft.permission_denied_stdout
+{"detail": "Error: Permission denied", "detail_key": "", "hint": "Re-run `loha doctor` as root to inspect live nft runtime state.", "hint_key": "doctor.hint.run_as_root", "level": "warn", "summary": "nft runtime check: unable to inspect live loha_port_forwarder table without elevated privileges", "summary_key": "doctor.nft.inspect_permission_denied", "values": {}}
+
+## nft.deleted
+{"detail": "Error: No such file or directory", "detail_key": "", "hint": "Run `sudo loha reload` to rebuild the table from the saved configuration.", "hint_key": "doctor.hint.runtime_table_changed", "level": "fail", "summary": "nft runtime check: live loha_port_forwarder table is absent, but LOHA loaded it and has not been stopped since; another program may have deleted it", "summary_key": "doctor.nft.table_deleted", "values": {}}
+
+## nft.absent_unit_missing
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "pass", "summary": "nft runtime check: live loha_port_forwarder table is absent because loha.service is not installed", "summary_key": "doctor.nft.table_absent_service_missing", "values": {}}
+
+## nft.absent_inactive
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "pass", "summary": "nft runtime check: live loha_port_forwarder table is absent because loha service is not active", "summary_key": "doctor.nft.table_absent_service_inactive", "values": {}}
+
+## nft.absent_active
+{"detail": "Error: No such file or directory", "detail_key": "", "hint": "Run `loha reload` or inspect `systemctl status loha` to restore the live table.", "hint_key": "doctor.hint.nft_table_restore", "level": "fail", "summary": "nft runtime check: loha service is active but live loha_port_forwarder table is absent", "summary_key": "doctor.nft.table_missing_while_active", "values": {}}
+
+## nft.absent_unknown
+{"detail": "Error: No such file or directory", "detail_key": "", "hint": "Inspect loha.service state and run `loha reload` if the service should be active.", "hint_key": "doctor.hint.nft_table_absent", "level": "warn", "summary": "nft runtime check: live loha_port_forwarder table is absent", "summary_key": "doctor.nft.table_absent_unknown", "values": {}}
+
+## nft.absent_active_unanswered
+{"detail": "Error: No such file or directory", "detail_key": "", "hint": "Inspect loha.service state and run `loha reload` if the service should be active.", "hint_key": "doctor.hint.nft_table_absent", "level": "warn", "summary": "nft runtime check: live loha_port_forwarder table is absent", "summary_key": "doctor.nft.table_absent_unknown", "values": {}}
+
+## nft.absent_no_systemctl
+{"detail": "Error: No such file or directory", "detail_key": "", "hint": "Inspect loha.service state and run `loha reload` if the service should be active.", "hint_key": "doctor.hint.nft_table_absent", "level": "warn", "summary": "nft runtime check: live loha_port_forwarder table is absent", "summary_key": "doctor.nft.table_absent_unknown", "values": {}}
+
+## nft.absent_no_systemctl_no_unit
+{"detail": "Error: No such file or directory", "detail_key": "", "hint": "Inspect loha.service state and run `loha reload` if the service should be active.", "hint_key": "doctor.hint.nft_table_absent", "level": "warn", "summary": "nft runtime check: live loha_port_forwarder table is absent", "summary_key": "doctor.nft.table_absent_unknown", "values": {}}
+
+## nft.absent_not_found
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "pass", "summary": "nft runtime check: live loha_port_forwarder table is absent because loha service is not active", "summary_key": "doctor.nft.table_absent_service_inactive", "values": {}}
+
+## nft.absent_does_not_exist
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "pass", "summary": "nft runtime check: live loha_port_forwarder table is absent because loha service is not active", "summary_key": "doctor.nft.table_absent_service_inactive", "values": {}}
+
+## nft.other_error
+{"detail": "Error: syntax error", "detail_key": "", "hint": "Ensure the nft command can inspect the live ruleset in this environment.", "hint_key": "doctor.hint.nft_inspect_unavailable", "level": "warn", "summary": "nft runtime check: unable to inspect live loha_port_forwarder table", "summary_key": "doctor.nft.inspect_unavailable", "values": {}}
+
+## nft.dnat_map_missing
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "pass", "summary": "nft runtime check: live loha_port_forwarder table is present", "summary_key": "doctor.nft.table_present", "values": {}}
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "fail", "summary": "nft runtime check: dnat_rules map is missing", "summary_key": "doctor.nft.dnat_map_missing", "values": {}}
+
+## structure.ok
+(no results)
+
+## structure.no_nft
+(no results)
+
+## structure.unparsable
+{"detail": "nft output is not valid JSON", "detail_key": "", "hint": "", "hint_key": "", "level": "warn", "summary": "Structure check: unable to read the live LOHA table", "summary_key": "doctor.structure.unavailable", "values": {}}
+
+## structure.listing_fails
+{"detail": "Operation not permitted", "detail_key": "", "hint": "", "hint_key": "", "level": "warn", "summary": "Structure check: unable to read the live LOHA table", "summary_key": "doctor.structure.unavailable", "values": {}}
+
+## structure.table_missing
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "warn", "summary": "Protection check: LOHA's rules, protection included, are not in effect (the service is not running or its table is missing); kernel forwarding may still be on", "summary_key": "doctor.structure.protection_inactive", "values": {}}
+
+## structure.inactive
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "warn", "summary": "Protection check: LOHA's rules, protection included, are not in effect (the service is not running or its table is missing); kernel forwarding may still be on", "summary_key": "doctor.structure.protection_inactive", "values": {}}
+
+## structure.state_unknown
+(no results)
+
+## structure.before_coexistence
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "warn", "summary": "Protection check: LOHA's rules, protection included, are not in effect (the service is not running or its table is missing); kernel forwarding may still be on", "summary_key": "doctor.structure.protection_inactive", "values": {}}
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "pass", "summary": "Coexistence check: no other nft table port-forwards LOHA listen addresses and ports", "summary_key": "doctor.coexistence.no_foreign_dnat_rules", "values": {}}
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "pass", "summary": "Coexistence check: no other forward chain drops by default", "summary_key": "doctor.coexistence.no_forward_drop_policy", "values": {}}
+
+## coexistence.other_programs
+{"detail": "", "detail_key": "", "hint": "Only one program can protect a range: move those addresses out of PROTECTED_NETS, or let LOHA do that mapping.", "hint_key": "doctor.hint.single_protector", "level": "warn", "summary": "Coexistence check: LOHA's protection dropped 3 packets that another program had port-forwarded into the protected range since the last reload", "summary_key": "doctor.coexistence.foreign_dnat_dropped", "values": {"packets": 3}}
+{"detail": "", "detail_key": "", "hint": "LOHA's nat chains run first, so LOHA's mapping takes effect and the other program's does not.", "hint_key": "doctor.hint.foreign_dnat_rules", "level": "warn", "summary": "Coexistence check: other nft tables port-forward LOHA listen addresses and ports: inet pve (chain pre); ip boolean (chain pre); ip maps (chain pre); ip named (chain pre); ip nat (chain DOCKER); ip negated (chain pre); ip odd2 (chain pre); ip proto (chain pre); ip setref (chain pre)", "summary_key": "doctor.coexistence.foreign_dnat_rules", "values": {"tables": "inet pve (chain pre); ip boolean (chain pre); ip maps (chain pre); ip named (chain pre); ip nat (chain DOCKER); ip negated (chain pre); ip odd2 (chain pre); ip proto (chain pre); ip setref (chain pre)"}}
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "warn", "summary": "Coexistence check: other forward chains drop by default and may drop traffic LOHA forwards: ip early (chain fwd); ip filter (chain FORWARD)", "summary_key": "doctor.coexistence.forward_drop_policy", "values": {"chains": "ip early (chain fwd); ip filter (chain FORWARD)"}}
+
+## coexistence.quiet
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "pass", "summary": "Coexistence check: no port forwarding by another program was dropped since the last reload", "summary_key": "doctor.coexistence.no_foreign_dnat_drops", "values": {}}
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "pass", "summary": "Coexistence check: no other nft table port-forwards LOHA listen addresses and ports", "summary_key": "doctor.coexistence.no_foreign_dnat_rules", "values": {}}
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "pass", "summary": "Coexistence check: no other forward chain drops by default", "summary_key": "doctor.coexistence.no_forward_drop_policy", "values": {}}
+
+## coexistence.foreign_counter_ignored
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "pass", "summary": "Coexistence check: no other nft table port-forwards LOHA listen addresses and ports", "summary_key": "doctor.coexistence.no_foreign_dnat_rules", "values": {}}
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "pass", "summary": "Coexistence check: no other forward chain drops by default", "summary_key": "doctor.coexistence.no_forward_drop_policy", "values": {}}
+
+## coexistence.same_name_other_family
+{"detail": "", "detail_key": "", "hint": "LOHA's nat chains run first, so LOHA's mapping takes effect and the other program's does not.", "hint_key": "doctor.hint.foreign_dnat_rules", "level": "warn", "summary": "Coexistence check: other nft tables port-forward LOHA listen addresses and ports: inet loha_port_forwarder (chain pre)", "summary_key": "doctor.coexistence.foreign_dnat_rules", "values": {"tables": "inet loha_port_forwarder (chain pre)"}}
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "warn", "summary": "Coexistence check: other forward chains drop by default and may drop traffic LOHA forwards: inet loha_port_forwarder (chain forward)", "summary_key": "doctor.coexistence.forward_drop_policy", "values": {"chains": "inet loha_port_forwarder (chain forward)"}}
+
+## coexistence.refused
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "warn", "summary": "Coexistence check: unable to read the nft ruleset", "summary_key": "doctor.coexistence.unavailable", "values": {}}
+
+## coexistence.undecodable
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "warn", "summary": "Coexistence check: unable to read the nft ruleset", "summary_key": "doctor.coexistence.unavailable", "values": {}}
+
+## coexistence.times_out
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "warn", "summary": "Coexistence check: unable to read the nft ruleset", "summary_key": "doctor.coexistence.unavailable", "values": {}}
+
+## coexistence.not_json
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "warn", "summary": "Coexistence check: unable to read the nft ruleset", "summary_key": "doctor.coexistence.unavailable", "values": {}}
+
+## coexistence.no_nftables_key
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "warn", "summary": "Coexistence check: unable to read the nft ruleset", "summary_key": "doctor.coexistence.unavailable", "values": {}}
+
+## coexistence.not_a_list
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "warn", "summary": "Coexistence check: unable to read the nft ruleset", "summary_key": "doctor.coexistence.unavailable", "values": {}}
+
+## coexistence.not_an_object
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "warn", "summary": "Coexistence check: unable to read the nft ruleset", "summary_key": "doctor.coexistence.unavailable", "values": {}}
+
+## coexistence.strict_counted
+{"detail": "", "detail_key": "", "hint": "Strict mode drops port forwarding set up by other programs, such as Docker published ports: make each one a LOHA mapping to the container or target address.", "hint_key": "doctor.hint.strict_foreign_dnat", "level": "warn", "summary": "Coexistence check: LOHA's protection dropped 3 packets that another program had port-forwarded into the protected range since the last reload", "summary_key": "doctor.coexistence.foreign_dnat_dropped", "values": {"packets": 3}}
+{"detail": "", "detail_key": "", "hint": "Strict mode also drops forwarding that is routed through this host, such as a public network routed behind it or VPN traffic: make what must pass a LOHA mapping, or set PROTECTION_MODE back to both.", "hint_key": "doctor.hint.strict_dropped", "level": "warn", "summary": "Coexistence check: strict mode dropped 5 packets of new connections from the external interface that LOHA did not authorize since the last reload", "summary_key": "doctor.coexistence.strict_dropped", "values": {"packets": 5}}
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "pass", "summary": "Coexistence check: no other nft table port-forwards LOHA listen addresses and ports", "summary_key": "doctor.coexistence.no_foreign_dnat_rules", "values": {}}
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "pass", "summary": "Coexistence check: no other forward chain drops by default", "summary_key": "doctor.coexistence.no_forward_drop_policy", "values": {}}
+
+## coexistence.strict_quiet
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "pass", "summary": "Coexistence check: no port forwarding by another program was dropped since the last reload", "summary_key": "doctor.coexistence.no_foreign_dnat_drops", "values": {}}
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "pass", "summary": "Coexistence check: strict mode dropped no new connection from the external interface since the last reload", "summary_key": "doctor.coexistence.no_strict_drops", "values": {}}
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "pass", "summary": "Coexistence check: no other nft table port-forwards LOHA listen addresses and ports", "summary_key": "doctor.coexistence.no_foreign_dnat_rules", "values": {}}
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "pass", "summary": "Coexistence check: no other forward chain drops by default", "summary_key": "doctor.coexistence.no_forward_drop_policy", "values": {}}
+
+## coexistence.strict_without_counters
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "pass", "summary": "Coexistence check: no other nft table port-forwards LOHA listen addresses and ports", "summary_key": "doctor.coexistence.no_foreign_dnat_rules", "values": {}}
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "pass", "summary": "Coexistence check: no other forward chain drops by default", "summary_key": "doctor.coexistence.no_forward_drop_policy", "values": {}}
+
+## coexistence.strict_counter_outside_strict
+{"detail": "", "detail_key": "", "hint": "Only one program can protect a range: move those addresses out of PROTECTED_NETS, or let LOHA do that mapping.", "hint_key": "doctor.hint.single_protector", "level": "warn", "summary": "Coexistence check: LOHA's protection dropped 3 packets that another program had port-forwarded into the protected range since the last reload", "summary_key": "doctor.coexistence.foreign_dnat_dropped", "values": {"packets": 3}}
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "pass", "summary": "Coexistence check: no other nft table port-forwards LOHA listen addresses and ports", "summary_key": "doctor.coexistence.no_foreign_dnat_rules", "values": {}}
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "pass", "summary": "Coexistence check: no other forward chain drops by default", "summary_key": "doctor.coexistence.no_forward_drop_policy", "values": {}}
+
+## coexistence.address_rule
+{"detail": "", "detail_key": "", "hint": "LOHA's nat chains run first, so LOHA's mapping takes effect and the other program's does not.", "hint_key": "doctor.hint.foreign_dnat_rules", "level": "warn", "summary": "Coexistence check: other nft tables port-forward LOHA listen addresses and ports: ip on_rule_address (chain pre)", "summary_key": "doctor.coexistence.foreign_dnat_rules", "values": {"tables": "ip on_rule_address (chain pre)"}}
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "pass", "summary": "Coexistence check: no other forward chain drops by default", "summary_key": "doctor.coexistence.no_forward_drop_policy", "values": {}}
+
+## coexistence.dynamic
+{"detail": "", "detail_key": "", "hint": "LOHA's nat chains run first, so LOHA's mapping takes effect and the other program's does not.", "hint_key": "doctor.hint.foreign_dnat_rules", "level": "warn", "summary": "Coexistence check: other nft tables port-forward LOHA listen addresses and ports: ip other (chain pre)", "summary_key": "doctor.coexistence.foreign_dnat_rules", "values": {"tables": "ip other (chain pre)"}}
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "pass", "summary": "Coexistence check: no other forward chain drops by default", "summary_key": "doctor.coexistence.no_forward_drop_policy", "values": {}}
+
+## coexistence.dynamic_unreadable
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "warn", "summary": "Coexistence check: unable to read the addresses on external interface eth0, so port forwarding of them by other nft tables is not checked", "summary_key": "doctor.coexistence.listen_unreadable", "values": {"interface": "eth0"}}
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "pass", "summary": "Coexistence check: no other forward chain drops by default", "summary_key": "doctor.coexistence.no_forward_drop_policy", "values": {}}
+
+## bridge.not_bridge
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "pass", "summary": "Bridge check: external interface eth0 is not a bridge", "summary_key": "doctor.bridge.not_bridge", "values": {"interface": "eth0"}}
+
+## bridge.module_not_loaded
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "pass", "summary": "Bridge check: bridged IPv4 on external interface eth0 does not reach the IP hooks (br_netfilter is not loaded, or net.bridge.bridge-nf-call-iptables is 0)", "summary_key": "doctor.bridge.not_passed", "values": {"interface": "eth0"}}
+
+## bridge.call_off
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "pass", "summary": "Bridge check: bridged IPv4 on external interface eth0 does not reach the IP hooks (br_netfilter is not loaded, or net.bridge.bridge-nf-call-iptables is 0)", "summary_key": "doctor.bridge.not_passed", "values": {"interface": "eth0"}}
+
+## bridge.not_cut
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "pass", "summary": "Bridge check: net.bridge.bridge-nf-call-iptables is 1 on bridge eth0, but neither strict mode nor a drop rule for it in another table cuts off the virtual machines bridged on it; the other modes drop only new connections to protected destinations", "summary_key": "doctor.bridge.not_cut", "values": {"interface": "eth0"}}
+
+## bridge.strict
+{"detail": "", "detail_key": "", "hint": "If nothing on this host needs bridged IPv4 to pass through the IP hooks, set net.bridge.bridge-nf-call-iptables to 0; the Proxmox VE firewall with its iptables backend sets it back to 1. Otherwise set PROTECTION_MODE back to both. See \"Strict Mode\" in the manual.", "hint_key": "doctor.hint.bridge_strict", "level": "warn", "summary": "Bridge check: external interface eth0 is a bridge and net.bridge.bridge-nf-call-iptables is 1, so strict mode drops every new IPv4 connection to or from the virtual machines bridged on it, in both directions", "summary_key": "doctor.bridge.strict", "values": {"interface": "eth0"}}
+
+## bridge.fallback
+{"detail": "", "detail_key": "", "hint": "If nothing on this host needs bridged IPv4 to pass through the IP hooks, set net.bridge.bridge-nf-call-iptables to 0; the Proxmox VE firewall with its iptables backend sets it back to 1. Otherwise adapt the drop rule to the bridge layout. See \"Host Firewall Fallback When LOHA Is Stopped\" in the manual.", "hint_key": "doctor.hint.bridge_fallback", "level": "warn", "summary": "Bridge check: external interface eth0 is a bridge and net.bridge.bridge-nf-call-iptables is 1, so the drop rules for it in these tables drop every new IPv4 connection to or from the virtual machines bridged on it, in both directions: inet host_firewall (chain forward)", "summary_key": "doctor.bridge.fallback", "values": {"interface": "eth0", "tables": "inet host_firewall (chain forward)"}}
+
+## bridge.strict_and_fallback
+{"detail": "", "detail_key": "", "hint": "If nothing on this host needs bridged IPv4 to pass through the IP hooks, set net.bridge.bridge-nf-call-iptables to 0; the Proxmox VE firewall with its iptables backend sets it back to 1. Otherwise set PROTECTION_MODE back to both. See \"Strict Mode\" in the manual.", "hint_key": "doctor.hint.bridge_strict", "level": "warn", "summary": "Bridge check: external interface eth0 is a bridge and net.bridge.bridge-nf-call-iptables is 1, so strict mode drops every new IPv4 connection to or from the virtual machines bridged on it, in both directions", "summary_key": "doctor.bridge.strict", "values": {"interface": "eth0"}}
+{"detail": "", "detail_key": "", "hint": "If nothing on this host needs bridged IPv4 to pass through the IP hooks, set net.bridge.bridge-nf-call-iptables to 0; the Proxmox VE firewall with its iptables backend sets it back to 1. Otherwise adapt the drop rule to the bridge layout. See \"Host Firewall Fallback When LOHA Is Stopped\" in the manual.", "hint_key": "doctor.hint.bridge_fallback", "level": "warn", "summary": "Bridge check: external interface eth0 is a bridge and net.bridge.bridge-nf-call-iptables is 1, so the drop rules for it in these tables drop every new IPv4 connection to or from the virtual machines bridged on it, in both directions: inet host_firewall (chain forward)", "summary_key": "doctor.bridge.fallback", "values": {"interface": "eth0", "tables": "inet host_firewall (chain forward)"}}
+
+## bridge.ruleset_malformed
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "pass", "summary": "Coexistence check: no other nft table port-forwards LOHA listen addresses and ports", "summary_key": "doctor.coexistence.no_foreign_dnat_rules", "values": {}}
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "pass", "summary": "Coexistence check: no other forward chain drops by default", "summary_key": "doctor.coexistence.no_forward_drop_policy", "values": {}}
+{"detail": "", "detail_key": "", "hint": "If nothing on this host needs bridged IPv4 to pass through the IP hooks, set net.bridge.bridge-nf-call-iptables to 0; the Proxmox VE firewall with its iptables backend sets it back to 1. Otherwise adapt the drop rule to the bridge layout. See \"Host Firewall Fallback When LOHA Is Stopped\" in the manual.", "hint_key": "doctor.hint.bridge_fallback", "level": "warn", "summary": "Bridge check: external interface eth0 is a bridge and net.bridge.bridge-nf-call-iptables is 1, so the drop rules for it in these tables drop every new IPv4 connection to or from the virtual machines bridged on it, in both directions: inet host_firewall (chain forward)", "summary_key": "doctor.bridge.fallback", "values": {"interface": "eth0", "tables": "inet host_firewall (chain forward)"}}
+
+## bridge.no_external_interface
+{"detail": "iface list must not be empty", "detail_key": "", "hint": "", "hint_key": "", "level": "fail", "summary": "Config check: loha.conf is invalid", "summary_key": "doctor.config.invalid", "values": {}}
+
+## bridge.link_unreadable
+{"detail": "Device \"eth0\" does not exist.", "detail_key": "", "hint": "", "hint_key": "", "level": "warn", "summary": "Bridge check: unable to read whether virtual machines bridged on external interface eth0 are cut off", "summary_key": "doctor.bridge.unreadable", "values": {"interface": "eth0"}}
+
+## bridge.sysctl_unreadable
+{"detail": "sysctl: permission denied on key 'net.bridge.bridge-nf-call-iptables'", "detail_key": "", "hint": "", "hint_key": "", "level": "warn", "summary": "Bridge check: unable to read whether virtual machines bridged on external interface eth0 are cut off", "summary_key": "doctor.bridge.unreadable", "values": {"interface": "eth0"}}
+
+## bridge.sysctl_unexpected
+{"detail": "unexpected value of net.bridge.bridge-nf-call-iptables: 2", "detail_key": "", "hint": "", "hint_key": "", "level": "warn", "summary": "Bridge check: unable to read whether virtual machines bridged on external interface eth0 are cut off", "summary_key": "doctor.bridge.unreadable", "values": {"interface": "eth0"}}
+
+## bridge.ruleset_unreadable
+{"detail": "unable to read the nft ruleset", "detail_key": "", "hint": "", "hint_key": "", "level": "warn", "summary": "Bridge check: unable to read whether virtual machines bridged on external interface eth0 are cut off", "summary_key": "doctor.bridge.unreadable", "values": {"interface": "eth0"}}
+
+## bridge.ruleset_unreadable_strict
+{"detail": "", "detail_key": "", "hint": "If nothing on this host needs bridged IPv4 to pass through the IP hooks, set net.bridge.bridge-nf-call-iptables to 0; the Proxmox VE firewall with its iptables backend sets it back to 1. Otherwise set PROTECTION_MODE back to both. See \"Strict Mode\" in the manual.", "hint_key": "doctor.hint.bridge_strict", "level": "warn", "summary": "Bridge check: external interface eth0 is a bridge and net.bridge.bridge-nf-call-iptables is 1, so strict mode drops every new IPv4 connection to or from the virtual machines bridged on it, in both directions", "summary_key": "doctor.bridge.strict", "values": {"interface": "eth0"}}
+
+## listener.none
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "pass", "summary": "Listener conflict check: no local listener conflicts detected", "summary_key": "doctor.listener.no_conflict", "values": {}}
+
+## listener.unavailable
+{"detail": "", "detail_key": "", "hint": "Install `ss` and run with enough privileges to inspect local listeners.", "hint_key": "doctor.hint.listener_scan_unavailable", "level": "warn", "summary": "Listener conflict check: listener scan unavailable", "summary_key": "doctor.listener.scan_unavailable", "values": {}}
+
+## listener.conflict
+{"detail": "tcp 8082, udp 53", "detail_key": "doctor.listener.conflict_detail", "hint": "", "hint_key": "", "level": "warn", "summary": "Listener conflict check: local listeners overlap with exposed ports", "summary_key": "doctor.listener.conflict", "values": {"conflicts": "tcp 8082, udp 53"}}
+
+## exposure.fixed
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "pass", "summary": "Exposure check: open ports by listen address: 203.0.113.10: tcp 8080", "summary_key": "doctor.exposure.summary", "values": {"count": 1, "exposure": "203.0.113.10: tcp 8080"}}
+
+## exposure.general_rules
+{"detail": "", "detail_key": "", "hint": "General rules apply on all 3 listen addresses", "hint_key": "doctor.exposure.general_note", "level": "pass", "summary": "Exposure check: open ports by listen address: 203.0.113.10: tcp 443; 203.0.113.11: tcp 443, tcp 8443; 203.0.113.12: tcp 443", "summary_key": "doctor.exposure.summary", "values": {"count": 3, "exposure": "203.0.113.10: tcp 443; 203.0.113.11: tcp 443, tcp 8443; 203.0.113.12: tcp 443"}}
+
+## exposure.address_rules_only
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "pass", "summary": "Exposure check: open ports by listen address: 203.0.113.10: -; 203.0.113.11: tcp 8443", "summary_key": "doctor.exposure.summary", "values": {"count": 2, "exposure": "203.0.113.10: -; 203.0.113.11: tcp 8443"}}
+
+## exposure.dynamic
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "pass", "summary": "Exposure check: open ports on every address of external interface eth0: tcp 8080, udp 53", "summary_key": "doctor.exposure.dynamic", "values": {"interface": "eth0", "ports": "tcp 8080, udp 53"}}
+
+## exposure.dynamic_none
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "pass", "summary": "Exposure check: no port is open on external interface eth0", "summary_key": "doctor.exposure.dynamic_none", "values": {"interface": "eth0"}}
+
+## protection.backends
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "pass", "summary": "Protection check: exposed backends only", "summary_key": "doctor.protection.backends", "values": {}}
+
+## protection.all
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "pass", "summary": "Protection check: strict mode; every new connection from the external interface that LOHA did not authorize is dropped, including forwarding set up by other programs; services on this host are not affected", "summary_key": "doctor.protection.all", "values": {}}
+
+## protection.derived
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "pass", "summary": "Protection check: both; private parts of LAN_NETS: 192.168.10.0/24", "summary_key": "doctor.protection.derived", "values": {"mode": "both", "nets": "192.168.10.0/24"}}
+
+## protection.explicit
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "pass", "summary": "Protection check: both; PROTECTED_NETS: 192.168.10.0/25", "summary_key": "doctor.protection.explicit", "values": {"mode": "both", "nets": "192.168.10.0/25"}}
+
+## protection.fallback
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "pass", "summary": "Protection check: exposed backends only", "summary_key": "doctor.protection.backends", "values": {}}
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "warn", "summary": "LAN_NETS contains no private network; only exposed backends are protected", "summary_key": "protection.warning.fallback", "values": {}}
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "warn", "summary": "LAN_NETS entries reachable directly from the WAN: 198.51.100.0/24", "summary_key": "protection.warning.unprotected", "values": {"nets": "198.51.100.0/24"}}
+
+## scale.at_threshold
+(no results)
+
+## scale.above_threshold
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "warn", "summary": "Scale check: 20,003 port mappings, above the recommended 20,002: reload and status may be slow on low-end hosts", "summary_key": "doctor.scale.mapping_hint", "values": {"count": "20,003", "threshold": "20,002"}}
+
+## dynamic.none
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "pass", "summary": "Address check: no external address is dynamic", "summary_key": "doctor.dynamic.none", "values": {}}
+
+## dynamic.followed
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "pass", "summary": "Address check: LOHA follows the addresses on external interface eth0 (LISTEN_IPS=dynamic)", "summary_key": "doctor.dynamic.followed", "values": {"interface": "eth0"}}
+
+## dynamic.address
+{"detail": "", "detail_key": "", "hint": "Set LISTEN_IPS=\"dynamic\" so the mappings follow the addresses on the external interface, or give the interface a static address or a DHCP reservation.", "hint_key": "doctor.hint.dynamic_address", "level": "warn", "summary": "Address check: external addresses are dynamic (for example from DHCP), and LISTEN_IPS lists fixed addresses, so the mappings on an address stop working when it changes: eth0 203.0.113.10/24", "summary_key": "doctor.dynamic.address", "values": {"addresses": "eth0 203.0.113.10/24"}}
+
+## dynamic.peer_address
+{"detail": "", "detail_key": "", "hint": "Set LISTEN_IPS=\"dynamic\" so the mappings follow the addresses on the external interface, or give the interface a static address or a DHCP reservation.", "hint_key": "doctor.hint.dynamic_address", "level": "warn", "summary": "Address check: external addresses are dynamic (for example from DHCP), and LISTEN_IPS lists fixed addresses, so the mappings on an address stop working when it changes: eth0 203.0.113.10/32", "summary_key": "doctor.dynamic.address", "values": {"addresses": "eth0 203.0.113.10/32"}}
+
+## dynamic.flag_not_true
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "pass", "summary": "Address check: no external address is dynamic", "summary_key": "doctor.dynamic.none", "values": {}}
+
+## dynamic.device_missing
+{"detail": "Device \"eth0\" does not exist.", "detail_key": "", "hint": "", "hint_key": "", "level": "warn", "summary": "Address check: unable to read the external interface addresses", "summary_key": "doctor.dynamic.unreadable", "values": {}}
+
+## dynamic.error_on_stdout
+{"detail": "Cannot find device", "detail_key": "", "hint": "", "hint_key": "", "level": "warn", "summary": "Address check: unable to read the external interface addresses", "summary_key": "doctor.dynamic.unreadable", "values": {}}
+
+## dynamic.list_times_out
+{"detail": "ip timed out after 5 seconds and was killed", "detail_key": "", "hint": "", "hint_key": "", "level": "warn", "summary": "Address check: unable to read the external interface addresses", "summary_key": "doctor.dynamic.unreadable", "values": {}}
+
+## dynamic.ip_not_started
+{"detail": "[Errno 2] No such file or directory: 'ip'", "detail_key": "", "hint": "", "hint_key": "", "level": "warn", "summary": "Address check: unable to read the external interface addresses", "summary_key": "doctor.dynamic.unreadable", "values": {}}
+
+## dynamic.not_json
+{"detail": "unexpected output from ip -j: Extra data: line 1 column 2 (char 1)", "detail_key": "", "hint": "", "hint_key": "", "level": "warn", "summary": "Address check: unable to read the external interface addresses", "summary_key": "doctor.dynamic.unreadable", "values": {}}
+
+## hairpin.fixed
+(no results)
+
+## hairpin.uncovered
+{"detail": "", "detail_key": "", "hint": "To keep them this host's own, run `sudo loha config set HAIRPIN_EXCLUDE_NETS 172.17.0.0/16,10.9.0.0/24`, then `sudo loha reload`.", "hint_key": "doctor.hint.hairpin_exclude_uncovered", "level": "warn", "summary": "Hairpin check: internal clients that connect to these addresses of this host on a mapped port are forwarded to the backend: docker0 172.17.0.1, docker0 172.17.0.9, wg0 10.9.0.5", "summary_key": "doctor.hairpin_exclude.uncovered", "values": {"addresses": "docker0 172.17.0.1, docker0 172.17.0.9, wg0 10.9.0.5", "networks": "172.17.0.0/16,10.9.0.0/24"}}
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "pass", "summary": "Hairpin check: no address on external interface eth0 is inside LAN_NETS or HAIRPIN_EXCLUDE_NETS", "summary_key": "doctor.hairpin_exclude.external_clear", "values": {"interface": "eth0"}}
+
+## hairpin.partly_excluded
+{"detail": "", "detail_key": "", "hint": "To keep them this host's own, run `sudo loha config set HAIRPIN_EXCLUDE_NETS 10.9.0.0/24,172.17.0.0/16`, then `sudo loha reload`.", "hint_key": "doctor.hint.hairpin_exclude_uncovered", "level": "warn", "summary": "Hairpin check: internal clients that connect to these addresses of this host on a mapped port are forwarded to the backend: docker0 172.17.0.1, docker0 172.17.0.9", "summary_key": "doctor.hairpin_exclude.uncovered", "values": {"addresses": "docker0 172.17.0.1, docker0 172.17.0.9", "networks": "10.9.0.0/24,172.17.0.0/16"}}
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "pass", "summary": "Hairpin check: no address on external interface eth0 is inside LAN_NETS or HAIRPIN_EXCLUDE_NETS", "summary_key": "doctor.hairpin_exclude.external_clear", "values": {"interface": "eth0"}}
+
+## hairpin.network_holds_excluded
+{"detail": "", "detail_key": "", "hint": "To keep them this host's own, run `sudo loha config set HAIRPIN_EXCLUDE_NETS 10.9.0.0/24,172.17.0.0/16`, then `sudo loha reload`.", "hint_key": "doctor.hint.hairpin_exclude_uncovered", "level": "warn", "summary": "Hairpin check: internal clients that connect to these addresses of this host on a mapped port are forwarded to the backend: docker0 172.17.0.9", "summary_key": "doctor.hairpin_exclude.uncovered", "values": {"addresses": "docker0 172.17.0.9", "networks": "10.9.0.0/24,172.17.0.0/16"}}
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "pass", "summary": "Hairpin check: no address on external interface eth0 is inside LAN_NETS or HAIRPIN_EXCLUDE_NETS", "summary_key": "doctor.hairpin_exclude.external_clear", "values": {"interface": "eth0"}}
+
+## hairpin.all_excluded
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "pass", "summary": "Hairpin check: every address of this host outside external interface eth0 is excluded from hairpin", "summary_key": "doctor.hairpin_exclude.none", "values": {"interface": "eth0"}}
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "pass", "summary": "Hairpin check: no address on external interface eth0 is inside LAN_NETS or HAIRPIN_EXCLUDE_NETS", "summary_key": "doctor.hairpin_exclude.external_clear", "values": {"interface": "eth0"}}
+
+## hairpin.external_in_lan_nets
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "pass", "summary": "Hairpin check: every address of this host outside external interface eth0 is excluded from hairpin", "summary_key": "doctor.hairpin_exclude.none", "values": {"interface": "eth0"}}
+{"detail": "", "detail_key": "", "hint": "For hairpin to work on these addresses, remove the network that covers them from the key in parentheses.", "hint_key": "doctor.hint.hairpin_exclude_external_covered", "level": "warn", "summary": "Hairpin check: these addresses on external interface eth0 are inside an excluded network, so internal clients that connect to them reach this host, not the backend: 203.0.113.10 (LAN_NETS)", "summary_key": "doctor.hairpin_exclude.external_covered", "values": {"addresses": "203.0.113.10 (LAN_NETS)", "interface": "eth0"}}
+
+## hairpin.external_excluded
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "pass", "summary": "Hairpin check: every address of this host outside external interface eth0 is excluded from hairpin", "summary_key": "doctor.hairpin_exclude.none", "values": {"interface": "eth0"}}
+{"detail": "", "detail_key": "", "hint": "For hairpin to work on these addresses, remove the network that covers them from the key in parentheses.", "hint_key": "doctor.hint.hairpin_exclude_external_covered", "level": "warn", "summary": "Hairpin check: these addresses on external interface eth0 are inside an excluded network, so internal clients that connect to them reach this host, not the backend: 203.0.113.10 (HAIRPIN_EXCLUDE_NETS)", "summary_key": "doctor.hairpin_exclude.external_covered", "values": {"addresses": "203.0.113.10 (HAIRPIN_EXCLUDE_NETS)", "interface": "eth0"}}
+
+## hairpin.unreadable
+{"detail": "Missing 'ip' command; cannot list interfaces", "detail_key": "", "hint": "", "hint_key": "", "level": "warn", "summary": "Hairpin check: unable to read this host's addresses, so what the hairpin entry maps is not checked", "summary_key": "doctor.hairpin_exclude.unreadable", "values": {}}
+
+## ipv6.off
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "pass", "summary": "IPv6 check: IPv6 forwarding is off", "summary_key": "doctor.ipv6.forwarding_off", "values": {}}
+
+## ipv6.off_with_newline
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "pass", "summary": "IPv6 check: IPv6 forwarding is off", "summary_key": "doctor.ipv6.forwarding_off", "values": {}}
+
+## ipv6.internal_address
+{"detail": "", "detail_key": "", "hint": "Protect them with the host firewall as described in \"Protecting Forwarded IPv6 With the Host Firewall\" in the manual, or turn IPv6 forwarding off. If the host firewall already filters them, ignore this warning.", "hint_key": "doctor.hint.ipv6_exposed", "level": "warn", "summary": "IPv6 check: IPv6 forwarding is on, and LOHA does not filter IPv6: these internal IPv6 addresses and routes can be reached directly from outside: eth1 2001:db8:10::1/64, eth1 route 2001:db8:40::/64", "summary_key": "doctor.ipv6.exposed", "values": {"targets": "eth1 2001:db8:10::1/64, eth1 route 2001:db8:40::/64"}}
+
+## ipv6.routed_prefix_only
+{"detail": "", "detail_key": "", "hint": "Protect them with the host firewall as described in \"Protecting Forwarded IPv6 With the Host Firewall\" in the manual, or turn IPv6 forwarding off. If the host firewall already filters them, ignore this warning.", "hint_key": "doctor.hint.ipv6_exposed", "level": "warn", "summary": "IPv6 check: IPv6 forwarding is on, and LOHA does not filter IPv6: these internal IPv6 addresses and routes can be reached directly from outside: eth1 route 2001:db8:20::/56, eth2 route 2001:db8:20::/56", "summary_key": "doctor.ipv6.exposed", "values": {"targets": "eth1 route 2001:db8:20::/56, eth2 route 2001:db8:20::/56"}}
+
+## ipv6.ndp_proxy
+{"detail": "", "detail_key": "", "hint": "Protect them with the host firewall as described in \"Protecting Forwarded IPv6 With the Host Firewall\" in the manual, or turn IPv6 forwarding off. If the host firewall already filters them, ignore this warning.", "hint_key": "doctor.hint.ipv6_exposed", "level": "warn", "summary": "IPv6 check: IPv6 forwarding is on, and LOHA does not filter IPv6: these internal IPv6 addresses and routes can be reached directly from outside: vmbr1 route 2001:db8::100/128", "summary_key": "doctor.ipv6.exposed", "values": {"targets": "vmbr1 route 2001:db8::100/128"}}
+
+## ipv6.not_exposed
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "pass", "summary": "IPv6 check: IPv6 forwarding is on, but no internal interface has an IPv6 address or route reachable from outside", "summary_key": "doctor.ipv6.not_exposed", "values": {}}
+
+## ipv6.routes_unreadable
+{"detail": "RTNETLINK answers: Operation not permitted", "detail_key": "", "hint": "", "hint_key": "", "level": "warn", "summary": "IPv6 check: IPv6 forwarding is on, and the IPv6 addresses and routes of the internal interfaces cannot be read, so whether they are reachable from outside is not checked", "summary_key": "doctor.ipv6.exposure_unreadable", "values": {}}
+
+## ipv6.routes_not_json
+{"detail": "unexpected output from ip -j: Expecting value: line 1 column 1 (char 0)", "detail_key": "", "hint": "", "hint_key": "", "level": "warn", "summary": "IPv6 check: IPv6 forwarding is on, and the IPv6 addresses and routes of the internal interfaces cannot be read, so whether they are reachable from outside is not checked", "summary_key": "doctor.ipv6.exposure_unreadable", "values": {}}
+
+## ipv6.no_ip_command
+{"detail": "Missing 'ip' command; cannot read IPv6 addresses and routes", "detail_key": "", "hint": "", "hint_key": "", "level": "warn", "summary": "IPv6 check: IPv6 forwarding is on, and the IPv6 addresses and routes of the internal interfaces cannot be read, so whether they are reachable from outside is not checked", "summary_key": "doctor.ipv6.exposure_unreadable", "values": {}}
+
+## ipv6.no_such_file
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "pass", "summary": "IPv6 check: IPv6 is not available on this host", "summary_key": "doctor.ipv6.unavailable", "values": {}}
+
+## ipv6.cannot_stat
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "pass", "summary": "IPv6 check: IPv6 is not available on this host", "summary_key": "doctor.ipv6.unavailable", "values": {}}
+
+## ipv6.unknown_key
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "pass", "summary": "IPv6 check: IPv6 is not available on this host", "summary_key": "doctor.ipv6.unavailable", "values": {}}
+
+## ipv6.unreadable
+{"detail": "sysctl: permission denied on key 'net.ipv6.conf.all.forwarding'", "detail_key": "", "hint": "", "hint_key": "", "level": "warn", "summary": "IPv6 check: unable to read net.ipv6.conf.all.forwarding", "summary_key": "doctor.ipv6.unreadable", "values": {}}
+
+## capability.never_written
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "pass", "summary": "Capability check: no missing capability recorded since boot", "summary_key": "doctor.capability.none", "values": {}}
+
+## capability.cleared
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "pass", "summary": "Capability check: no missing capability recorded since boot", "summary_key": "doctor.capability.none", "values": {}}
+
+## capability.refused_commit
+{"detail": "kernel 6.12.0, nftables v1.1.3; nft said: Error: Could not process rule", "detail_key": "doctor.capability.missing_detail", "hint": "", "hint_key": "", "level": "fail", "summary": "Capability check: nft refused the last LOHA commit; this system lacks C7", "summary_key": "doctor.capability.missing", "values": {"error": "Error: Could not process rule", "items": "C7", "kernel": "6.12.0", "nft": "nftables v1.1.3"}}
+
+## capability.refused_unidentified
+{"detail": "kernel 6.1.0, nftables; nft said: Error: Could not process rule", "detail_key": "doctor.capability.missing_detail", "hint": "", "hint_key": "", "level": "fail", "summary": "Capability check: nft refused the last LOHA commit; this system lacks an unidentified capability", "summary_key": "doctor.capability.missing", "values": {"error": "Error: Could not process rule", "items": "an unidentified capability", "kernel": "6.1.0", "nft": "nftables"}}
+
+## capability.accepted_commit
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "pass", "summary": "Capability check: no missing capability recorded since boot", "summary_key": "doctor.capability.none", "values": {}}
+
+## capability.corrupt
+{"detail": "Expecting ',' delimiter: line 1 column 13 (char 12)", "detail_key": "", "hint": "", "hint_key": "", "level": "warn", "summary": "Capability check: the loader's last diagnosis is unreadable", "summary_key": "doctor.capability.unreadable", "values": {}}
+
+## capability.empty
+{"detail": "Expecting value: line 1 column 1 (char 0)", "detail_key": "", "hint": "", "hint_key": "", "level": "warn", "summary": "Capability check: the loader's last diagnosis is unreadable", "summary_key": "doctor.capability.unreadable", "values": {}}
+
+## capability.a_directory
+{"detail": "[Errno 21] Is a directory: '<ROOT>/run/capability.json'", "detail_key": "", "hint": "", "hint_key": "", "level": "warn", "summary": "Capability check: the loader's last diagnosis is unreadable", "summary_key": "doctor.capability.unreadable", "values": {}}
+
+## capability.old_versions
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "pass", "summary": "Capability check: no missing capability recorded since boot", "summary_key": "doctor.capability.none", "values": {}}
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "warn", "summary": "Capability check: kernel 5.10.0-28-amd64 is below the lowest verified version 6.1 (unverified)", "summary_key": "doctor.capability.unverified", "values": {"component": "kernel", "found": "5.10.0-28-amd64", "verified": "6.1"}}
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "warn", "summary": "Capability check: nftables nftables v0.9.8 (E.D.S.) is below the lowest verified version 1.0.6 (unverified)", "summary_key": "doctor.capability.unverified", "values": {"component": "nftables", "found": "nftables v0.9.8 (E.D.S.)", "verified": "1.0.6"}}
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "warn", "summary": "Capability check: systemd systemd 247 (247.3-7) is below the lowest verified version 252 (unverified)", "summary_key": "doctor.capability.unverified", "values": {"component": "systemd", "found": "systemd 247 (247.3-7)", "verified": "252"}}
+
+## control.nft_semantic_mismatch
+{"detail": "sync reason: nft_semantic_mismatch", "detail_key": "doctor.control.runtime_unsynced_detail", "hint": "Run `sudo loha reload` to rebuild the table from the saved configuration.", "hint_key": "doctor.hint.runtime_table_changed", "level": "fail", "summary": "Control-plane runtime check: the live LOHA nft table was changed or deleted after LOHA loaded it; another program may have done it", "summary_key": "doctor.control.runtime_table_changed", "values": {"reason": "nft_semantic_mismatch"}}
+
+## control.nft_drift
+{"detail": "sync reason: nft_drift", "detail_key": "doctor.control.runtime_unsynced_detail", "hint": "Run `sudo loha reload` to rebuild the table from the saved configuration.", "hint_key": "doctor.hint.runtime_table_changed", "level": "fail", "summary": "Control-plane runtime check: the live LOHA nft table was changed or deleted after LOHA loaded it; another program may have done it", "summary_key": "doctor.control.runtime_table_changed", "values": {"reason": "nft_drift"}}
+
+## control.nft_table_missing
+{"detail": "sync reason: nft_table_missing", "detail_key": "doctor.control.runtime_unsynced_detail", "hint": "Run `sudo loha reload` to rebuild the table from the saved configuration.", "hint_key": "doctor.hint.runtime_table_changed", "level": "fail", "summary": "Control-plane runtime check: the live LOHA nft table was changed or deleted after LOHA loaded it; another program may have done it", "summary_key": "doctor.control.runtime_table_changed", "values": {"reason": "nft_table_missing"}}
+
+## control.apply_unrecorded
+{"detail": "sync reason: apply_unrecorded", "detail_key": "doctor.control.runtime_unsynced_detail", "hint": "", "hint_key": "", "level": "warn", "summary": "Control-plane runtime check: runtime synchronization is not proven", "summary_key": "doctor.control.runtime_unsynced", "values": {"reason": "apply_unrecorded"}}
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "warn", "summary": "No completed apply is recorded since the service last started, reloaded or stopped; run 'loha reload'", "summary_key": "doctor.control.runtime_reason_apply_unrecorded", "values": {}}
+
+## control.config_not_applied
+{"detail": "sync reason: config_not_applied", "detail_key": "doctor.control.runtime_unsynced_detail", "hint": "", "hint_key": "", "level": "warn", "summary": "Control-plane runtime check: runtime synchronization is not proven", "summary_key": "doctor.control.runtime_unsynced", "values": {"reason": "config_not_applied"}}
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "warn", "summary": "The saved configuration or rules are not the ones the live table was loaded from; run 'loha reload'", "summary_key": "doctor.control.runtime_reason_config_not_applied", "values": {}}
+
+## control.adapter_unavailable
+{"detail": "sync reason: adapter_unavailable", "detail_key": "doctor.control.runtime_unsynced_detail", "hint": "", "hint_key": "", "level": "warn", "summary": "Control-plane runtime check: runtime synchronization is not proven", "summary_key": "doctor.control.runtime_unsynced", "values": {"reason": "adapter_unavailable"}}
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "warn", "summary": "Runtime sync is unverified because no live adapter was supplied", "summary_key": "doctor.control.runtime_reason_adapter_unavailable", "values": {}}
+
+## control.service_state_unknown
+{"detail": "sync reason: service_state_unknown", "detail_key": "doctor.control.runtime_unsynced_detail", "hint": "", "hint_key": "", "level": "warn", "summary": "Control-plane runtime check: runtime synchronization is not proven", "summary_key": "doctor.control.runtime_unsynced", "values": {"reason": "service_state_unknown"}}
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "warn", "summary": "Unable to determine whether the LOHA service is active", "summary_key": "doctor.control.runtime_reason_service_unknown", "values": {}}
+
+## control.service_inactive
+{"detail": "sync reason: service_inactive", "detail_key": "doctor.control.runtime_unsynced_detail", "hint": "", "hint_key": "", "level": "warn", "summary": "Control-plane runtime check: runtime synchronization is not proven", "summary_key": "doctor.control.runtime_unsynced", "values": {"reason": "service_inactive"}}
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "warn", "summary": "The LOHA service is not active", "summary_key": "doctor.control.runtime_reason_service_inactive", "values": {}}
+
+## control.sysctl_unverified
+{"detail": "sync reason: sysctl_unverified", "detail_key": "doctor.control.runtime_unsynced_detail", "hint": "", "hint_key": "", "level": "warn", "summary": "Control-plane runtime check: runtime synchronization is not proven", "summary_key": "doctor.control.runtime_unsynced", "values": {"reason": "sysctl_unverified"}}
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "warn", "summary": "Managed sysctl values could not be verified", "summary_key": "doctor.control.runtime_reason_sysctl_unverified", "values": {}}
+
+## control.observation_timeout
+{"detail": "sync reason: observation_timeout", "detail_key": "doctor.control.runtime_unsynced_detail", "hint": "", "hint_key": "", "level": "warn", "summary": "Control-plane runtime check: runtime synchronization is not proven", "summary_key": "doctor.control.runtime_unsynced", "values": {"reason": "observation_timeout"}}
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "warn", "summary": "A bounded runtime observation timed out", "summary_key": "doctor.control.runtime_reason_observation_timeout", "values": {}}
+
+## control.nft_observation_unknown
+{"detail": "sync reason: nft_observation_unknown", "detail_key": "doctor.control.runtime_unsynced_detail", "hint": "", "hint_key": "", "level": "warn", "summary": "Control-plane runtime check: runtime synchronization is not proven", "summary_key": "doctor.control.runtime_unsynced", "values": {"reason": "nft_observation_unknown"}}
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "warn", "summary": "The live nft table could not be read or parsed", "summary_key": "doctor.control.runtime_reason_nft_unknown", "values": {}}
+
+## control.state_changed_during_observation
+{"detail": "sync reason: state_changed_during_observation", "detail_key": "doctor.control.runtime_unsynced_detail", "hint": "", "hint_key": "", "level": "warn", "summary": "Control-plane runtime check: runtime synchronization is not proven", "summary_key": "doctor.control.runtime_unsynced", "values": {"reason": "state_changed_during_observation"}}
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "warn", "summary": "Control state changed while runtime observations were collected", "summary_key": "doctor.control.runtime_reason_state_changed", "values": {}}
+
+## control.a_reason_doctor_lacks
+{"detail": "sync reason: a_reason_doctor_lacks", "detail_key": "doctor.control.runtime_unsynced_detail", "hint": "", "hint_key": "", "level": "warn", "summary": "Control-plane runtime check: runtime synchronization is not proven", "summary_key": "doctor.control.runtime_unsynced", "values": {"reason": "a_reason_doctor_lacks"}}
+
+## control.synced
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "pass", "summary": "Control-plane runtime check: desired state and runtime state are synchronized", "summary_key": "doctor.control.runtime_synced", "values": {}}
+
+## control.unrecorded
+{"detail": "sync reason: apply_unrecorded", "detail_key": "doctor.control.runtime_unsynced_detail", "hint": "", "hint_key": "", "level": "warn", "summary": "Control-plane runtime check: runtime synchronization is not proven", "summary_key": "doctor.control.runtime_unsynced", "values": {"reason": "apply_unrecorded"}}
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "warn", "summary": "No completed apply is recorded since the service last started, reloaded or stopped; run 'loha reload'", "summary_key": "doctor.control.runtime_reason_apply_unrecorded", "values": {}}

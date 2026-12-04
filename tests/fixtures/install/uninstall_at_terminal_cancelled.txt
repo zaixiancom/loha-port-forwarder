@@ -1,0 +1,17 @@
+$ loha-install --uninstall
+Delete all user configuration data (<root>/etc/loha)? [y/N]: Uninstall plan:
+  - Stop and disable loha.service and remove the nftables table ip loha_port_forwarder; port forwarding and LOHA forward filtering stop immediately.
+  - Remove the LOHA program files, the loha.service unit and its drop-in directory loha.service.d.
+  - No LOHA kernel tuning files are present.
+  - Runtime values that LOHA set, such as net.ipv4.ip_forward, rp_filter, and nf_conntrack_max, stay in effect until reboot; the conntrack hash size stays until the nf_conntrack module is reloaded or the host reboots. LOHA does not record or restore the values from before installation.
+  - Permanently delete the user data in <root>/etc/loha (loha.conf, rules.conf, history/).
+  - Delete the lock directory <root>/etc/.loha-locks once the uninstall has released its lock, unless another process still holds a lock in it.
+Proceed with the uninstall? [y/N]: Cancelled.
+exit status: 130
+-- host
+active: firewalld.service loha.service
+enabled: firewalld.service loha.service
+LOHA table: present
+-- files
+(no change)
+-- commands

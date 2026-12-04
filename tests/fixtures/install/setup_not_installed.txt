@@ -1,0 +1,35 @@
+$ loha setup --non-interactive
+
+Setup Prechecks
+  [PASS] Running as root
+  [PASS] Python: 3.11.2 meets >= 3.11
+  [PASS] Dependency: python3 found
+  [PASS] Dependency: ip found
+  [PASS] Dependency: nft found
+  [PASS] Dependency: sysctl found
+  [PASS] Dependency: systemctl found
+  [PASS] Capabilities: the LOHA table loads and reads back (kernel 6.12.0, nftables v1.0.8)
+  [PASS] systemd: unit-file listing succeeded
+All prechecks passed.
+Detected upstream firewall target: firewalld.service
+ERROR: LOHA is not installed (<root>/systemd/loha.service is missing), so nothing was configured.
+exit status: 1
+-- host
+active: firewalld.service
+enabled: firewalld.service
+LOHA table: absent
+-- files
++ d 0700 etc/.loha-locks
++ f 0600 etc/.loha-locks/control.lock
+-- commands
+nft -f - (timeout 30s)
+nft delete table ip loha_probe_<random> (timeout 30s)
+nft --version (timeout 10s)
+nft list tables ip (timeout 30s)
+nft -f - (timeout 30s)
+nft --json list table ip loha_probe_<random> (timeout 30s)
+nft delete table ip loha_probe_<random> (timeout 30s)
+nft --version (timeout 10s)
+systemctl --version (timeout 10s)
+systemctl list-unit-files
+systemctl is-active --quiet firewalld.service

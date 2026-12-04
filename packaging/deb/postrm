@@ -1,0 +1,62 @@
+#!/bin/sh
+# By purge the program files are gone, so this script cannot call LOHA; the
+# uninstall in prerm already removed everything else LOHA made.
+set -e
+# dpkg passes on the caller's PATH, and sudo's secure_path puts /usr/local
+# first: take commands only from the root-owned system directories.
+PATH=/usr/sbin:/usr/bin:/sbin:/bin
+export PATH
+
+# The first file of a source install of LOHA that is present, printed; fails
+# when there is none. A file that is /dev/null is how 'systemctl mask' keeps
+# the service off, whichever unit is installed, not part of an install.
+# preinst and postrm each carry this same block, since each must run on its
+# own; a test keeps the two copies the same.
+unit=/etc/systemd/system/loha.service
+source_install_file() {
+    for path in \
+        /usr/local/lib/loha-port-forwarder \
+        /usr/local/bin/loha-install \
+        /usr/local/bin/loha \
+        /usr/local/libexec/loha/loader.sh \
+        "$unit"
+    do
+        if { [ -e "$path" ] || [ -L "$path" ]; } && ! [ "$path" -ef /dev/null ]; then
+            printf '%s\n' "$path"
+            return 0
+        fi
+    done
+    return 1
+}
+
+case "$1" in
+    remove)
+        if [ -d /run/systemd/system ]; then
+            systemctl daemon-reload
+            # Once dpkg has deleted the unit file, a unit that has not failed
+            # is no longer loaded, and reset-failed would print an error for it.
+            if systemctl is-failed --quiet loha.service; then
+                systemctl reset-failed loha.service || true
+            fi
+        fi
+        ;;
+    purge)
+        # After 'apt remove', a source install may have taken over the
+        # configuration, the history and the lock directory; they stay with it.
+        if path=$(source_install_file); then
+            echo "loha-port-forwarder: kept /etc/loha and /etc/.loha-locks: LOHA is installed from source ($path exists) and uses them." >&2
+            echo "To delete them with that install, run 'sudo loha-install --uninstall --purge'; it deletes" >&2
+            echo "/etc/loha and then /etc/.loha-locks, as the manual describes." >&2
+        else
+            rm -rf /etc/loha /etc/.loha-locks
+        fi
+        ;;
+    upgrade|failed-upgrade|abort-install|abort-upgrade|disappear)
+        ;;
+    *)
+        echo "postrm called with unknown argument '$1'" >&2
+        exit 1
+        ;;
+esac
+
+exit 0

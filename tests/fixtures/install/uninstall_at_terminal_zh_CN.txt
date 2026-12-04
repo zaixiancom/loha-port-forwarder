@@ -1,0 +1,48 @@
+$ loha-install --uninstall
+是否删除所有用户配置数据（<root>/etc/loha）？[y/N]: 卸载计划：
+  - 停止并禁用 loha.service，删除 nftables 表 ip loha_port_forwarder；端口转发和 LOHA 的 forward 过滤会立即停止。
+  - 删除 LOHA 程序文件、loha.service 单元及其 drop-in 目录 loha.service.d。
+  - 当前没有 LOHA 内核调优文件。
+  - LOHA 设置的运行时值（如 net.ipv4.ip_forward、rp_filter、nf_conntrack_max）会保持到重启；conntrack 哈希表大小会保持到 nf_conntrack 模块重新加载或主机重启。LOHA 不记录、也不恢复安装前的值。
+  - 保留 <root>/etc/loha 中的用户数据（loha.conf、rules.conf、history/）；重新安装时会沿用这些数据并重新生成调优文件。
+  - 保留锁目录 <root>/etc/.loha-locks。
+是否继续卸载？[y/N]: LOHA 已从系统中移除。
+已不在系统中：
+  - loha.service、nftables 表 ip loha_port_forwarder、LOHA 程序文件和运行时元数据
+仍保留在系统中：
+  - <root>/etc/loha 中的用户数据（loha.conf、rules.conf、history/）
+  - 锁目录 <root>/etc/.loha-locks
+当前状态：
+  - net.ipv4.ip_forward = 1：IPv4 转发仍处于开启状态
+  - LOHA 设置的其他运行时值会保持到重启；conntrack 哈希表大小会保持到 nf_conntrack 模块重新加载或主机重启
+LOHA 的转发配置已不在系统中。重启后该值由系统中剩余的配置决定（没有其他配置开启时为 0）。如果不了解这个参数，建议直接重启以回到该值。
+如需立即关闭转发，可执行 `sysctl -w net.ipv4.ip_forward=0`，但请先确认本机没有依赖转发的软件，例如 Docker、VPN 或虚拟化。
+如果本机仍连接多个网络且没有其他防火墙，请尽快处理：LOHA 的 forward 过滤已随其 nftables 表一起删除。
+exit status: 0
+-- host
+active: firewalld.service
+enabled: firewalld.service
+LOHA table: absent
+-- files
+- f 0755 prefix/bin/loha
+- f 0755 prefix/bin/loha-install
+- d 0755 prefix/lib/loha-port-forwarder
+- d 0755 prefix/lib/loha-port-forwarder/loha
+- d 0755 prefix/libexec/loha
+- f 0755 prefix/libexec/loha/loader.sh
+- d 0755 prefix/share/loha
+- d 0755 prefix/share/loha/keys
+- d 0755 prefix/share/loha/locales
+- d 0700 run/loha
+- f 0600 run/loha/loha_debug.nft
+- f 0600 run/loha/nft_drift.json
+- f 0644 systemd/loha.service
+- d 0755 systemd/loha.service.d
+- f 0644 systemd/loha.service.d/host.conf
+-- commands
+systemctl stop loha.service (no time limit)
+systemctl is-active --quiet loha.service
+systemctl disable loha.service
+nft list table ip loha_port_forwarder (timeout 10s)
+systemctl daemon-reload
+systemctl show --property=LoadState --value loha.service

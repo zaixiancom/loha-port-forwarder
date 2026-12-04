@@ -1,0 +1,102 @@
+External Interface
+Choose the single external interface used as the entry surface.
+ 1. eth0 (recommended)
+Enter a number to choose, or press Enter for 1: 
+External Address Handling
+Choose fixed external addresses, or let the mappings follow the addresses on eth0.
+ 1. Fixed: list the external addresses (when they do not change)
+ 2. Dynamic: follow the addresses on eth0 (for DHCP, PPPoE and other changing addresses)
+Enter a number to choose, or press Enter for 1: 
+External IPv4 Addresses Used for Exposure
+Enter one or more external IPv4 addresses used for exposure, separated by commas.
+ 1. 203.0.113.10 (current)
+Enter comma-separated menu numbers, or enter values directly (203.0.113.10): 
+Internal Interfaces
+Choose the internal interfaces managed by LOHA.
+ 1. eth1 (current)
+ 2. eth2
+Enter comma-separated numbers (eth1): 
+Internal Networks
+Enter one or more IPv4 CIDRs for the managed internal networks.
+ 1. 192.168.10.0/24 (current)
+Enter comma-separated menu numbers, or enter values directly (192.168.10.0/24): 
+Protection Scope
+Choose what LOHA should protect from direct WAN access.
+ 1. Exposed backends only
+ 2. Protected networks
+ 3. Exposed backends and protected networks (recommended)
+ 4. All destinations (strict mode; drops other programs' forwarding)
+Enter a number to choose, or press Enter for 3: 
+Protected Networks
+Enter "auto" to protect the private parts of the internal networks (recommended; follows later LAN_NETS changes), or the IPv4 CIDRs to protect.
+auto or cidr,cidr [auto]: 
+Hairpin NAT
+Internal clients that connect to an external address on a mapped port are forwarded to the backend either way. Enabled, LOHA rewrites their source address to this host's, so clients in the backend's own network get the replies too. Disabled, only clients that reach the backend through this host from another network can connect.
+ 1. Enable (recommended)
+ 2. Disable
+Enter a number to choose, or press Enter for 1: 
+Default Egress NAT
+Decide whether LOHA manages default egress SNAT for internal networks.
+ 1. Enable
+ 2. Disable (recommended)
+Enter a number to choose, or press Enter for 2: 
+Advanced Settings
+Use the recommended advanced settings, or adjust them manually.
+ 1. Use recommended settings (recommended)
+ 2. Adjust manually
+Enter a number to choose, or press Enter for 1: 
+Network Topology
+  External interface: eth0
+  External IPv4 addresses used for exposure: 203.0.113.10
+  Primary external IP: 203.0.113.10
+  Internal interfaces: eth1
+  Internal networks: 192.168.10.0/24
+  External interface binding: compatible now via the configured single-interface binding
+  Exposure address binding: compatible now via the configured external IP list used for exposure
+
+Exposure and Protection
+  Protection scope: exposed backends and protected networks
+  Protected networks (private parts of the internal networks): 192.168.10.0/24
+  Hairpin NAT: on
+
+Default Egress NAT
+  Managed by LOHA: disabled
+
+Advanced Settings
+  Advanced settings: checked, kept recommended values
+
+Confirm Configuration
+Choose how to proceed.
+ 1. Confirm (recommended)
+ 2. Back to network topology
+ 3. Back to exposure and protection
+ 4. Back to default egress NAT
+ 5. Back to advanced settings
+ 0. Cancel
+Enter a number to choose, or press Enter for 1: 
+--- outcome ---
+CONNTRACK_MODE=system
+CONNTRACK_TARGET_MAX=
+COUNTER_MODE=minimal
+DEFAULT_SNAT_IP=203.0.113.10
+EGRESS_NETS=
+ENABLE_CONFIG_HISTORY=on
+ENABLE_EGRESS_SNAT=off
+ENABLE_HAIRPIN=on
+ENABLE_STRICT_LAN_VALIDATION=off
+ENABLE_TCPMSS_CLAMP=off
+ENABLE_UPDATE_CHECK=off
+ENABLE_WAN_TO_WAN=off
+EXTERNAL_IFS=eth0
+HAIRPIN_EXCLUDE_NETS=
+INTERNAL_IFS=
+LAN_IFS=eth1
+LAN_NETS=192.168.10.0/24
+LISTEN_IPS=203.0.113.10
+LOCALE=en_US
+PROTECTED_NETS=
+PROTECTION_MODE=both
+RP_FILTER_MODE=system
+TRUSTED_INTERNAL_NETS=
+UPDATE_FALLBACK_URL=
+advanced_checked=True

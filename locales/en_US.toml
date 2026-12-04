@@ -1,0 +1,1094 @@
+[meta]
+locale = "en_US"
+fallback = "en_US"
+name = "English"
+
+[messages.common]
+invalid_choice = "Invalid choice."
+cancelled = "Cancelled."
+error = "ERROR: {message}"
+error_with_code = "ERROR [{code}]: {message}"
+interactive_stdin_required = "Interactive prompts require a terminal for input. Re-run this command from a terminal, or add --non-interactive."
+back = "Back"
+exit = "Exit"
+already_applied = "Already applied."
+root_required = "LOHA management commands require root privileges."
+
+[messages.common.state]
+on = "enabled"
+off = "disabled"
+
+[messages.common.check]
+would_change = "Check mode: changes would be applied, but nothing was written."
+no_change = "Check mode: no changes would be needed."
+
+[messages.install.import]
+title = "Import Existing Configuration"
+description = "Choose which existing configuration to start from."
+prompt_default = "Choice (press Enter for {default_token})"
+fresh = "Start from recommended defaults"
+
+[messages.install.import.option]
+system = "Installed loha.conf: {path}"
+
+[messages.install.precheck]
+title = "Install Prechecks"
+root_ok = "Running as root"
+root_fail = "Installer must run as root"
+python_ok = "Python: {version} meets >= 3.11"
+python_low = "Python: {version} is below 3.11"
+dep_ok = "Dependency: {name} found"
+dep_missing = "Dependency: {name} missing"
+asset_ok = "Asset: {path} found"
+asset_missing = "Asset: {path} missing"
+other_install = "Another LOHA install is present: {path} exists. If the Debian package is installed, remove it with `apt remove loha-port-forwarder` first; /etc/loha is kept for this install to reuse"
+capability_ok = "Capabilities: the LOHA table loads and reads back (kernel {kernel}, {nft})"
+capability_missing = "Capabilities: missing {items} (kernel {kernel}, {nft}): {error}"
+version_unverified = "{component} {found} is below the lowest verified version {verified}; it passed the capability probe but is unverified"
+systemd_ok = "systemd: unit-file listing succeeded"
+systemd_fail = "systemd: unable to query unit files"
+dry_run = "Dry-run mode: no changes will be applied"
+fail_summary = "Prechecks failed: {count}"
+warn_summary = "Prechecks completed with {count} warning(s)"
+all_pass = "All prechecks passed."
+exit_prompt = "Press Enter to exit"
+local_check_missing = "Capabilities: C9, the nftables fib match, is missing; LISTEN_IPS that are not on this host would still be mapped, so traffic from internal clients and this host to them would be redirected to the backends. The check is optional; mappings keep working as before. To turn it on, load the kernel's nftables fib expression (module nft_fib_ipv4, kernel option CONFIG_NFT_FIB_IPV4) with sudo modprobe nft_fib_ipv4, then run sudo loha reload: the loader tests again on every reload and turns the check on, with no configuration change. To load the module at boot, put the line nft_fib_ipv4 in /etc/modules-load.d/nft_fib_ipv4.conf. If modprobe cannot find the module, this kernel was built without it; use a kernel that has it, for example a distribution's standard kernel, which usually does. In a container, such as an unprivileged LXC, load the module on the host."
+
+[messages.install.summary]
+title = "Install Summary"
+description = "Review the planned installation and choose how to proceed."
+
+[messages.install.summary.fields]
+locale = "Language"
+exposure = "Open ports by listen address"
+mapping_hint = "{count} port mappings, above the recommended {threshold}: reload and status may be slow on low-end hosts"
+
+[messages.install.summary.options]
+confirm = "Confirm and install"
+network = "Return to network topology"
+exposure = "Return to exposure and protection"
+egress = "Return to default egress NAT"
+advanced = "Return to advanced settings"
+cancel = "Cancel installation"
+
+[messages.install.config]
+lan_required = "Non-interactive configuration requires LAN_IFS and LAN_NETS when no eligible IPv4 interface outside the selected external side can be detected. Provide explicit LAN_IFS and LAN_NETS in loha.conf, or run the command interactively."
+
+[messages.install.dry_run]
+notice = "[dry-run] filesystem changes were not applied"
+mkdir = "[dry-run] mkdir -p {path}"
+copy = "[dry-run] copy {src} -> {dst}"
+touch = "[dry-run] touch {path}"
+write = "[dry-run] write {path}"
+remove = "[dry-run] remove {path}"
+remove_empty_dir = "[dry-run] remove {path} if empty"
+sysctl = "[dry-run] sysctl -e --system"
+sysctl_file = "[dry-run] sysctl -p {path}"
+daemon_reload = "[dry-run] systemctl daemon-reload"
+stop = "[dry-run] systemctl stop {unit}"
+disable = "[dry-run] systemctl disable {unit}"
+enable = "[dry-run] systemctl enable {unit}"
+reload_or_restart = "[dry-run] systemctl reload-or-restart {unit}"
+nft_command = "[dry-run] nft {command}"
+
+[messages.install]
+completed = "Installation files are in place."
+cancelled = "Installation was cancelled before applying changes."
+incomplete = "Installation did not complete. Run the same install command again to finish it, or run `loha-install --uninstall` to remove LOHA."
+sources_overlap = "The install source {source} overlaps the install target {target}, so installing would delete the files being installed. Nothing was changed. To reinstall or upgrade, run the installer from a verified release archive; to remove LOHA, run `loha-install --uninstall`."
+sources_unsafe = "Refusing to install from {source}: {error}. Nothing was changed. Install from a directory that only root can change, such as the root-owned stage that release/verify/root-install.txt creates; see the privileged install step in the manual."
+
+[messages.path]
+not_utf8 = "{path} is not UTF-8 text: the byte {byte} at offset {offset} cannot be decoded"
+
+[messages.path.unsafe]
+message = "refusing unsafe path {path}: {detail}"
+owner = "{level} is owned by uid {uid}, not by root"
+writable = "{level} is writable by group or others"
+not_directory = "{level} is not a directory"
+symlink_below_sticky = "{level} is a symbolic link in a sticky directory"
+missing_below_sticky = "{level} does not exist and its parent is a sticky directory"
+sticky_target = "{level} is a sticky directory, and LOHA does not create anything directly in one"
+symlink_loop = "{level} leads through too many symbolic links"
+dangling_symlink = "{level} is a symbolic link to something that does not exist"
+parent_reference = "{level} goes up with '..'; give the path without it"
+symlink_in_tree = "{level} is a symbolic link, and an install source must not contain any"
+
+[messages.path.unmarked]
+replace = "refusing to replace {path}: it lacks the line that marks the files LOHA writes, so another program or the administrator owns it; move it aside and run the command again"
+remove = "refusing to remove {path}: it lacks the line that marks the files LOHA writes, so another program or the administrator owns it; move it aside and run the command again"
+
+[messages.install.deploy]
+failed = "Install filesystem deployment failed: {error}"
+kept = "Deploying the program files failed: {error}. The installed program files are unchanged."
+restore_failed = "Deploying the program files failed: {error}, and moving {source} to {destination} failed: {restore_error}. Run the install again: before it copies anything, it moves back a previous copy whose target is missing and removes the rest."
+
+[messages.install.uninstall]
+data_prompt = "Delete all user configuration data ({path})? [y/N]: "
+ip_forward_after_reboot = "LOHA's forwarding configuration is no longer on this system. After a reboot, the value is decided by the remaining system configuration (0 if nothing else enables it). If you are unsure what this parameter does, rebooting is the recommended way to return to that value."
+ip_forward_disable_now = "To turn forwarding off now, run `sysctl -w net.ipv4.ip_forward=0`, but first make sure nothing on this host depends on forwarding, such as Docker, a VPN, or virtualization."
+ip_forward_exposure = "If this host is still connected to more than one network and has no other firewall, act soon: LOHA's forward filtering was removed together with its nftables table."
+completed = "LOHA has been removed from the system."
+completed_package = "The LOHA uninstall has finished."
+remove_failed = "Failed to remove installed LOHA files: {error}"
+runtime_cleanup_failed = "Uninstall runtime cleanup failed: {error}"
+sysctl_reload_warning = "WARNING: {error}. The uninstall continues; the values LOHA set stay until reboot, or until you fix the reported problem and run `sudo sysctl -e --system`."
+proceed_prompt = "Proceed with the uninstall? [y/N]: "
+incomplete = "Uninstall is not complete. Fix the reported problem, then run the same command again to retry."
+incomplete_without_installer = "Uninstall is not complete, and loha-install is no longer installed; the program files still left are {paths}. Remove them by hand, or run the uninstall again from a verified release archive with --uninstall, as described in the manual."
+incomplete_nothing_left = "Uninstall is not complete, but loha-install and the directories it ran from are already gone, so no program files are left to remove."
+locks_busy_warning = "WARNING: the lock directory {path} was not deleted: another process holds a lock in it."
+locks_failed_warning = "WARNING: the lock directory {path} could not be deleted: {error}."
+
+[messages.install.uninstall.plan]
+header = "Uninstall plan:"
+header_dry_run = "Uninstall plan (dry run; nothing will be changed):"
+runtime = "Stop and disable loha.service and remove the nftables table ip loha_port_forwarder; port forwarding and LOHA forward filtering stop immediately."
+program = "Remove the LOHA program files, the loha.service unit and its drop-in directory loha.service.d."
+program_package = "Remove the drop-in directory loha.service.d; dpkg removes the program files and the loha.service unit afterwards."
+tuning = "Remove the LOHA kernel tuning files: {files}."
+no_tuning = "No LOHA kernel tuning files are present."
+sysctl_reload = "Run `sysctl -e --system` once to reload the system-wide sysctl configuration; runtime parameters that LOHA does not manage may also change. If it fails, the uninstall warns and continues."
+runtime_values = "Runtime values that LOHA set, such as net.ipv4.ip_forward, rp_filter, and nf_conntrack_max, stay in effect until reboot; the conntrack hash size stays until the nf_conntrack module is reloaded or the host reboots. LOHA does not record or restore the values from before installation."
+delete_data = "Permanently delete the user data in {path} (loha.conf, rules.conf, history/)."
+keep_data = "Keep the user data in {path} (loha.conf, rules.conf, history/); a reinstall reuses it and regenerates the tuning files."
+keep_rescue = "Keep the rollback rescue directories {dirs}."
+keep_locks = "Keep the lock directory {path}."
+delete_locks = "Delete the lock directory {path} once the uninstall has released its lock, unless another process still holds a lock in it."
+
+[messages.install.uninstall.summary]
+gone = "No longer on this system:"
+kept = "Still on this system:"
+state = "Current state:"
+gone_runtime = "loha.service, the nftables table ip loha_port_forwarder, the LOHA program files, and runtime metadata"
+gone_runtime_package = "the nftables table ip loha_port_forwarder, the drop-in directory loha.service.d, and runtime metadata; loha.service is stopped and disabled"
+gone_tuning = "LOHA kernel tuning files: {files}"
+gone_data = "user data in {path}"
+gone_locks = "lock directory {path}"
+kept_data = "user data in {path} (loha.conf, rules.conf, history/)"
+kept_rescue = "rollback rescue directories: {dirs}"
+kept_locks = "lock directory {path}"
+kept_locks_busy = "lock directory {path}, not deleted: another process holds a lock in it; delete it with `sudo rm -r {path}` once no LOHA process is left"
+kept_locks_failed = "lock directory {path}, which could not be deleted: {error}; fix the reported problem, then delete it with `sudo rm -r {path}`"
+kept_package_files = "the program files and the loha.service unit, which dpkg removes next; apt purge also deletes {etc_dir} and {lock_dir}"
+sysctl_reloaded = "the global sysctl configuration was reloaded (`sysctl -e --system`); runtime parameters that LOHA does not manage may have changed"
+sysctl_reload_failed = "reloading the global sysctl configuration (`sysctl -e --system`) failed, see the warning above"
+ip_forward_unknown = "net.ipv4.ip_forward could not be read; this does not affect the uninstall result"
+ip_forward_enabled = "net.ipv4.ip_forward = 1: IPv4 forwarding is still enabled"
+ip_forward_value = "net.ipv4.ip_forward = {value}"
+runtime_values = "other runtime values that LOHA set stay until reboot; the conntrack hash size stays until the nf_conntrack module is reloaded or the host reboots"
+kept_foreign_dir = "{path}, because it contains files that LOHA did not install"
+
+[messages.setup.language]
+title = "LOHA Port Forwarder Language Selection"
+description = "Choose the language."
+prompt = "Enter number or locale code (press Enter for {recommended})"
+recommended_suffix = "(recommended)"
+
+[messages.setup.precheck]
+title = "Setup Prechecks"
+
+[messages.setup.summary]
+title = "Setup Summary"
+description = "Review the planned configuration and choose how to proceed."
+
+[messages.setup.summary.options]
+confirm = "Confirm and apply"
+network = "Return to network topology"
+exposure = "Return to exposure and protection"
+egress = "Return to default egress NAT"
+advanced = "Return to advanced settings"
+cancel = "Cancel setup"
+
+[messages.setup.system_features]
+apply_failed = "Failed to apply the kernel tuning: {error}"
+
+[messages.setup.service]
+systemctl_missing = "Cannot start loha.service because `systemctl` is unavailable."
+action_failed = "Starting the service failed during `{command}`: {error}"
+verify_failed = "The check after starting the service failed: {error}"
+
+[messages.setup.history]
+write_failed = "Saving the configuration or its snapshot failed: {error}"
+
+[messages.setup]
+upstream_fw = "Detected upstream firewall target: {target}"
+cancelled = "Setup was cancelled before applying changes."
+completed = "LOHA is configured and running."
+incomplete = "Setup did not complete. Run `loha setup` again to finish it."
+not_installed = "LOHA is not installed ({unit} is missing), so nothing was configured."
+files_failed = "Failed to write the configuration files: {error}"
+listen_ips_conflict = "LISTEN_IPS does not fit the saved rules.conf: {error}. Choose other listen addresses, or first change that rule with `loha port`."
+changed_since_plan = "Another command changed loha.conf or rules.conf while this command was running, so nothing was configured. Run this command again."
+
+[messages.menu]
+choice = "Choice"
+
+[messages.menu.main]
+status = "List current status and rules"
+backend = "Manage backends"
+add_port = "Add port forwarding rule"
+del_port = "Delete port forwarding rule"
+edit = "Edit rules.conf"
+reload = "Apply rules (reload)"
+rendered_rules = "Preview rendered nft rules (current config)"
+advanced = "Advanced settings"
+change_language = "Change Language"
+
+[messages.menu.prompt]
+enter_back = "Enter a number to choose, or press Enter to go back"
+
+[messages.menu.setting]
+current_status = "Current status: {status}"
+current_value = "Current setting: {value}"
+
+[messages.menu.backend]
+title = "Manage Backends"
+add = "Add backend"
+remove = "Remove backend"
+name_prompt = "Backend name"
+ip_prompt = "IPv4 address"
+replace_confirm = "Backend {name} points to {old}. Change it to {new}? [y/N]"
+
+[messages.menu.port_add]
+title = "Add Port Forwarding Rule"
+orig_prompt = "Original port spec (address:port for one listen address)"
+dest_prompt = "Destination backend name or IPv4"
+dest_port_prompt = "Destination port spec [default=orig]"
+listener_scan_unavailable = "Local listener scan is unavailable. Continue anyway? [y/N]"
+listener_conflict_confirm = "Local listener conflict detected on {proto} {ports}. Continue anyway? [y/N]"
+
+[messages.menu.port_add.protocol]
+tcp = "TCP"
+udp = "UDP"
+
+[messages.menu.port_del]
+title = "Delete Port Forwarding Rule"
+orig_prompt = "Original port spec (address:port for one listen address)"
+
+[messages.menu.edit]
+editor_invalid = "EDITOR must be one executable path or name, without spaces or other whitespace."
+editor_missing = "Editor not found: {editor}"
+editor_not_file = "EDITOR is not an executable regular file: {editor}"
+launch_fail = "Editor exited with status {code}: {editor}"
+retry_prompt = "Edit the same copy again? Answer n to discard your edits [Y/n]"
+discarded = "Edits discarded; rules.conf is unchanged."
+copy_kept = "rules.conf is unchanged; your edits are kept in {path} until the next reboot."
+warning_intro = "This opens the raw rules.conf editor and is intended for advanced users."
+warning_recommendation = "For routine changes, prefer the backend and port menus."
+warning_validation = "LOHA will validate rules.conf after the editor exits."
+warning_comments = "Comments in rules.conf are not kept: the next LOHA command that changes the rules or the configuration rewrites the file without them."
+continue_prompt = "Continue editing rules.conf? [y/N]"
+validating = "Validating edited rules.conf..."
+pass = "rules.conf validation passed."
+fail = "rules.conf validation failed."
+
+[messages.menu.advanced]
+title = "Advanced Settings"
+current_status = "Current Status"
+config_wizard = "Configuration Wizard"
+config_history = "Configuration History / Rollback"
+updates = "Version Updates"
+rpfilter = "Advanced NAT Support (rp_filter)"
+conntrack = "Connection Capacity Tuning (conntrack)"
+wan_to_wan = "WAN-to-WAN Forwarding"
+tcpmss_clamp = "Automatic TCP MSS Adjustment"
+counter_mode = "nftables Rule Counters"
+strict_validation = "Strict Internal Source Validation"
+
+[messages.menu.language]
+title = "LOHA Language"
+description = "Choose the LOHA interface language."
+prompt = "Enter number or locale code (press Enter for {recommended})"
+
+[messages.menu.conntrack]
+title = "Conntrack"
+status = "Status"
+profile = "Profile"
+custom = "Custom"
+system = "System"
+profile_prompt = "Conntrack profile"
+max_prompt = "Maximum concurrent connections"
+
+[messages.history.menu]
+title = "Configuration History / Rollback"
+status = "Automatic snapshots: {status}"
+toggle_enable = "Enable automatic configuration snapshots"
+toggle_disable = "Disable automatic configuration snapshots"
+show = "View configuration history"
+rollback_latest = "Roll back latest snapshot"
+rollback_index = "Roll back by history index"
+index_prompt = "Enter history index to restore"
+index_invalid = "History index must be a positive integer."
+
+[messages.history.rollback]
+apply_prompt = "Apply restored configuration immediately with `loha reload`? [y/N]"
+rescue_files = "Rollback rescue files were kept in: {path}"
+rescue_hint = "Review or copy the full rescue paths from the terminal output above if manual recovery is needed."
+latest_restored = "The latest configuration snapshot has been restored."
+checkpoint_restored = "The rollback checkpoint has been restored."
+index_restored = "Configuration history entry {selector} has been restored."
+
+[messages.wizard.command]
+saved = "Core configuration has been written."
+cancelled = "The configuration wizard was cancelled."
+
+[messages.history.status]
+enabled = "enabled"
+disabled = "disabled"
+
+[messages.history.command]
+status = "Automatic snapshots: {status}"
+enabled = "Automatic configuration snapshots have been enabled."
+disabled = "Automatic configuration snapshots have been disabled."
+
+[messages.update.banner]
+available = "Update available: {current} -> {latest}"
+
+[messages.update.status]
+never = "never"
+current_version = "Current version: {version}"
+auto = "Automatic update checks: {status}"
+last_checked = "Last checked: {value}"
+fallback = "Fallback metadata URL: {url}"
+source = "Last source: {source}"
+repo_status = "GitHub repository status: {status}"
+error = "Last check error: {message}"
+published_at = "Published at: {value}"
+release_notes = "Release notes: {url}"
+up_to_date = "Current version is up to date."
+never_checked = "No cached update check is available yet."
+
+[messages.update.menu]
+title = "Version Updates"
+status = "Show cached update status"
+check = "Check now"
+enable_auto = "Enable automatic update checks"
+disable_auto = "Disable automatic update checks"
+
+[messages.history.list]
+title = "Configuration History"
+empty = "No snapshots."
+checkpoint_title = "Rollback checkpoint"
+checkpoint_note = "Not counted in regular history limit."
+created = "Created"
+source = "Source"
+reason = "Reason"
+config_hash = "Config hash"
+rules_hash = "Rules hash"
+
+[messages.reload.drop_connections]
+done = "Dropped {deleted} connections of {revoked} removed mappings"
+
+[messages.list]
+title = "LOHA summary"
+external_interface = "External interface"
+listen_ips = "External IPv4 addresses used for exposure"
+lan_nets = "Internal networks"
+backends = "Backends"
+ports = "Ports"
+none = "(none)"
+exposure = "Open ports by listen address"
+listen_dynamic_now = "dynamic (now on {interface}: {addresses})"
+listen_dynamic = "dynamic (follows the addresses on {interface})"
+hairpin_exclude_nets = "Networks excluded from hairpin"
+
+[messages.mutation]
+saved = "Saved."
+unchanged = "No change: the saved files already hold this."
+reload_hint = "Run `sudo loha reload` to apply it."
+service_stopped = "The LOHA service is not running; the change takes effect when it next starts."
+sysctl_reload_service_stopped = "WARNING: `sysctl -e --system` reloaded the host's sysctl configuration, which can turn net.ipv4.ip_forward off; {unit} is not running, so forwarding was left as it is. Run `sudo loha start` to load the rules and turn forwarding back on."
+sysctl_reload_service_unknown = "WARNING: `sysctl -e --system` reloaded the host's sysctl configuration, which can turn net.ipv4.ip_forward off; whether {unit} is running could not be determined, so it was not reloaded. Run `sudo loha reload` to turn forwarding back on."
+
+[messages.rules.backend]
+changed = "Backend {name} changed from {old} to {new}."
+would_change = "Backend {name} would change from {old} to {new}."
+
+[messages.rules.exposure]
+none = "(none)"
+general_note = "General rules apply on all {count} listen addresses"
+dynamic = "every address on {interface}"
+
+[messages.wizard.option]
+recommended = "(recommended)"
+current = "(current)"
+manual = "Enter custom value"
+
+[messages.wizard.prompt]
+menu_default = "Enter a number to choose, or press Enter for {default_token}"
+multi_default = "Enter comma-separated numbers ({default_display})"
+multi = "Enter comma-separated numbers"
+multi_or_manual_default = "Enter comma-separated menu numbers, or enter values directly ({default_display})"
+multi_or_manual = "Enter comma-separated menu numbers, or enter values directly"
+text_default = "{placeholder} [{default_value}]"
+
+[messages.wizard.error]
+invalid_multi_selection = "Invalid selection."
+required_selection = "At least one value is required."
+required_value = "A value is required."
+
+[messages.wizard.placeholder]
+interface = "interface"
+ipv4_csv = "ipv4,ipv4"
+iface_csv = "iface,iface"
+cidr_csv = "cidr,cidr"
+cidr_csv_or_auto = "auto or cidr,cidr"
+integer = "integer"
+
+[messages.wizard.external_interface]
+manual = "Enter the external interface name."
+
+[messages.wizard.internal_interfaces]
+manual = "Enter one or more internal interfaces, separated by commas."
+
+[messages.wizard.listen_mode]
+title = "External Address Handling"
+description = "Choose fixed external addresses, or let the mappings follow the addresses on {interface}."
+
+[messages.wizard.listen_mode.options]
+fixed = "Fixed: list the external addresses (when they do not change)"
+dynamic = "Dynamic: follow the addresses on {interface} (for DHCP, PPPoE and other changing addresses)"
+
+[messages.wizard.hairpin_exclude]
+title = "Addresses of This Host Outside LAN_NETS"
+description = "Internal clients that connect to these addresses on a mapped port are forwarded to the backend, unless their networks are in HAIRPIN_EXCLUDE_NETS: {addresses}"
+
+[messages.wizard.hairpin_exclude.options]
+add = "Add {networks} to HAIRPIN_EXCLUDE_NETS"
+keep = "Leave HAIRPIN_EXCLUDE_NETS as it is"
+
+[messages.wizard.advanced]
+title = "Advanced Settings"
+description = "Use the recommended advanced settings, or adjust them manually."
+
+[messages.wizard.advanced.options]
+recommended = "Use recommended settings"
+manual = "Adjust manually"
+
+[messages.wizard.gateway]
+title = "Advanced Gateway Settings"
+description = "Review gateway-facing NAT and system-integration settings."
+
+[messages.wizard.gateway.options]
+configure = "Configure now"
+skip = "Skip for now"
+
+[messages.wizard.confirm]
+title = "Confirm Configuration"
+description = "Choose how to proceed."
+
+[messages.wizard.confirm.options]
+confirm = "Confirm"
+network = "Back to network topology"
+exposure = "Back to exposure and protection"
+egress = "Back to default egress NAT"
+advanced = "Back to advanced settings"
+cancel = "Cancel"
+
+[messages.wizard.cli_confirm]
+title = "Save Configuration"
+description = "Review the configuration and choose how to proceed."
+
+[messages.wizard.cli_confirm.options]
+confirm = "Save configuration"
+network = "Back to network topology"
+exposure = "Back to exposure and protection"
+forwarding = "Back to forwarding settings"
+gateway = "Back to advanced gateway settings"
+cancel = "Cancel"
+
+[messages.wizard.summary.sections]
+network = "Network Topology"
+exposure = "Exposure and Protection"
+egress = "Default Egress NAT"
+advanced = "Advanced Settings"
+
+[messages.wizard.summary.fields]
+external_interface = "External interface"
+listen_ips = "External IPv4 addresses used for exposure"
+default_snat_ip = "Primary external IP"
+lan_ifs = "Internal interfaces"
+lan_nets = "Internal networks"
+external_runtime = "External interface binding"
+listen_runtime = "Exposure address binding"
+hairpin = "Hairpin NAT"
+egress_nets = "Networks"
+egress_ip = "Default egress source IP"
+enable_wan_to_wan = "WAN-to-WAN forwarding"
+enable_tcpmss_clamp = "Automatic TCP MSS adjustment"
+counter_mode = "Rule counters"
+enable_strict_lan_validation = "Strict internal source validation"
+internal_ifs = "Interfaces to validate"
+trusted_internal_nets = "Trusted source networks"
+rp_filter_mode = "rp_filter handling"
+conntrack_mode = "Connection capacity tuning"
+conntrack_target_max = "Maximum concurrent connections"
+hairpin_exclude_nets = "Networks excluded from hairpin"
+
+[messages.wizard.summary.protection]
+backends = "Protection scope: exposed backends only"
+nets = "Protection scope: protected networks"
+both = "Protection scope: exposed backends and protected networks"
+all = "Protection scope: strict mode; every new connection from the external interface that LOHA did not authorize is dropped"
+
+[messages.wizard.summary.protected_nets]
+derived = "Protected networks (private parts of the internal networks): {nets}"
+explicit = "Protected networks (set explicitly): {nets}"
+
+[messages.wizard.summary]
+warning = "Warning: {message}"
+listen_dynamic = "dynamic (follows the addresses on {interface})"
+
+[messages.wizard.summary.egress]
+disabled = "Managed by LOHA: disabled"
+enabled = "Managed by LOHA: enabled"
+masquerade = "the address {interface} has at the time (masquerade)"
+
+[messages.wizard.summary.advanced]
+recommended = "Advanced settings: using recommended values"
+recommended_checked = "Advanced settings: checked, kept recommended values"
+
+[messages.config.show]
+title = "Current Core Configuration"
+
+[messages.config.command]
+invalid = "loha.conf is invalid for this command."
+detail = "Detail: {message}"
+
+[messages.config.get]
+invalid_current = "The current value of {key_name} in loha.conf is invalid."
+detail = "Detail: {message}"
+
+[messages.config.set]
+invalid_value = "The value given for {key_name} was not saved: {message}"
+
+[messages.config.normalize]
+completed = "Canonical loha.conf has been rewritten."
+
+[messages.config.show.sections]
+values = "Canonical Values"
+runtime = "Runtime and Integration"
+
+[messages.config.show.runtime]
+external_status = "External interface binding status: {status}"
+external_note = "External interface binding note: {note}"
+listen_status = "Exposure address binding status: {status}"
+listen_note = "Exposure address binding note: {note}"
+rpfilter_source = "rp_filter source: {source}"
+rpfilter_status = "rp_filter runtime status: {status}"
+conntrack_status = "Conntrack runtime status: {status}"
+hairpin_exclude_unused = "HAIRPIN_EXCLUDE_NETS takes effect only with LISTEN_IPS=dynamic"
+
+[messages.doctor.summary]
+fail_warn = "Doctor summary: {fail_count} fail, {warn_count} warn"
+warn_only = "Doctor summary: 0 fail, {warn_count} warn"
+all_pass = "Doctor summary: all checks passed"
+
+[messages.loader.apply]
+full = "Full ruleset initialized successfully."
+stop = "LOHA live rules removed successfully."
+check = "Ruleset check succeeded; no runtime changes were made."
+
+[messages.service.command]
+already_active = "LOHA service is already active."
+already_stopped = "LOHA service is already stopped."
+stop_protection_removed = "WARNING: LOHA's forward protection is removed, and net.ipv4.ip_forward is left as it is: if it is 1, this host now forwards without LOHA's filtering. See \"Host Firewall Fallback When LOHA Is Stopped\" in the manual."
+
+[messages.doctor.level]
+pass = "PASS"
+warn = "WARN"
+fail = "FAIL"
+
+[messages.doctor.detail]
+current_value = "current={current}"
+current_mode = "current={mode}"
+detected_file_mode = "detected_file_mode={mode}"
+
+[messages.doctor.dependency]
+available = "Dependency check: {binary} is available"
+missing = "Dependency check: missing {binary}"
+
+[messages.doctor.config]
+valid = "Config check: loha.conf is valid"
+invalid = "Config check: loha.conf is invalid"
+
+[messages.doctor.rules]
+valid = "Rules check: rules.conf is valid"
+invalid = "Rules check: rules.conf is invalid"
+
+[messages.doctor.systemd]
+missing_systemctl = "Systemd check: missing systemctl"
+missing_unit_file = "Systemd check: missing unit file {unit}"
+unit_file_exists = "Systemd check: unit file {unit} exists"
+service_enabled = "Systemd check: loha service is enabled"
+service_not_enabled = "Systemd check: loha service is not enabled"
+service_active = "Systemd check: loha service is active"
+service_not_active = "Systemd check: loha service is not active"
+service_state_unknown = "Systemd check: service state could not be determined"
+
+[messages.doctor.nft]
+missing_binary = "nft runtime check: missing nft"
+inspect_unavailable = "nft runtime check: unable to inspect live loha_port_forwarder table"
+inspect_permission_denied = "nft runtime check: unable to inspect live loha_port_forwarder table without elevated privileges"
+table_absent_service_missing = "nft runtime check: live loha_port_forwarder table is absent because loha.service is not installed"
+table_absent_service_inactive = "nft runtime check: live loha_port_forwarder table is absent because loha service is not active"
+table_missing_while_active = "nft runtime check: loha service is active but live loha_port_forwarder table is absent"
+table_deleted = "nft runtime check: live loha_port_forwarder table is absent, but LOHA loaded it and has not been stopped since; another program may have deleted it"
+table_absent_unknown = "nft runtime check: live loha_port_forwarder table is absent"
+table_present = "nft runtime check: live loha_port_forwarder table is present"
+dnat_map_present = "nft runtime check: dnat_rules map is present"
+dnat_map_missing = "nft runtime check: dnat_rules map is missing"
+
+[messages.doctor.listener]
+scan_unavailable = "Listener conflict check: listener scan unavailable"
+conflict = "Listener conflict check: local listeners overlap with exposed ports"
+conflict_detail = "{conflicts}"
+no_conflict = "Listener conflict check: no local listener conflicts detected"
+
+[messages.doctor.protection]
+backends = "Protection check: exposed backends only"
+derived = "Protection check: {mode}; private parts of LAN_NETS: {nets}"
+explicit = "Protection check: {mode}; PROTECTED_NETS: {nets}"
+all = "Protection check: strict mode; every new connection from the external interface that LOHA did not authorize is dropped, including forwarding set up by other programs; services on this host are not affected"
+
+[messages.protection.warning]
+fallback = "LAN_NETS contains no private network; only exposed backends are protected"
+straddling = "LAN_NETS entries mixing private and public addresses (check LAN_NETS): {nets}"
+unprotected = "LAN_NETS entries reachable directly from the WAN: {nets}"
+
+[messages.doctor.exposure]
+summary = "Exposure check: open ports by listen address: {exposure}"
+general_note = "General rules apply on all {count} listen addresses"
+dynamic = "Exposure check: open ports on every address of external interface {interface}: {ports}"
+dynamic_none = "Exposure check: no port is open on external interface {interface}"
+
+[messages.doctor.scale]
+mapping_hint = "Scale check: {count} port mappings, above the recommended {threshold}: reload and status may be slow on low-end hosts"
+
+[messages.doctor.capability]
+missing = "Capability check: nft refused the last LOHA commit; this system lacks {items}"
+missing_detail = "kernel {kernel}, {nft}; nft said: {error}"
+none = "Capability check: no missing capability recorded since boot"
+unverified = "Capability check: {component} {found} is below the lowest verified version {verified} (unverified)"
+unreadable = "Capability check: the loader's last diagnosis is unreadable"
+
+[messages.doctor.ipv6]
+exposed = "IPv6 check: IPv6 forwarding is on, and LOHA does not filter IPv6: these internal IPv6 addresses and routes can be reached directly from outside: {targets}"
+not_exposed = "IPv6 check: IPv6 forwarding is on, but no internal interface has an IPv6 address or route reachable from outside"
+exposure_unreadable = "IPv6 check: IPv6 forwarding is on, and the IPv6 addresses and routes of the internal interfaces cannot be read, so whether they are reachable from outside is not checked"
+forwarding_off = "IPv6 check: IPv6 forwarding is off"
+unavailable = "IPv6 check: IPv6 is not available on this host"
+unreadable = "IPv6 check: unable to read net.ipv6.conf.all.forwarding"
+
+[messages.doctor.dynamic]
+address = "Address check: external addresses are dynamic (for example from DHCP), and LISTEN_IPS lists fixed addresses, so the mappings on an address stop working when it changes: {addresses}"
+none = "Address check: no external address is dynamic"
+unreadable = "Address check: unable to read the external interface addresses"
+followed = "Address check: LOHA follows the addresses on external interface {interface} (LISTEN_IPS=dynamic)"
+
+[messages.doctor.structure]
+unavailable = "Structure check: unable to read the live LOHA table"
+protection_inactive = "Protection check: LOHA's rules, protection included, are not in effect (the service is not running or its table is missing); kernel forwarding may still be on"
+
+[messages.doctor.coexistence]
+unavailable = "Coexistence check: unable to read the nft ruleset"
+listen_unreadable = "Coexistence check: unable to read the addresses on external interface {interface}, so port forwarding of them by other nft tables is not checked"
+foreign_dnat_dropped = "Coexistence check: LOHA's protection dropped {packets} packets that another program had port-forwarded into the protected range since the last reload"
+no_foreign_dnat_drops = "Coexistence check: no port forwarding by another program was dropped since the last reload"
+strict_dropped = "Coexistence check: strict mode dropped {packets} packets of new connections from the external interface that LOHA did not authorize since the last reload"
+no_strict_drops = "Coexistence check: strict mode dropped no new connection from the external interface since the last reload"
+foreign_dnat_rules = "Coexistence check: other nft tables port-forward LOHA listen addresses and ports: {tables}"
+no_foreign_dnat_rules = "Coexistence check: no other nft table port-forwards LOHA listen addresses and ports"
+forward_drop_policy = "Coexistence check: other forward chains drop by default and may drop traffic LOHA forwards: {chains}"
+no_forward_drop_policy = "Coexistence check: no other forward chain drops by default"
+
+[messages.doctor.bridge]
+unreadable = "Bridge check: unable to read whether virtual machines bridged on external interface {interface} are cut off"
+not_bridge = "Bridge check: external interface {interface} is not a bridge"
+not_passed = "Bridge check: bridged IPv4 on external interface {interface} does not reach the IP hooks (br_netfilter is not loaded, or net.bridge.bridge-nf-call-iptables is 0)"
+strict = "Bridge check: external interface {interface} is a bridge and net.bridge.bridge-nf-call-iptables is 1, so strict mode drops every new IPv4 connection to or from the virtual machines bridged on it, in both directions"
+fallback = "Bridge check: external interface {interface} is a bridge and net.bridge.bridge-nf-call-iptables is 1, so the drop rules for it in these tables drop every new IPv4 connection to or from the virtual machines bridged on it, in both directions: {tables}"
+not_cut = "Bridge check: net.bridge.bridge-nf-call-iptables is 1 on bridge {interface}, but neither strict mode nor a drop rule for it in another table cuts off the virtual machines bridged on it; the other modes drop only new connections to protected destinations"
+
+[messages.doctor.renderer]
+pass = "Renderer check: rules render successfully"
+fail = "Renderer check: rules render failed"
+
+[messages.doctor.control]
+runtime_synced = "Control-plane runtime check: desired state and runtime state are synchronized"
+runtime_table_changed = "Control-plane runtime check: the live LOHA nft table was changed or deleted after LOHA loaded it; another program may have done it"
+runtime_reason_adapter_unavailable = "Runtime sync is unverified because no live adapter was supplied"
+runtime_reason_service_unknown = "Unable to determine whether the LOHA service is active"
+runtime_reason_service_inactive = "The LOHA service is not active"
+runtime_reason_observation_timeout = "A bounded runtime observation timed out"
+runtime_reason_nft_unknown = "The live nft table could not be read or parsed"
+runtime_reason_sysctl_unverified = "Managed sysctl values could not be verified"
+runtime_reason_state_changed = "Control state changed while runtime observations were collected"
+runtime_unsynced = "Control-plane runtime check: runtime synchronization is not proven"
+runtime_unsynced_detail = "sync reason: {reason}"
+runtime_reason_apply_unrecorded = "No completed apply is recorded since the service last started, reloaded or stopped; run 'loha reload'"
+runtime_reason_config_not_applied = "The saved configuration or rules are not the ones the live table was loaded from; run 'loha reload'"
+
+[messages.doctor.runtime_binding]
+external_invalid = "Runtime binding check: external binding is invalid"
+external_auto = "Runtime binding check: EXTERNAL_IFS auto materialized successfully"
+external_explicit = "Runtime binding check: external binding uses configured values"
+external_auto_resolved = "Runtime binding check: EXTERNAL_IFS=auto resolves to external interface {interface}"
+external_auto_multi = "Runtime binding check: EXTERNAL_IFS=auto found multiple default IPv4 egress interfaces ({interfaces})"
+external_auto_missing = "Runtime binding check: EXTERNAL_IFS=auto could not resolve any default IPv4 egress interface"
+external_auto_detail = "materialized EXTERNAL_IFS={value}"
+external_explicit_detail = "EXTERNAL_IFS={external_ifs}"
+external_auto_hint = "Set EXTERNAL_IFS manually."
+listener_invalid = "Runtime binding check: listener binding is invalid"
+listener_auto = "Runtime binding check: LISTEN_IPS auto materialized successfully"
+listener_explicit = "Runtime binding check: listener binding uses configured values"
+listener_auto_resolved = "Runtime binding check: LISTEN_IPS=auto resolves on external interface {interface} ({listen_ips})"
+listener_auto_missing = "Runtime binding check: LISTEN_IPS=auto could not resolve any global IPv4 on external interface {interface}"
+listener_auto_detail = "DEFAULT_SNAT_IP={default_snat_ip}"
+listener_auto_hint = "Assign a global IPv4 to the external interface, or set LISTEN_IPS manually."
+listener_auto_blocked_by_external_auto = "Runtime binding check: LISTEN_IPS=auto cannot resolve safely because EXTERNAL_IFS=auto sees multiple default egress interfaces ({interfaces})"
+listener_auto_blocked_hint = "Set EXTERNAL_IFS and LISTEN_IPS manually."
+listener_explicit_detail = "LISTEN_IPS={listen_ips} DEFAULT_SNAT_IP={default_snat_ip}"
+listen_ips_missing = "Runtime binding check: LISTEN_IPS not on this host yet: {ips}"
+listen_ips_missing_hint_checked = "The LOHA table is loaded and protects as usual. Traffic to these addresses is not redirected to the backends; their mappings forward once the address is added to any interface of this host, without a reload. If an address is wrong, correct LISTEN_IPS."
+listen_ips_missing_hint_unchecked = "This system cannot check for local addresses, so traffic from internal clients and this host to mapped ports on these addresses is redirected to the backends. Correct LISTEN_IPS or add the address to this host; the C9 check above says how to turn the local-address check on."
+listen_ips_missing_hint_unknown = "No completed load is recorded yet. Once loaded, traffic to these addresses is redirected to the backends only if the kernel lacks C9, the nftables fib match. Correct LISTEN_IPS or add the address to this host."
+listen_ips_unreadable = "Runtime binding check: cannot read this host's local addresses to check LISTEN_IPS"
+listen_local_check = "Runtime binding check: the LOHA table maps a listen address only while it is on this host"
+listen_local_check_missing = "Runtime binding check: this system lacks C9, the nftables fib match; a listen address that is not on this host is still mapped"
+listen_local_check_missing_hint = "Traffic from internal clients and this host to mapped ports on such an address is redirected to the backends. The check is optional; mappings keep working as before. To turn it on, load the kernel's nftables fib expression (module nft_fib_ipv4, kernel option CONFIG_NFT_FIB_IPV4) with sudo modprobe nft_fib_ipv4, then run sudo loha reload: the loader tests again on every reload and turns the check on, with no configuration change. To load the module at boot, put the line nft_fib_ipv4 in /etc/modules-load.d/nft_fib_ipv4.conf. If modprobe cannot find the module, this kernel was built without it; use a kernel that has it, for example a distribution's standard kernel, which usually does. In a container, such as an unprivileged LXC, load the module on the host."
+
+[messages.doctor.hairpin_exclude]
+unreadable = "Hairpin check: unable to read this host's addresses, so what the hairpin entry maps is not checked"
+uncovered = "Hairpin check: internal clients that connect to these addresses of this host on a mapped port are forwarded to the backend: {addresses}"
+none = "Hairpin check: every address of this host outside external interface {interface} is excluded from hairpin"
+external_covered = "Hairpin check: these addresses on external interface {interface} are inside an excluded network, so internal clients that connect to them reach this host, not the backend: {addresses}"
+external_clear = "Hairpin check: no address on external interface {interface} is inside LAN_NETS or HAIRPIN_EXCLUDE_NETS"
+
+[messages.doctor.hint]
+bridge_fallback = "If nothing on this host needs bridged IPv4 to pass through the IP hooks, set net.bridge.bridge-nf-call-iptables to 0; the Proxmox VE firewall with its iptables backend sets it back to 1. Otherwise adapt the drop rule to the bridge layout. See \"Host Firewall Fallback When LOHA Is Stopped\" in the manual."
+bridge_strict = "If nothing on this host needs bridged IPv4 to pass through the IP hooks, set net.bridge.bridge-nf-call-iptables to 0; the Proxmox VE firewall with its iptables backend sets it back to 1. Otherwise set PROTECTION_MODE back to both. See \"Strict Mode\" in the manual."
+dynamic_address = "Set LISTEN_IPS=\"dynamic\" so the mappings follow the addresses on the external interface, or give the interface a static address or a DHCP reservation."
+runtime_table_changed = "Run `sudo loha reload` to rebuild the table from the saved configuration."
+single_protector = "Only one program can protect a range: move those addresses out of PROTECTED_NETS, or let LOHA do that mapping."
+strict_foreign_dnat = "Strict mode drops port forwarding set up by other programs, such as Docker published ports: make each one a LOHA mapping to the container or target address."
+strict_dropped = "Strict mode also drops forwarding that is routed through this host, such as a public network routed behind it or VPN traffic: make what must pass a LOHA mapping, or set PROTECTION_MODE back to both."
+foreign_dnat_rules = "LOHA's nat chains run first, so LOHA's mapping takes effect and the other program's does not."
+run_as_root = "Re-run `loha doctor` as root to inspect live nft runtime state."
+nft_inspect_unavailable = "Ensure the nft command can inspect the live ruleset in this environment."
+nft_table_absent = "Inspect loha.service state and run `loha reload` if the service should be active."
+nft_table_restore = "Run `loha reload` or inspect `systemctl status loha` to restore the live table."
+listener_scan_unavailable = "Install `ss` and run with enough privileges to inspect local listeners."
+hairpin_exclude_uncovered = "To keep them this host's own, run `sudo loha config set HAIRPIN_EXCLUDE_NETS {networks}`, then `sudo loha reload`."
+hairpin_exclude_external_covered = "For hairpin to work on these addresses, remove the network that covers them from the key in parentheses."
+ipv6_exposed = "Protect them with the host firewall as described in \"Protecting Forwarded IPv6 With the Host Firewall\" in the manual, or turn IPv6 forwarding off. If the host firewall already filters them, ignore this warning."
+
+[messages.doctor.runtime_sysctl]
+ip_forward_ok = "Runtime sysctl check: net.ipv4.ip_forward=1"
+ip_forward_not_one = "Runtime sysctl check: net.ipv4.ip_forward is not 1"
+ip_forward_unavailable = "Runtime sysctl check: unable to read net.ipv4.ip_forward"
+ip_forward_disabled_by_file = "Runtime sysctl check: {path} sets net.ipv4.ip_forward to a value other than 1; when LOHA removes one of its sysctl files, such as when a tuning mode returns to system, the `sysctl -e --system` it runs turns forwarding off until a start or reload turns it back on"
+rp_all_ok = "Runtime sysctl check: net.ipv4.conf.all.rp_filter={current}"
+rp_all_unavailable = "Runtime sysctl check: net.ipv4.conf.all.rp_filter is unavailable or unexpected"
+rp_default_ok = "Runtime sysctl check: net.ipv4.conf.default.rp_filter={current}"
+rp_default_unavailable = "Runtime sysctl check: net.ipv4.conf.default.rp_filter is unavailable or unexpected"
+
+[messages.doctor.rpfilter.config]
+system_still_managed = "rp_filter config check: RP_FILTER_MODE=system but LOHA-managed rp_filter lines are still present"
+system_coherent = "rp_filter config check: system mode is coherent"
+file_missing = "rp_filter config check: expected LOHA-managed sysctl file is missing"
+file_mismatch = "rp_filter config check: current sysctl file does not match RP_FILTER_MODE"
+file_match = "rp_filter config check: current sysctl file matches RP_FILTER_MODE"
+file_read_error = "rp_filter config check: unable to read the LOHA-managed sysctl file"
+file_read_error_detail = "error={error}"
+
+[messages.doctor.rpfilter.runtime]
+unmanaged_custom = "rp_filter runtime check: unmanaged scope contains custom values"
+unmanaged_custom_detail = "unmanaged={values}"
+unmanaged_unavailable = "rp_filter runtime check: unmanaged scope is unavailable"
+unmanaged_unavailable_detail = "unavailable={values}"
+unavailable = "rp_filter runtime check: target interface effective values are unavailable"
+unavailable_detail = "target_effective={values}"
+coherent = "rp_filter runtime check: effective runtime state is coherent"
+system_managed = "rp_filter runtime check: system mode is configured but rp_filter is still LOHA-managed"
+no_file = "rp_filter runtime check: configured mode cannot be enforced because the sysctl file is missing"
+mismatch = "rp_filter runtime check: effective runtime state does not match RP_FILTER_MODE"
+mismatch_detail = "configured={configured} current={current}"
+
+[messages.doctor.conntrack.config]
+system_still_managed = "Conntrack config check: CONNTRACK_MODE=system but LOHA-managed conntrack files are still present"
+system_coherent = "Conntrack config check: system mode is coherent"
+files_missing = "Conntrack config check: LOHA-managed conntrack tuning files are missing"
+files_missing_detail = "sysctl={sysctl} modprobe={modprobe}"
+files_mismatch = "Conntrack config check: LOHA-managed conntrack tuning files do not match the configured target"
+files_present = "Conntrack config check: {mode} mode files are present"
+
+[messages.doctor.conntrack.runtime]
+unavailable = "Conntrack runtime check: unable to read {names}"
+non_numeric = "Conntrack runtime check: nf_conntrack_max is not numeric"
+buckets_non_numeric = "Conntrack runtime check: nf_conntrack_buckets is not numeric"
+max_mismatch = "Conntrack runtime check: nf_conntrack_max differs from the configured target"
+max_mismatch_detail = "runtime={runtime} expected={expected}"
+buckets_mismatch = "Conntrack runtime check: nf_conntrack_buckets differs from the configured target"
+buckets_mismatch_detail = "runtime={runtime} expected={expected}"
+match = "Conntrack runtime check: runtime values match the configured target"
+
+[messages.system_feature]
+sync_failed = "Configuration saved, but runtime sysctl synchronization failed: {error}"
+
+[messages.system_feature.rpfilter.status]
+mode_line = "rp_filter mode: {mode}"
+current_scope = "Current scope: {scope}"
+effective_hint = "Effective hint: effective rp_filter is max(all, iface) per interface."
+target_effective = "Target effective values: {values} (state={state})"
+unmanaged_scope = "Unmanaged scope: {state}"
+source = "Source: {source}"
+runtime = "Runtime: {runtime}"
+
+[messages.system_feature.rpfilter.source]
+read_error = "Unable to read the LOHA-managed rp_filter sysctl file: {error}."
+system_still_managed = "Existing LOHA-managed sysctl content still drives rp_filter even though system mode is configured."
+system_clean = "No LOHA-managed rp_filter values are required in system mode; LOHA only ensures ip_forward=1."
+missing_file = "Expected LOHA-managed rp_filter sysctl file is missing."
+file_match = "LOHA-managed rp_filter sysctl file matches configured mode {mode}."
+file_mismatch = "LOHA-managed rp_filter sysctl file is present but currently resolves to {mode}."
+
+[messages.system_feature.rpfilter.runtime]
+system = "system mode is configured and runtime rp_filter is not LOHA-managed (current={current}; {scope})"
+system_managed = "configured as system, but runtime rp_filter is still LOHA-managed (current={current}; {scope})"
+file_unavailable = "configured as system, but whether LOHA still manages rp_filter is unknown because its sysctl file cannot be read (current={current}; {scope})"
+match = "matches the configured rp_filter mode (current={current}; {scope})"
+match_unmanaged = "target interface effective values match the configured rp_filter mode, but the unmanaged scope contains custom values (current={current}; {scope})"
+match_unmanaged_unavailable = "target interface effective values match the configured rp_filter mode, but the unmanaged scope is unavailable (current={current}; {scope})"
+no_file = "configured mode cannot be enforced because the LOHA-managed sysctl file is missing (current={current}; {scope})"
+unavailable = "target interface effective rp_filter values are unavailable (current={current}; {scope})"
+mismatch = "does not match the configured rp_filter mode (current={current}; {scope})"
+
+[messages.system_feature.conntrack.status]
+mode_line = "Conntrack mode: {mode}"
+configured_target = "Configured target: nf_conntrack_max={target_max}, nf_conntrack_buckets={buckets}"
+source = "Source: {source}"
+source_sysctl = "sysctl file present"
+source_modprobe = "modprobe file present"
+source_none = "no LOHA-managed tuning files present"
+current_runtime = "Current runtime: {runtime}"
+runtime = "Runtime: {runtime}"
+
+[messages.system_feature.conntrack.runtime]
+system = "system mode; LOHA does not manage conntrack"
+system_managed = "configured as system, but LOHA-managed conntrack config files are still present"
+component_unavailable = "configured as {mode}, but conntrack tuning components cannot be safely read ({error})"
+component_missing = "configured as {mode}, but conntrack tuning components are unavailable"
+component_mismatch = "configured as {mode}, but the LOHA-managed conntrack tuning files differ from the configured target; run `loha reload` to rewrite them"
+unavailable = "configured as {mode}, but conntrack runtime values cannot be safely read ({error})"
+match = "matches runtime nf_conntrack_max={runtime_max} for mode {mode}"
+bucket_mismatch = "runtime nf_conntrack_max matches mode {mode}, but nf_conntrack_buckets={runtime_buckets} (expected {expected_buckets})"
+mismatch = "configured as {mode}, but runtime nf_conntrack_max={runtime_max} (expected {expected_max})"
+
+[messages.rules.render]
+local_check_assumed = "Note: no completed load is recorded, so these rules are rendered as if this system has C9, the nftables fib match, for the local-address check; the loader's probe decides what is loaded"
+
+[messages.rules.error]
+line_detail = "line {lineno}: {detail}"
+backend_columns = "BACKEND requires exactly 2 columns"
+ipv6_listen_unsupported = "IPv6 listen addresses are not supported yet"
+port_columns = "PORT requires exactly 4 columns"
+duplicate_backend = "duplicate backend {name}"
+backend_missing = "backend ({name}) does not exist"
+overlap_with_line = "original listening port/range ({listen}) overlaps with line {seen_lineno} ({proto} {seen_listen})"
+unknown_type = "unknown rule type ({kind})"
+backend_name = "backend names must start with a letter and contain only letters, digits, and _"
+invalid_ipv4 = "invalid IPv4 value: {value}"
+loopback_backend = "loopback addresses cannot be backends: {value}"
+invalid_proto = "protocol must be tcp or udp"
+port_range = "port must be within 1..65535"
+invalid_port_range = "invalid port range: {text}"
+invalid_port_offset = "invalid +offset port syntax: {text}"
+destination_range_required = "original listening port is a range, so destination port must also be a range"
+destination_single_required = "original listening port is a single port, so destination port must also be a single port"
+destination_range_length = "destination port range length must match original range length"
+backend_not_found = "backend not found: {name}"
+backend_referenced = "backend {name} is still referenced by a PORT rule"
+port_rule_not_found = "port rule not found: {proto} {listen}"
+port_prune_filter = "port prune requires at least one filter"
+port_prune_none = "no rules matched the prune filters"
+listen_ip_dynamic_mode = "rule {proto} {listen} names a listen address; with LISTEN_IPS=dynamic a rule gives only the port"
+listen_ip_not_allowed = "rule {proto} {listen} uses {address}, which is not in LISTEN_IPS"
+listen_ip_not_allowed_change = "rule {proto} {listen} uses {address}, which the new LISTEN_IPS does not include; keep {address} in LISTEN_IPS, or first change that rule: run loha port rm {proto} {listen} and add it again, or edit rules.conf from the loha menu"
+listen_ip_dynamic_mode_change = "rule {proto} {listen} names a listen address, and with LISTEN_IPS=dynamic a rule gives only the port; first run loha port rm {proto} {listen} and add the rule again with only the port, or edit rules.conf from the loha menu, then set LISTEN_IPS again"
+invalid_port_syntax = "invalid port syntax: {text}"
+overlap_with_line_general = "original listening port/range ({listen}) overlaps with line {seen_lineno} ({proto} {seen_listen}); a general rule applies on every listen address, so no rule for one address may share its ports"
+overlap_with_existing = "original listening port/range ({listen}) overlaps with existing rule ({proto} {seen_listen})"
+overlap_with_existing_general = "original listening port/range ({listen}) overlaps with existing rule ({proto} {seen_listen}); a general rule applies on every listen address, so no rule for one address may share its ports"
+mapping_limit = "rules expand to {count:,} port mappings, above the limit of {limit:,}"
+duplicate_dnat_key = "render would generate duplicate {map_name} key ({dnat_key}) for conflicting targets ({previous} vs {target})"
+listener_scan_unavailable = "listener scan unavailable; use --force to override"
+listener_conflict = "listener conflict detected on {proto} {ports}; use --force to override"
+
+[messages.runtime_binding.status]
+unset = "not set"
+external_single = "compatible now via the configured single-interface binding"
+external_auto = "compatible now when exactly one default IPv4 egress interface can be resolved"
+external_multi_out_of_scope = "out of scope: only one external interface is supported"
+listen_single = "compatible now via the configured external IP list used for exposure"
+listen_auto = "compatible now via the current external interface addresses"
+listen_dynamic = "follows the addresses on the external interface"
+listen_multiple = "compatible now via the configured external IP list used for exposure"
+invalid_external = "External interface binding is invalid"
+invalid_listen = "Exposure address binding is invalid"
+
+[messages.runtime_binding.note]
+external_auto = "If the main routing table has multiple default IPv4 routes, set the external interface binding manually instead of using auto."
+listen_auto = "Exposure address binding in auto mode resolves external IPv4 addresses from the external interface at runtime."
+
+[messages.runtime_binding.notice]
+external_auto_materialized = "EXTERNAL_IFS=auto was resolved to {value} before saving; loha.conf will store that resolved value."
+listen_auto_materialized = "LISTEN_IPS=auto was resolved to {value} before saving; loha.conf will store that resolved value."
+
+[messages.runtime_binding.warning]
+listen_ips_missing_checked = "WARNING: LISTEN_IPS not on this host yet: {ips}; their mappings are not used until the address is added to this host, then they forward without a reload"
+listen_ips_missing_unchecked = "WARNING: LISTEN_IPS not on this host yet: {ips}; this system cannot check for local addresses, so traffic from internal clients and this host to mapped ports on them is redirected to the backends; loha doctor says how to turn the check on"
+listen_ips_missing_unknown = "WARNING: LISTEN_IPS not on this host yet: {ips}; their mappings forward once the address is added to this host, without a reload. Until then traffic to them is redirected to the backends only where the kernel lacks C9, the nftables fib match; loha doctor says which applies"
+listen_ips_unreadable = "WARNING: cannot read this host's local addresses to check LISTEN_IPS: {error}"
+listen_local_check_missing = "WARNING: this system lacks C9, the nftables fib match, so LOHA cannot check that LISTEN_IPS are this host's addresses: traffic from internal clients and this host to mapped ports on a listen address that is not on this host is redirected to the backends. The check is optional; mappings keep working as before. To turn it on, load the kernel's nftables fib expression (module nft_fib_ipv4, kernel option CONFIG_NFT_FIB_IPV4) with sudo modprobe nft_fib_ipv4, then run sudo loha reload: the loader tests again on every reload and turns the check on, with no configuration change. To load the module at boot, put the line nft_fib_ipv4 in /etc/modules-load.d/nft_fib_ipv4.conf. If modprobe cannot find the module, this kernel was built without it; use a kernel that has it, for example a distribution's standard kernel, which usually does. In a container, such as an unprivileged LXC, load the module on the host."
+
+[messages.wizard.steps.external_ifs]
+title = "External Interface"
+description = "Choose the single external interface used as the entry surface."
+
+[messages.wizard.steps.listen_ips]
+title = "External IPv4 Addresses Used for Exposure"
+description = "Enter one or more external IPv4 addresses used for exposure, separated by commas."
+
+[messages.wizard.steps.default_snat_ip]
+title = "Primary External IP"
+description = "Choose the primary external IP used for default egress SNAT."
+
+[messages.wizard.steps.lan_ifs]
+title = "Internal Interfaces"
+description = "Choose the internal interfaces managed by LOHA."
+
+[messages.wizard.steps.lan_nets]
+title = "Internal Networks"
+description = "Enter one or more IPv4 CIDRs for the managed internal networks."
+
+[messages.wizard.steps.protection_mode]
+title = "Protection Scope"
+description = "Choose what LOHA should protect from direct WAN access."
+
+[messages.wizard.steps.protection_mode.options]
+backends = "Exposed backends only"
+nets = "Protected networks"
+both = "Exposed backends and protected networks"
+all = "All destinations (strict mode; drops other programs' forwarding)"
+
+[messages.wizard.steps.protected_nets]
+title = "Protected Networks"
+description = "Enter \"auto\" to protect the private parts of the internal networks (recommended; follows later LAN_NETS changes), or the IPv4 CIDRs to protect."
+
+[messages.wizard.steps.enable_hairpin]
+title = "Hairpin NAT"
+description = "Internal clients that connect to an external address on a mapped port are forwarded to the backend either way. Enabled, LOHA rewrites their source address to this host's, so clients in the backend's own network get the replies too. Disabled, only clients that reach the backend through this host from another network can connect."
+
+[messages.wizard.steps.enable_hairpin.options]
+on = "Enable"
+off = "Disable"
+
+[messages.wizard.steps.enable_egress_snat]
+title = "Default Egress NAT"
+description = "Decide whether LOHA manages default egress SNAT for internal networks."
+
+[messages.wizard.steps.enable_egress_snat.options]
+on = "Enable"
+off = "Disable"
+
+[messages.wizard.steps.egress_nets]
+title = "Egress NAT Networks"
+description = "Enter the IPv4 CIDRs that should use LOHA-managed default egress SNAT."
+
+[messages.wizard.steps.enable_wan_to_wan]
+title = "Allow WAN-to-WAN Forwarding"
+description = "Enable this only when external clients must use port forwarding on this gateway's exposure address to reach services on other external hosts. Most deployments can leave this disabled."
+
+[messages.wizard.steps.enable_wan_to_wan.options]
+on = "Enable"
+off = "Disable"
+
+[messages.wizard.steps.enable_tcpmss_clamp]
+title = "Automatic TCP MSS Adjustment"
+description = "Enable this when PMTU black holes are a risk; LOHA will adjust WAN egress TCP MSS to avoid stalled connections."
+
+[messages.wizard.steps.enable_tcpmss_clamp.options]
+on = "Enable"
+off = "Disable"
+
+[messages.wizard.steps.counter_mode]
+title = "Rule Counters"
+description = "Choose how many nft rule counters to keep for troubleshooting and traffic observation."
+
+[messages.wizard.steps.counter_mode.options]
+off = "Off"
+minimal = "Minimal (important rules only)"
+all = "All rules"
+
+[messages.wizard.steps.enable_strict_validation]
+title = "Strict Internal Source Validation"
+description = "Drop internal traffic early when its source address does not match the expected trusted networks. Enable this only when you know which interfaces and IPv4 CIDRs should be trusted."
+
+[messages.wizard.steps.enable_strict_validation.options]
+on = "Enable"
+off = "Disable"
+
+[messages.wizard.steps.internal_ifs]
+title = "Interfaces to Validate"
+description = "Choose the internal interfaces that should use strict source validation."
+
+[messages.wizard.steps.trusted_internal_nets]
+title = "Trusted Source Networks"
+description = "Enter the trusted IPv4 CIDRs allowed on those interfaces. Sources outside these ranges will be dropped early."
+
+[messages.wizard.steps.rp_filter_mode]
+title = "Advanced NAT Support (rp_filter)"
+description = "Hairpin NAT and WAN-to-WAN forwarding may require a different rp_filter handling mode. Choose how LOHA should manage rp_filter."
+
+[messages.wizard.steps.rp_filter_mode.options]
+system = "Keep system defaults"
+loose_scoped = "Loose (managed interfaces only)"
+
+[messages.wizard.steps.conntrack_mode]
+title = "Connection Capacity Tuning (conntrack)"
+description = "Choose how LOHA manages concurrent connection capacity and conntrack tuning."
+
+[messages.wizard.steps.conntrack_mode.options]
+system = "Keep system defaults"
+conservative = "[Conservative] 65k concurrent connections (better for low-memory systems)"
+standard = "[Standard] 262k concurrent connections (fits most deployments)"
+high = "[High] 1,048k concurrent connections (better for high-memory gateways)"
+custom = "[Custom] Enter the maximum concurrent connections manually"
+
+[messages.wizard.steps.conntrack_target_max]
+title = "Maximum Concurrent Connections"
+description = "Enter a maximum concurrent connection target from 1 to 1,048,576. This writes nf_conntrack_max."
+
+[messages.error]
+config_missing = "loha.conf is missing; run 'sudo loha setup' first"
+stale_plan = "stale plan: the saved configuration or rules changed since the plan was made; nothing was saved, so run the command again"
+service_not_active = "{unit} is not active"
+service_state_unknown = "unable to determine whether {unit} is active"
+service_state_unknown_after_stop = "unable to determine whether {unit} is active after stop"
+saved_pair_mismatch_either = "loha.conf and rules.conf do not fit together: {error}. If a save was interrupted, check the snapshots with 'loha config history show' and restore the pair saved before it with 'loha config rollback'; otherwise correct LISTEN_IPS in loha.conf or the rule in rules.conf by hand."
+saved_pair_mismatch_rollback = "loha.conf and rules.conf do not fit together: {error}. If a save was interrupted, check the snapshots with 'loha config history show', then restore the pair saved before it with 'loha config rollback'."
+saved_pair_mismatch_by_hand = "loha.conf and rules.conf do not fit together: {error}. There is no configuration snapshot to roll back to: correct LISTEN_IPS in loha.conf or the rule in rules.conf by hand."
+default_snat_required = "DEFAULT_SNAT_IP is required when LISTEN_IPS contains multiple addresses"
+default_snat_not_listed = "DEFAULT_SNAT_IP must be included in LISTEN_IPS"
+default_snat_dynamic = "DEFAULT_SNAT_IP cannot be set with LISTEN_IPS=dynamic: egress uses masquerade, which takes the address the external interface has at the time"
+default_snat_leaving_dynamic = "DEFAULT_SNAT_IP is required when LISTEN_IPS contains multiple addresses, and it is empty with LISTEN_IPS=dynamic; config set changes one key at a time, so use loha config wizard, or set LISTEN_IPS and DEFAULT_SNAT_IP together in loha.conf and run loha reload"
+
+[glossary]
+"external interface" = "External interface"
+"exposure" = "Exposure"
+"default egress NAT" = "Default Egress NAT"
+
+[lint]
+literal_tokens = ["EXTERNAL_IFS", "LISTEN_IPS", "CONNTRACK_MODE", "rp_filter", "conntrack", "nftables", "systemd"]

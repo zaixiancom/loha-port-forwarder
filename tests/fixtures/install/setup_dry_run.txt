@@ -1,0 +1,39 @@
+$ loha setup --non-interactive --dry-run
+
+Setup Prechecks
+  [PASS] Running as root
+  [PASS] Python: 3.11.2 meets >= 3.11
+  [PASS] Dependency: python3 found
+  [PASS] Dependency: ip found
+  [PASS] Dependency: nft found
+  [PASS] Dependency: sysctl found
+  [PASS] Dependency: systemctl found
+  [PASS] systemd: unit-file listing succeeded
+  [PASS] Dry-run mode: no changes will be applied
+All prechecks passed.
+Detected upstream firewall target: firewalld.service
+[dry-run] mkdir -p <root>/etc/loha
+[dry-run] mkdir -p <root>/etc/loha/history
+[dry-run] mkdir -p <root>/etc/sysctl.d
+[dry-run] mkdir -p <root>/etc/modprobe.d
+[dry-run] mkdir -p <root>/systemd/loha.service.d
+[dry-run] touch <root>/etc/loha/rules.conf
+[dry-run] write <root>/systemd/loha.service.d/host.conf
+# Managed by LOHA Port Forwarder: LOHA replaces and removes this file. Delete this line to keep LOHA from touching it.
+# Written by the LOHA installer for this host; uninstall removes it.
+[Unit]
+After=firewalld.service
+[dry-run] systemctl daemon-reload
+[dry-run] systemctl enable loha.service
+[dry-run] systemctl reload-or-restart loha.service
+[dry-run] filesystem changes were not applied
+exit status: 0
+-- host
+active: firewalld.service loha.service
+enabled: firewalld.service loha.service
+LOHA table: present
+-- files
+(no change)
+-- commands
+systemctl list-unit-files
+systemctl is-active --quiet firewalld.service

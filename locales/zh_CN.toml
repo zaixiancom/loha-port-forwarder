@@ -1,0 +1,1100 @@
+[meta]
+locale = "zh_CN"
+fallback = "en_US"
+name = "简体中文"
+
+[messages.common]
+invalid_choice = "无效选项。"
+cancelled = "已取消。"
+error = "错误：{message}"
+error_with_code = "错误 [{code}]：{message}"
+interactive_stdin_required = "交互提示需要可输入的终端。请在终端中重新执行此命令，或添加 --non-interactive。"
+back = "返回"
+exit = "退出"
+already_applied = "当前已生效。"
+root_required = "LOHA 管理命令需要 root 权限。"
+
+[messages.common.state]
+on = "启用"
+off = "关闭"
+
+[messages.common.check]
+would_change = "Check 模式：这些变更会被应用，但当前不会实际写入。"
+no_change = "Check 模式：当前不需要应用任何变更。"
+
+[messages.install.import]
+title = "导入现有配置"
+description = "请选择本次安装要基于哪份现有配置开始。"
+prompt_default = "选择（直接回车使用 {default_token}）"
+fresh = "从推荐默认值开始"
+
+[messages.install.import.option]
+system = "已安装的 loha.conf：{path}"
+
+[messages.install.precheck]
+title = "安装前检查"
+root_ok = "当前以 root 身份运行"
+root_fail = "安装程序必须以 root 身份运行"
+python_ok = "Python：{version} 满足 >= 3.11"
+python_low = "Python：{version} 低于 3.11"
+dep_ok = "依赖：已找到 {name}"
+dep_missing = "依赖：缺少 {name}"
+asset_ok = "资源：已找到 {path}"
+asset_missing = "资源：缺少 {path}"
+other_install = "已有另一种方式安装的 LOHA：{path} 已存在。若装的是 Debian 包，先用 `apt remove loha-port-forwarder` 删除；/etc/loha 会保留，供本次安装沿用"
+capability_ok = "能力：LOHA 规则表可以加载并读回（内核 {kernel}，{nft}）"
+capability_missing = "能力：缺少 {items}（内核 {kernel}，{nft}）：{error}"
+version_unverified = "{component} {found} 低于已验证的最低版本 {verified}；能力探测已通过，但未经验证"
+systemd_ok = "systemd：查询 unit files 成功"
+systemd_fail = "systemd：无法查询 unit files"
+dry_run = "Dry-run 模式：不会实际应用任何变更"
+fail_summary = "安装前检查失败：{count} 项"
+warn_summary = "安装前检查完成，但有 {count} 项警告"
+all_pass = "所有前置检查均已通过。"
+exit_prompt = "回车退出"
+local_check_missing = "能力：缺少 nftables fib 匹配（C9）；不在本机上的 LISTEN_IPS 照样会被映射，内部客户端和本机发往它们的流量会被改送到后端。这项检查是可选的，映射照常工作。要启用它，加载内核的 nftables fib 表达式（模块 nft_fib_ipv4，内核选项 CONFIG_NFT_FIB_IPV4）：运行 sudo modprobe nft_fib_ipv4，再运行 sudo loha reload；loader 每次 reload 都会重新检测，检测到后自动启用检查，不需要改配置。要在开机时自动加载，在 /etc/modules-load.d/nft_fib_ipv4.conf 中写一行 nft_fib_ipv4。modprobe 提示找不到模块时，说明这个内核编译时没有包含它，请换用包含它的内核，例如发行版的标准内核（通常都包含）。在容器中（例如无特权 LXC），要在宿主机上加载这个模块。"
+
+[messages.install.summary]
+title = "安装总览"
+description = "查看计划安装内容，并选择下一步。"
+
+[messages.install.summary.fields]
+locale = "语言"
+exposure = "各监听地址开放的端口"
+mapping_hint = "端口映射 {count} 条，超过建议的 {threshold} 条：低配机器上 reload 和 status 可能变慢"
+
+[messages.install.summary.options]
+confirm = "确认并安装"
+network = "返回网络拓扑"
+exposure = "返回对外暴露与保护"
+egress = "返回默认出口 NAT"
+advanced = "返回高级设置"
+cancel = "取消安装"
+
+[messages.install.config]
+lan_required = "非交互配置要求提供 LAN_IFS 和 LAN_NETS，因为无法检测到带 IPv4 地址的非外部接口。请在 loha.conf 中显式提供 LAN_IFS 和 LAN_NETS，或以交互方式运行该命令。"
+
+[messages.install.dry_run]
+notice = "[dry-run] 未实际写入文件系统"
+mkdir = "[dry-run] 执行 mkdir -p {path}"
+copy = "[dry-run] 复制 {src} -> {dst}"
+touch = "[dry-run] 执行 touch {path}"
+write = "[dry-run] 写入 {path}"
+remove = "[dry-run] 删除 {path}"
+remove_empty_dir = "[dry-run] 若为空则删除 {path}"
+sysctl = "[dry-run] 执行 sysctl -e --system"
+sysctl_file = "[dry-run] 执行 sysctl -p {path}"
+daemon_reload = "[dry-run] 执行 systemctl daemon-reload"
+stop = "[dry-run] 执行 systemctl stop {unit}"
+disable = "[dry-run] 执行 systemctl disable {unit}"
+enable = "[dry-run] 执行 systemctl enable {unit}"
+reload_or_restart = "[dry-run] 执行 systemctl reload-or-restart {unit}"
+nft_command = "[dry-run] 执行 nft {command}"
+
+[messages.install]
+completed = "安装文件已就位。"
+cancelled = "安装已在应用任何变更前取消。"
+incomplete = "安装未完成。重新运行同一条安装命令即可完成安装，或运行 `loha-install --uninstall` 卸载 LOHA。"
+sources_overlap = "安装来源 {source} 与安装目标 {target} 重叠，安装会删除正在安装的文件。未做任何更改。要重装或升级，请从经过验证的发布归档运行安装器；要卸载 LOHA，请运行 `loha-install --uninstall`。"
+sources_unsafe = "拒绝从 {source} 安装：{error}。未做任何更改。请从只有 root 能改动的目录安装，例如 release/verify/root-install.txt 建立的 root 所有的暂存目录；见手册中的提权安装步骤。"
+
+[messages.path]
+not_utf8 = "{path} 不是 UTF-8 文本：字节 {byte}（偏移 {offset}）无法解码"
+
+[messages.path.unsafe]
+message = "拒绝不安全的路径 {path}：{detail}"
+owner = "{level} 的属主是 uid {uid}，不是 root"
+writable = "{level} 可被组或其他用户写入"
+not_directory = "{level} 不是目录"
+symlink_below_sticky = "{level} 是粘滞目录里的符号链接"
+missing_below_sticky = "{level} 不存在，而它的上一级是粘滞目录"
+sticky_target = "{level} 是粘滞目录，LOHA 不在粘滞目录里直接创建任何东西"
+symlink_loop = "{level} 经过的符号链接太多"
+dangling_symlink = "{level} 是指向不存在之物的符号链接"
+parent_reference = "{level} 用 '..' 回到上一级；请给出不含它的路径"
+symlink_in_tree = "{level} 是符号链接，安装来源里不能有任何符号链接"
+
+[messages.path.unmarked]
+replace = "拒绝替换 {path}：它没有标记 LOHA 所写文件的那一行，属于其他程序或管理员；把它移走后重新运行命令"
+remove = "拒绝删除 {path}：它没有标记 LOHA 所写文件的那一行，属于其他程序或管理员；把它移走后重新运行命令"
+
+[messages.install.deploy]
+failed = "安装文件系统部署失败：{error}"
+kept = "部署程序文件失败：{error}。已安装的程序文件没有改动。"
+restore_failed = "部署程序文件失败：{error}，而且把 {source} 移到 {destination} 失败：{restore_error}。请重新运行安装：它在复制任何文件之前，会把目标缺失的旧副本移回原位，并删除其余残留。"
+
+[messages.install.uninstall]
+data_prompt = "是否删除所有用户配置数据（{path}）？[y/N]: "
+ip_forward_after_reboot = "LOHA 的转发配置已不在系统中。重启后该值由系统中剩余的配置决定（没有其他配置开启时为 0）。如果不了解这个参数，建议直接重启以回到该值。"
+ip_forward_disable_now = "如需立即关闭转发，可执行 `sysctl -w net.ipv4.ip_forward=0`，但请先确认本机没有依赖转发的软件，例如 Docker、VPN 或虚拟化。"
+ip_forward_exposure = "如果本机仍连接多个网络且没有其他防火墙，请尽快处理：LOHA 的 forward 过滤已随其 nftables 表一起删除。"
+completed = "LOHA 已从系统中移除。"
+completed_package = "LOHA 的卸载已完成。"
+remove_failed = "删除已安装的 LOHA 文件失败：{error}"
+runtime_cleanup_failed = "卸载阶段清理运行时状态失败：{error}"
+sysctl_reload_warning = "警告：{error}。卸载继续进行；LOHA 设置的值会保持到重启，或保持到你修正报告的问题后执行 `sudo sysctl -e --system`。"
+proceed_prompt = "是否继续卸载？[y/N]: "
+incomplete = "卸载未完成。请先排除上面报告的问题，再运行同一命令重试。"
+incomplete_without_installer = "卸载未完成，而且 loha-install 已被删除；剩下的程序文件为 {paths}。请手工删除它们，或按手册从验签过的发布归档运行带 --uninstall 的卸载。"
+incomplete_nothing_left = "卸载未完成，但 loha-install 及其运行所需的目录都已不在，没有剩下要删除的程序文件。"
+locks_busy_warning = "警告：锁目录 {path} 未删除：另一个进程持有其中的锁。"
+locks_failed_warning = "警告：无法删除锁目录 {path}：{error}。"
+
+[messages.install.uninstall.plan]
+header = "卸载计划："
+header_dry_run = "卸载计划（Dry-run 模式，不会做任何改动）："
+runtime = "停止并禁用 loha.service，删除 nftables 表 ip loha_port_forwarder；端口转发和 LOHA 的 forward 过滤会立即停止。"
+program = "删除 LOHA 程序文件、loha.service 单元及其 drop-in 目录 loha.service.d。"
+program_package = "删除 drop-in 目录 loha.service.d；程序文件和 loha.service 单元随后由 dpkg 删除。"
+tuning = "删除 LOHA 内核调优文件：{files}。"
+no_tuning = "当前没有 LOHA 内核调优文件。"
+sysctl_reload = "执行一次 `sysctl -e --system`，重新加载全局 sysctl 配置；非 LOHA 管理的运行时参数也可能随之改变。它失败时，卸载给出警告后继续。"
+runtime_values = "LOHA 设置的运行时值（如 net.ipv4.ip_forward、rp_filter、nf_conntrack_max）会保持到重启；conntrack 哈希表大小会保持到 nf_conntrack 模块重新加载或主机重启。LOHA 不记录、也不恢复安装前的值。"
+delete_data = "永久删除 {path} 中的用户数据（loha.conf、rules.conf、history/）。"
+keep_data = "保留 {path} 中的用户数据（loha.conf、rules.conf、history/）；重新安装时会沿用这些数据并重新生成调优文件。"
+keep_rescue = "保留回退救援目录 {dirs}。"
+keep_locks = "保留锁目录 {path}。"
+delete_locks = "卸载释放锁之后删除锁目录 {path}；仍有其他进程持有其中的锁时不删除。"
+
+[messages.install.uninstall.summary]
+gone = "已不在系统中："
+kept = "仍保留在系统中："
+state = "当前状态："
+gone_runtime = "loha.service、nftables 表 ip loha_port_forwarder、LOHA 程序文件和运行时元数据"
+gone_runtime_package = "nftables 表 ip loha_port_forwarder、drop-in 目录 loha.service.d 和运行时元数据；loha.service 已停止并禁用"
+gone_tuning = "LOHA 内核调优文件：{files}"
+gone_data = "{path} 中的用户数据"
+gone_locks = "锁目录 {path}"
+kept_data = "{path} 中的用户数据（loha.conf、rules.conf、history/）"
+kept_rescue = "回退救援目录：{dirs}"
+kept_locks = "锁目录 {path}"
+kept_locks_busy = "锁目录 {path}，未删除：另一个进程持有其中的锁；确认没有 LOHA 进程后用 `sudo rm -r {path}` 删除"
+kept_locks_failed = "锁目录 {path}，无法删除：{error}；修正报告的问题后用 `sudo rm -r {path}` 删除"
+kept_package_files = "程序文件和 loha.service 单元，随后由 dpkg 删除；apt purge 还会删除 {etc_dir} 和 {lock_dir}"
+sysctl_reloaded = "已全局重新加载 sysctl 配置（`sysctl -e --system`）；非 LOHA 管理的运行时参数也可能已改变"
+sysctl_reload_failed = "全局重新加载 sysctl 配置（`sysctl -e --system`）失败，见上方警告"
+ip_forward_unknown = "无法读取 net.ipv4.ip_forward；这不影响卸载结果"
+ip_forward_enabled = "net.ipv4.ip_forward = 1：IPv4 转发仍处于开启状态"
+ip_forward_value = "net.ipv4.ip_forward = {value}"
+runtime_values = "LOHA 设置的其他运行时值会保持到重启；conntrack 哈希表大小会保持到 nf_conntrack 模块重新加载或主机重启"
+kept_foreign_dir = "{path}（其中有非 LOHA 安装的文件）"
+
+[messages.setup.language]
+title = "LOHA Port Forwarder 语言选择"
+description = "请选择语言。"
+prompt = "输入编号或 locale 代码（直接回车使用 {recommended}）"
+recommended_suffix = "（推荐）"
+
+[messages.setup.precheck]
+title = "配置前检查"
+
+[messages.setup.summary]
+title = "配置总览"
+description = "查看计划的配置，并选择下一步。"
+
+[messages.setup.summary.options]
+confirm = "确认并应用"
+network = "返回网络拓扑"
+exposure = "返回对外暴露与保护"
+egress = "返回默认出口 NAT"
+advanced = "返回高级设置"
+cancel = "取消配置"
+
+[messages.setup.system_features]
+apply_failed = "应用内核调优失败：{error}"
+
+[messages.setup.service]
+systemctl_missing = "缺少 `systemctl`，无法启动 loha.service。"
+action_failed = "启动服务时执行 `{command}` 失败：{error}"
+verify_failed = "启动服务后的核对失败：{error}"
+
+[messages.setup.history]
+write_failed = "保存配置或其快照失败：{error}"
+
+[messages.setup]
+upstream_fw = "检测到的上游防火墙目标：{target}"
+cancelled = "配置已在应用任何变更前取消。"
+completed = "LOHA 已配置并在运行。"
+incomplete = "配置未完成。再次运行 `loha setup` 即可完成。"
+not_installed = "LOHA 未安装（缺少 {unit}），没有进行任何配置。"
+files_failed = "写入配置文件失败：{error}"
+listen_ips_conflict = "LISTEN_IPS 与已保存的 rules.conf 不相容：{error}。请选择其他监听地址，或先用 `loha port` 修改该规则。"
+changed_since_plan = "本命令运行期间，另一条命令修改了 loha.conf 或 rules.conf，因此没有进行任何配置。请重新运行本命令。"
+
+[messages.menu]
+choice = "选择"
+
+[messages.menu.main]
+status = "查看当前状态和规则"
+backend = "管理后端"
+add_port = "添加端口转发规则"
+del_port = "删除端口转发规则"
+edit = "编辑 rules.conf"
+reload = "应用规则（reload）"
+rendered_rules = "预览当前配置渲染的 nft 规则"
+advanced = "高级设置"
+change_language = "切换语言"
+
+[messages.menu.prompt]
+enter_back = "输入数字进行选择，直接回车返回上级菜单"
+
+[messages.menu.setting]
+current_status = "当前状态：{status}"
+current_value = "当前设置：{value}"
+
+[messages.menu.backend]
+title = "管理后端"
+add = "添加后端"
+remove = "删除后端"
+name_prompt = "后端名称"
+ip_prompt = "IPv4 地址"
+replace_confirm = "后端 {name} 当前指向 {old}，改为 {new}？[y/N]"
+
+[messages.menu.port_add]
+title = "添加端口转发规则"
+orig_prompt = "原始监听端口（只用于某个监听地址时写成 地址:端口）"
+dest_prompt = "目标后端名称或 IPv4"
+dest_port_prompt = "目标端口 [默认=原始端口]"
+listener_scan_unavailable = "当前无法扫描本地监听端口，是否仍继续？[y/N]"
+listener_conflict_confirm = "检测到本地监听冲突：{proto} {ports}，是否仍继续？[y/N]"
+
+[messages.menu.port_add.protocol]
+tcp = "TCP"
+udp = "UDP"
+
+[messages.menu.port_del]
+title = "删除端口转发规则"
+orig_prompt = "原始监听端口（只用于某个监听地址时写成 地址:端口）"
+
+[messages.menu.edit]
+editor_invalid = "EDITOR 必须是单个可执行文件名或路径，不能含空格或其他空白字符。"
+editor_missing = "未找到编辑器：{editor}"
+editor_not_file = "EDITOR 不是可执行的普通文件：{editor}"
+launch_fail = "编辑器退出状态非 0：{code}（{editor}）"
+retry_prompt = "是否重新编辑同一份副本？输入 n 放弃这次的修改（Y/n）"
+discarded = "已放弃这次的修改；rules.conf 没有改动。"
+copy_kept = "rules.conf 没有改动；这次的修改保留在 {path}，重启后清除。"
+warning_intro = "这会直接打开原始 rules.conf 编辑器，适合高级用户。"
+warning_recommendation = "日常增删映射更建议使用后端和端口菜单。"
+warning_validation = "退出编辑器后，LOHA 会自动校验 rules.conf。"
+warning_comments = "rules.conf 里的注释不会保留：之后任何一条修改规则或配置的 LOHA 命令重写这份文件时，注释都会被去掉。"
+continue_prompt = "请确认是否继续（y/N）"
+validating = "正在校验编辑后的 rules.conf..."
+pass = "rules.conf 校验通过。"
+fail = "rules.conf 校验失败。"
+
+[messages.menu.advanced]
+title = "高级设置"
+current_status = "当前状态"
+config_wizard = "配置向导"
+config_history = "配置历史 / 回退"
+updates = "版本更新"
+rpfilter = "高级 NAT 支持（rp_filter）"
+conntrack = "并发连接数调优（conntrack）"
+wan_to_wan = "WAN 到 WAN 转发"
+tcpmss_clamp = "自动修正 TCP MSS"
+counter_mode = "nftables 规则计数器"
+strict_validation = "严格内部源地址校验"
+
+[messages.menu.language]
+title = "LOHA 语言"
+description = "请选择 LOHA 界面语言。"
+prompt = "输入编号或 locale 代码（直接回车使用 {recommended}）"
+
+[messages.menu.conntrack]
+title = "Conntrack"
+status = "状态"
+profile = "预设"
+custom = "自定义"
+system = "系统"
+profile_prompt = "conntrack 预设"
+max_prompt = "最大并发连接数"
+
+[messages.history.menu]
+title = "配置历史 / 回退"
+status = "自动快照：{status}"
+toggle_enable = "启用自动配置快照"
+toggle_disable = "关闭自动配置快照"
+show = "查看配置历史"
+rollback_latest = "回退到最新快照"
+rollback_index = "按历史编号回退"
+index_prompt = "输入要恢复的历史编号"
+index_invalid = "历史编号必须是正整数。"
+
+[messages.history.rollback]
+apply_prompt = "是否立即用 `loha reload` 应用恢复后的配置？[y/N]"
+rescue_files = "回退救援文件已保留在：{path}"
+rescue_hint = "如果需要手工恢复，请查看或复制上方终端输出中的完整救援路径。"
+latest_restored = "最新配置快照已恢复。"
+checkpoint_restored = "回退检查点已恢复。"
+index_restored = "配置历史条目 {selector} 已恢复。"
+
+[messages.wizard.command]
+saved = "核心配置已写入。"
+cancelled = "配置向导已取消。"
+
+[messages.history.status]
+enabled = "已启用"
+disabled = "已关闭"
+
+[messages.history.command]
+status = "自动快照：{status}"
+enabled = "自动配置快照已启用。"
+disabled = "自动配置快照已关闭。"
+
+[messages.update.banner]
+available = "发现新版本：{current} -> {latest}"
+
+[messages.update.status]
+never = "从未"
+current_version = "当前版本：{version}"
+auto = "自动更新检查：{status}"
+last_checked = "上次检查：{value}"
+fallback = "备用元数据地址：{url}"
+source = "上次来源：{source}"
+repo_status = "GitHub 仓库状态：{status}"
+error = "上次检查错误：{message}"
+published_at = "发布时间：{value}"
+release_notes = "发布说明：{url}"
+up_to_date = "当前版本已是最新。"
+never_checked = "当前还没有缓存的更新检查结果。"
+
+[messages.update.menu]
+title = "版本更新"
+status = "查看缓存的更新状态"
+check = "立即检查"
+enable_auto = "启用自动更新检查"
+disable_auto = "关闭自动更新检查"
+
+[messages.history.list]
+title = "配置历史"
+empty = "暂无快照。"
+checkpoint_title = "回退检查点"
+checkpoint_note = "此检查点不计入常规历史上限。"
+created = "创建时间"
+source = "来源"
+reason = "原因"
+config_hash = "配置哈希"
+rules_hash = "规则哈希"
+
+[messages.reload.drop_connections]
+done = "已删除 {deleted} 条连接，属于被移除的 {revoked} 条映射"
+
+[messages.list]
+title = "LOHA 摘要"
+external_interface = "外部接口"
+listen_ips = "对外暴露用外部 IPv4 地址"
+lan_nets = "内部网段"
+backends = "后端"
+ports = "端口"
+none = "（无）"
+exposure = "各监听地址开放的端口"
+listen_dynamic_now = "dynamic（当前 {interface} 上为：{addresses}）"
+listen_dynamic = "dynamic（跟随 {interface} 上的地址）"
+hairpin_exclude_nets = "排除在回流之外的网段"
+
+[messages.mutation]
+saved = "已保存。"
+unchanged = "没有变化：保存的文件里已经是这个值。"
+reload_hint = "运行 `sudo loha reload` 使其生效。"
+service_stopped = "服务未运行，下次启动时生效。"
+sysctl_reload_service_stopped = "警告：`sysctl -e --system` 重新载入了主机的 sysctl 配置，可能已关闭 net.ipv4.ip_forward；{unit} 未运行，转发保持现状。运行 `sudo loha start` 载入规则并重新开启转发。"
+sysctl_reload_service_unknown = "警告：`sysctl -e --system` 重新载入了主机的 sysctl 配置，可能已关闭 net.ipv4.ip_forward；无法确定 {unit} 是否在运行，因此未重新载入。运行 `sudo loha reload` 重新开启转发。"
+
+[messages.rules.backend]
+changed = "后端 {name} 已从 {old} 改为 {new}。"
+would_change = "后端 {name} 将从 {old} 改为 {new}。"
+
+[messages.rules.exposure]
+none = "（无）"
+general_note = "通用规则在全部 {count} 个监听地址上生效"
+dynamic = "{interface} 上的所有地址"
+
+[messages.wizard.option]
+recommended = "（推荐）"
+current = "（当前）"
+manual = "手动输入"
+
+[messages.wizard.prompt]
+menu_default = "输入数字进行选择，直接回车使用 {default_token}"
+multi_default = "输入逗号分隔的编号（{default_display}）"
+multi = "输入逗号分隔的编号"
+multi_or_manual_default = "输入逗号分隔的菜单编号，或直接输入值（{default_display}）"
+multi_or_manual = "输入逗号分隔的菜单编号，或直接输入值"
+text_default = "{placeholder}（默认：{default_value}）"
+
+[messages.wizard.error]
+invalid_multi_selection = "选择无效。"
+required_selection = "至少需要一个值。"
+required_value = "该项不能为空。"
+
+[messages.wizard.placeholder]
+interface = "接口名"
+ipv4_csv = "IPv4,IPv4"
+iface_csv = "接口,接口"
+cidr_csv = "CIDR,CIDR"
+cidr_csv_or_auto = "auto 或 cidr,cidr"
+integer = "整数"
+
+[messages.wizard.external_interface]
+manual = "请输入外部接口名称。"
+
+[messages.wizard.internal_interfaces]
+manual = "请输入一个或多个内部接口，使用逗号分隔。"
+
+[messages.wizard.listen_mode]
+title = "外部地址方式"
+description = "选择固定的外部地址，或者让映射跟随 {interface} 上的地址。"
+
+[messages.wizard.listen_mode.options]
+fixed = "固定：列出外部地址（地址不变时）"
+dynamic = "动态：跟随 {interface} 上的地址（用于 DHCP、PPPoE 等会变化的地址）"
+
+[messages.wizard.hairpin_exclude]
+title = "本机在 LAN_NETS 以外的地址"
+description = "内部客户端访问以下地址上的映射端口时会被转给后端，除非这些地址的网段写在 HAIRPIN_EXCLUDE_NETS 中：{addresses}"
+
+[messages.wizard.hairpin_exclude.options]
+add = "把 {networks} 加入 HAIRPIN_EXCLUDE_NETS"
+keep = "HAIRPIN_EXCLUDE_NETS 保持不变"
+
+[messages.wizard.advanced]
+title = "高级设置"
+description = "使用推荐的高级设置，或手动调整。"
+
+[messages.wizard.advanced.options]
+recommended = "使用推荐设置"
+manual = "手动调整"
+
+[messages.wizard.gateway]
+title = "高级网关设置"
+description = "检查面向网关的 NAT 与系统集成设置。"
+
+[messages.wizard.gateway.options]
+configure = "现在配置"
+skip = "暂时跳过"
+
+[messages.wizard.confirm]
+title = "确认配置"
+description = "请选择下一步。"
+
+[messages.wizard.confirm.options]
+confirm = "确认"
+network = "返回网络拓扑"
+exposure = "返回对外暴露与保护"
+egress = "返回默认出口 NAT"
+advanced = "返回高级设置"
+cancel = "取消"
+
+[messages.wizard.cli_confirm]
+title = "保存配置"
+description = "请检查配置，并选择下一步。"
+
+[messages.wizard.cli_confirm.options]
+confirm = "保存配置"
+network = "返回网络拓扑"
+exposure = "返回对外暴露与保护"
+forwarding = "返回转发基础设置"
+gateway = "返回高级网关设置"
+cancel = "取消"
+
+[messages.wizard.summary.sections]
+network = "网络拓扑"
+exposure = "对外暴露与保护"
+egress = "默认出口 NAT"
+advanced = "高级设置"
+
+[messages.wizard.summary.fields]
+external_interface = "外部接口"
+listen_ips = "对外暴露用外部 IPv4 地址"
+default_snat_ip = "主外部 IP"
+lan_ifs = "内部接口"
+lan_nets = "内部网络"
+external_runtime = "外部接口绑定"
+listen_runtime = "对外暴露地址绑定"
+hairpin = "回流 NAT"
+egress_nets = "网络"
+egress_ip = "默认出口源 IP"
+enable_wan_to_wan = "WAN 到 WAN 转发"
+enable_tcpmss_clamp = "自动修正 TCP MSS"
+counter_mode = "规则计数器"
+enable_strict_lan_validation = "严格内部源地址校验"
+internal_ifs = "执行校验的接口"
+trusted_internal_nets = "可信来源网络"
+rp_filter_mode = "rp_filter 处理方式"
+conntrack_mode = "并发连接数调优"
+conntrack_target_max = "最大并发连接数"
+hairpin_exclude_nets = "排除在回流之外的网段"
+
+[messages.wizard.summary.protection]
+backends = "保护范围：仅对外暴露的后端"
+nets = "保护范围：受保护网络"
+both = "保护范围：对外暴露的后端和受保护网络"
+all = "保护范围：严格模式；从外部接口进来、未经 LOHA 授权的新连接一律丢弃"
+
+[messages.wizard.summary.protected_nets]
+derived = "受保护网络（内部网络中的私网部分）：{nets}"
+explicit = "受保护网络（显式指定）：{nets}"
+
+[messages.wizard.summary]
+warning = "警告：{message}"
+listen_dynamic = "dynamic（跟随 {interface} 上的地址）"
+
+[messages.wizard.summary.egress]
+disabled = "由 LOHA 管理：关闭"
+enabled = "由 LOHA 管理：启用"
+masquerade = "{interface} 当时的地址（masquerade）"
+
+[messages.wizard.summary.advanced]
+recommended = "高级设置：使用推荐值"
+recommended_checked = "高级设置：已检查，保留推荐值"
+
+[messages.config.show]
+title = "当前核心配置"
+
+[messages.config.command]
+invalid = "当前命令无法处理无效的 loha.conf。"
+detail = "详情：{message}"
+
+[messages.config.get]
+invalid_current = "loha.conf 中 {key_name} 的当前值无效。"
+detail = "详情：{message}"
+
+[messages.config.set]
+invalid_value = "{key_name} 的新值未保存：{message}"
+
+[messages.config.normalize]
+completed = "已重写为 canonical loha.conf。"
+
+[messages.config.show.sections]
+values = "canonical 配置值"
+runtime = "运行时与系统集成"
+
+[messages.config.show.runtime]
+external_status = "外部接口绑定状态：{status}"
+external_note = "外部接口绑定说明：{note}"
+listen_status = "对外暴露地址绑定状态：{status}"
+listen_note = "对外暴露地址绑定说明：{note}"
+rpfilter_source = "rp_filter 来源：{source}"
+rpfilter_status = "rp_filter 运行时状态：{status}"
+conntrack_status = "conntrack 运行时状态：{status}"
+hairpin_exclude_unused = "HAIRPIN_EXCLUDE_NETS 只在 LISTEN_IPS=dynamic 时生效"
+
+[messages.doctor.summary]
+fail_warn = "诊断总结：{fail_count} 项失败，{warn_count} 项警告"
+warn_only = "诊断总结：0 项失败，{warn_count} 项警告"
+all_pass = "诊断总结：所有检查均已通过"
+
+[messages.loader.apply]
+full = "完整规则集已成功初始化。"
+stop = "LOHA live 规则已成功移除。"
+check = "规则集检查成功；未进行运行时更改。"
+
+[messages.service.command]
+already_active = "loha 服务当前已在运行。"
+already_stopped = "loha 服务当前已停止。"
+stop_protection_removed = "警告：LOHA 的转发保护已撤除，net.ipv4.ip_forward 保持原样：若它为 1，本机此后的转发不再经过 LOHA 过滤。见手册“停止 LOHA 后由主机防火墙兜底”一节。"
+
+[messages.doctor.level]
+pass = "通过"
+warn = "警告"
+fail = "失败"
+
+[messages.doctor.detail]
+current_value = "当前值={current}"
+current_mode = "当前模式={mode}"
+detected_file_mode = "检测到的文件模式={mode}"
+
+[messages.doctor.dependency]
+available = "依赖检查：{binary} 可用"
+missing = "依赖检查：缺少 {binary}"
+
+[messages.doctor.config]
+valid = "配置检查：loha.conf 有效"
+invalid = "配置检查：loha.conf 无效"
+
+[messages.doctor.rules]
+valid = "规则检查：rules.conf 有效"
+invalid = "规则检查：rules.conf 无效"
+
+[messages.doctor.systemd]
+missing_systemctl = "systemd 检查：缺少 systemctl"
+missing_unit_file = "systemd 检查：缺少 unit 文件 {unit}"
+unit_file_exists = "systemd 检查：unit 文件 {unit} 已存在"
+service_enabled = "systemd 检查：loha 服务已启用"
+service_not_enabled = "systemd 检查：loha 服务未启用"
+service_active = "systemd 检查：loha 服务正在运行"
+service_not_active = "systemd 检查：loha 服务未运行"
+service_state_unknown = "systemd 检查：无法确定服务状态"
+
+[messages.doctor.nft]
+missing_binary = "nft 运行检查：缺少 nft"
+inspect_unavailable = "nft 运行检查：无法查看 live loha_port_forwarder table"
+inspect_permission_denied = "nft 运行检查：当前权限不足，无法查看 live loha_port_forwarder table"
+table_absent_service_missing = "nft 运行检查：由于 loha.service 未安装，当前不存在 live loha_port_forwarder table"
+table_absent_service_inactive = "nft 运行检查：由于 loha 服务未运行，当前不存在 live loha_port_forwarder table"
+table_missing_while_active = "nft 运行检查：loha 服务正在运行，但 live loha_port_forwarder table 不存在"
+table_deleted = "nft 运行检查：live loha_port_forwarder table 不存在，但 LOHA 已加载它且之后未停止，可能被其他程序删除"
+table_absent_unknown = "nft 运行检查：当前不存在 live loha_port_forwarder table"
+table_present = "nft 运行检查：live loha_port_forwarder table 已存在"
+dnat_map_present = "nft 运行检查：dnat_rules map 已存在"
+dnat_map_missing = "nft 运行检查：缺少 dnat_rules map"
+
+[messages.doctor.listener]
+scan_unavailable = "监听冲突检查：当前无法扫描本地监听端口"
+conflict = "监听冲突检查：本地监听与对外暴露端口存在重叠"
+conflict_detail = "{conflicts}"
+no_conflict = "监听冲突检查：未发现本地监听冲突"
+
+[messages.doctor.protection]
+backends = "保护检查：仅对外暴露的后端"
+derived = "保护检查：{mode}；LAN_NETS 中的私网部分：{nets}"
+explicit = "保护检查：{mode}；PROTECTED_NETS：{nets}"
+all = "保护检查：严格模式；从外部接口进来、未经 LOHA 授权的新连接一律丢弃，包括其他软件设置的转发；访问本机服务的流量不受影响"
+
+[messages.protection.warning]
+fallback = "LAN_NETS 中没有私网网段；只保护对外暴露的后端"
+straddling = "LAN_NETS 中同时包含私网和公网地址的网段（请核对 LAN_NETS）：{nets}"
+unprotected = "LAN_NETS 中可被 WAN 直接路由访问的网段：{nets}"
+
+[messages.doctor.exposure]
+summary = "对外暴露检查：各监听地址开放的端口：{exposure}"
+general_note = "通用规则在全部 {count} 个监听地址上生效"
+dynamic = "对外暴露检查：外部接口 {interface} 上的所有地址开放的端口：{ports}"
+dynamic_none = "对外暴露检查：外部接口 {interface} 上没有开放的端口"
+
+[messages.doctor.scale]
+mapping_hint = "规模检查：端口映射 {count} 条，超过建议的 {threshold} 条：低配机器上 reload 和 status 可能变慢"
+
+[messages.doctor.capability]
+missing = "能力检查：nft 拒绝了上一次 LOHA 提交；本系统缺少 {items}"
+missing_detail = "内核 {kernel}，{nft}；nft 报错：{error}"
+none = "能力检查：开机以来没有记录到缺失的能力"
+unverified = "能力检查：{component} {found} 低于已验证的最低版本 {verified}（未经验证）"
+unreadable = "能力检查：loader 上一次的诊断记录无法读取"
+
+[messages.doctor.ipv6]
+exposed = "IPv6 检查：IPv6 转发已开启，而 LOHA 不过滤 IPv6：以下内部 IPv6 地址和路由可以从外网直接访问：{targets}"
+not_exposed = "IPv6 检查：IPv6 转发已开启，但内部接口上没有可从外网访问的 IPv6 地址或路由"
+exposure_unreadable = "IPv6 检查：IPv6 转发已开启，但无法读取内部接口的 IPv6 地址和路由，未检查它们能否从外网访问"
+forwarding_off = "IPv6 检查：IPv6 转发未开启"
+unavailable = "IPv6 检查：本机未启用 IPv6"
+unreadable = "IPv6 检查：无法读取 net.ipv6.conf.all.forwarding"
+
+[messages.doctor.dynamic]
+address = "地址检查：外部接口的地址是动态的（例如来自 DHCP），而 LISTEN_IPS 写的是固定地址，地址一变，它上面的映射就失效：{addresses}"
+none = "地址检查：外部接口没有动态地址"
+unreadable = "地址检查：无法读取外部接口地址"
+followed = "地址检查：LOHA 跟随外部接口 {interface} 上的地址（LISTEN_IPS=dynamic）"
+
+[messages.doctor.structure]
+unavailable = "结构检查：无法读取 live LOHA 表"
+protection_inactive = "保护检查：LOHA 的规则（含保护规则）未生效（服务未运行或表不存在）；内核转发可能仍然开启"
+
+[messages.doctor.coexistence]
+unavailable = "共存检查：无法读取 nft 规则集"
+listen_unreadable = "共存检查：无法读取外部接口 {interface} 上的地址，未检查其他 nft 表是否对这些地址做端口转发"
+foreign_dnat_dropped = "共存检查：上次 reload 以来，LOHA 的保护拦截了 {packets} 个由其他软件端口转发进保护范围的包"
+no_foreign_dnat_drops = "共存检查：上次 reload 以来，没有拦截其他软件的端口转发"
+strict_dropped = "共存检查：上次 reload 以来，严格模式丢弃了 {packets} 个从外部接口进来、未经 LOHA 授权的新连接的包"
+no_strict_drops = "共存检查：上次 reload 以来，严格模式没有丢弃从外部接口进来的新连接"
+foreign_dnat_rules = "共存检查：其他 nft 表对 LOHA 的监听地址和端口做端口转发：{tables}"
+no_foreign_dnat_rules = "共存检查：没有其他 nft 表对 LOHA 的监听地址和端口做端口转发"
+forward_drop_policy = "共存检查：其他 forward 链默认丢弃，可能丢弃 LOHA 放行的流量：{chains}"
+no_forward_drop_policy = "共存检查：没有其他默认丢弃的 forward 链"
+
+[messages.doctor.bridge]
+unreadable = "网桥检查：无法确定外部接口 {interface} 上桥接的虚拟机是否被切断"
+not_bridge = "网桥检查：外部接口 {interface} 不是网桥"
+not_passed = "网桥检查：外部接口 {interface} 上桥接的 IPv4 不进入 IP 钩子（没有加载 br_netfilter，或 net.bridge.bridge-nf-call-iptables 为 0）"
+strict = "网桥检查：外部接口 {interface} 是网桥，且 net.bridge.bridge-nf-call-iptables 为 1，因此严格模式会丢弃进出桥接在它上面的虚拟机的所有 IPv4 新连接，两个方向都断"
+fallback = "网桥检查：外部接口 {interface} 是网桥，且 net.bridge.bridge-nf-call-iptables 为 1，因此这些表里针对它的丢弃规则会丢弃进出桥接在它上面的虚拟机的所有 IPv4 新连接，两个方向都断：{tables}"
+not_cut = "网桥检查：网桥 {interface} 上 net.bridge.bridge-nf-call-iptables 为 1，但严格模式没有开启，别的表里也没有针对它的丢弃规则，桥接在它上面的虚拟机没有被切断；其他模式只丢弃发往受保护目标的新连接"
+
+[messages.doctor.renderer]
+pass = "渲染检查：规则渲染成功"
+fail = "渲染检查：规则渲染失败"
+
+[messages.doctor.control]
+runtime_synced = "控制面运行状态检查：desired state 与 runtime state 已同步"
+runtime_table_changed = "控制面运行状态检查：实时 LOHA nft 表在 LOHA 加载后被改动或删除，可能是其他程序所为"
+runtime_reason_adapter_unavailable = "缺少实时观察适配器，无法证明运行时同步"
+runtime_reason_service_unknown = "无法确定 LOHA 服务是否处于 active 状态"
+runtime_reason_service_inactive = "LOHA 服务未处于 active 状态"
+runtime_reason_observation_timeout = "有界运行状态观察超时"
+runtime_reason_nft_unknown = "无法读取或解析实时 nft 表"
+runtime_reason_sysctl_unverified = "无法核验 LOHA 管理的 sysctl 值"
+runtime_reason_state_changed = "收集实时观察期间控制状态发生变化"
+runtime_unsynced = "控制面运行状态检查：无法证明运行状态已同步"
+runtime_unsynced_detail = "同步原因：{reason}"
+runtime_reason_apply_unrecorded = "服务上次启动、reload 或停止之后，没有完成过的应用记录；请运行 'loha reload'"
+runtime_reason_config_not_applied = "保存的配置或规则不是实时表加载时所用的那一份；请运行 'loha reload'"
+
+[messages.doctor.runtime_binding]
+external_invalid = "运行时绑定检查：外部接口绑定无效"
+external_auto = "运行时绑定检查：EXTERNAL_IFS auto 已成功物化"
+external_explicit = "运行时绑定检查：外部接口绑定使用已配置值"
+external_auto_resolved = "运行时绑定检查：EXTERNAL_IFS=auto 已解析到外部接口 {interface}"
+external_auto_multi = "运行时绑定检查：EXTERNAL_IFS=auto 检测到多个默认 IPv4 出口接口（{interfaces}）"
+external_auto_missing = "运行时绑定检查：EXTERNAL_IFS=auto 无法解析任何默认 IPv4 出口接口"
+external_auto_detail = "已物化 EXTERNAL_IFS={value}"
+external_explicit_detail = "EXTERNAL_IFS={external_ifs}"
+external_auto_hint = "请手动设置 EXTERNAL_IFS。"
+listener_invalid = "运行时绑定检查：监听地址绑定无效"
+listener_auto = "运行时绑定检查：LISTEN_IPS auto 已成功物化"
+listener_explicit = "运行时绑定检查：监听地址绑定使用已配置值"
+listener_auto_resolved = "运行时绑定检查：LISTEN_IPS=auto 已在外部接口 {interface} 上解析为 {listen_ips}"
+listener_auto_missing = "运行时绑定检查：LISTEN_IPS=auto 无法在外部接口 {interface} 上解析到任何全局 IPv4"
+listener_auto_detail = "DEFAULT_SNAT_IP={default_snat_ip}"
+listener_auto_hint = "请为外部接口分配全局 IPv4，或手动设置 LISTEN_IPS。"
+listener_auto_blocked_by_external_auto = "运行时绑定检查：由于 EXTERNAL_IFS=auto 检测到多个默认出口接口（{interfaces}），LISTEN_IPS=auto 无法安全解析"
+listener_auto_blocked_hint = "请手动设置 EXTERNAL_IFS 和 LISTEN_IPS。"
+listener_explicit_detail = "LISTEN_IPS={listen_ips} DEFAULT_SNAT_IP={default_snat_ip}"
+listen_ips_missing = "运行时绑定检查：LISTEN_IPS 中的地址尚未出现在本机上：{ips}"
+listen_ips_missing_hint_checked = "LOHA 规则表已加载，保护照常生效。发往这些地址的流量不会被改送到后端；地址加到本机任一接口后，其映射即开始转发，无需 reload。若地址写错，请改正 LISTEN_IPS。"
+listen_ips_missing_hint_unchecked = "本系统无法校验地址是否属于本机，所以内部客户端和本机发往这些地址映射端口的流量会被改送到后端。请改正 LISTEN_IPS，或把地址加到本机上；上面的 C9 检查项说明了怎样启用本机地址检查。"
+listen_ips_missing_hint_unknown = "还没有已完成加载的记录。加载后，只有内核缺少 nftables fib 匹配（C9）时，发往这些地址的流量才会被改送到后端。请改正 LISTEN_IPS，或把地址加到本机上。"
+listen_ips_unreadable = "运行时绑定检查：无法读取本机的本地地址，未能检查 LISTEN_IPS"
+listen_local_check = "运行时绑定检查：LOHA 规则表只在监听地址属于本机时才做映射"
+listen_local_check_missing = "运行时绑定检查：本系统缺少 nftables fib 匹配（C9）；不在本机上的监听地址照样被映射"
+listen_local_check_missing_hint = "内部客户端和本机发往这类地址映射端口的流量会被改送到后端。这项检查是可选的，映射照常工作。要启用它，加载内核的 nftables fib 表达式（模块 nft_fib_ipv4，内核选项 CONFIG_NFT_FIB_IPV4）：运行 sudo modprobe nft_fib_ipv4，再运行 sudo loha reload；loader 每次 reload 都会重新检测，检测到后自动启用检查，不需要改配置。要在开机时自动加载，在 /etc/modules-load.d/nft_fib_ipv4.conf 中写一行 nft_fib_ipv4。modprobe 提示找不到模块时，说明这个内核编译时没有包含它，请换用包含它的内核，例如发行版的标准内核（通常都包含）。在容器中（例如无特权 LXC），要在宿主机上加载这个模块。"
+
+[messages.doctor.hairpin_exclude]
+unreadable = "回流检查：无法读取本机地址，未检查回流入口会映射哪些地址"
+uncovered = "回流检查：内部客户端访问本机以下地址上的映射端口时，会被转给后端：{addresses}"
+none = "回流检查：本机在外部接口 {interface} 以外的地址都已排除在回流之外"
+external_covered = "回流检查：外部接口 {interface} 上的以下地址落在被排除的网段内，内部客户端访问它们时到达本机，而不是后端：{addresses}"
+external_clear = "回流检查：外部接口 {interface} 上没有落在 LAN_NETS 或 HAIRPIN_EXCLUDE_NETS 内的地址"
+
+[messages.doctor.hint]
+bridge_fallback = "如果本机没有什么需要桥接的 IPv4 经过 IP 钩子，把 net.bridge.bridge-nf-call-iptables 设为 0；使用 iptables 后端的 Proxmox VE 防火墙会把它改回 1。否则按网桥结构调整那条丢弃规则。见手册「停止 LOHA 后由主机防火墙兜底」一节。"
+bridge_strict = "如果本机没有什么需要桥接的 IPv4 经过 IP 钩子，把 net.bridge.bridge-nf-call-iptables 设为 0；使用 iptables 后端的 Proxmox VE 防火墙会把它改回 1。否则把 PROTECTION_MODE 改回 both。见手册「严格模式」一节。"
+dynamic_address = "设置 LISTEN_IPS=\"dynamic\"，让映射跟随外部接口上的地址；或者给该接口配置静态地址或 DHCP 保留地址。"
+runtime_table_changed = "运行 `sudo loha reload`，按已保存的配置重建整张表。"
+single_protector = "同一保护范围只能有一个保护者：把这些地址移出 PROTECTED_NETS，或改由 LOHA 做这个映射。"
+strict_foreign_dnat = "严格模式会丢弃其他软件设置的端口转发（例如 Docker 发布的端口）：把每一条改成 LOHA 映射，后端写容器或目标地址。"
+strict_dropped = "严格模式也会丢弃经本机路由的转发，例如路由到本机后面的公网段或 VPN 流量：把必须放行的改成 LOHA 映射，或把 PROTECTION_MODE 改回 both。"
+foreign_dnat_rules = "LOHA 的 nat 链先执行，生效的是 LOHA 的映射，对方的映射不生效。"
+run_as_root = "请以 root 重新运行 `loha doctor`，以检查 live nft 运行状态。"
+nft_inspect_unavailable = "请确认当前环境中的 nft 命令可以读取 live ruleset。"
+nft_table_absent = "请先检查 loha.service 当前状态；如果服务本应运行，请执行 `loha reload`。"
+nft_table_restore = "请执行 `loha reload`，或检查 `systemctl status loha` 以恢复 live table。"
+listener_scan_unavailable = "请安装 `ss` 并以足够权限运行，以检查本地监听端口。"
+hairpin_exclude_uncovered = "要让这些地址仍由本机自己应答，请执行 `sudo loha config set HAIRPIN_EXCLUDE_NETS {networks}`，再执行 `sudo loha reload`。"
+hairpin_exclude_external_covered = "要让回流 NAT 对这些地址生效，从括号中的配置项里去掉盖住它们的网段。"
+ipv6_exposed = "按手册「用主机防火墙保护转发的 IPv6」一节用主机防火墙保护它们，或关闭 IPv6 转发。如果主机防火墙已经过滤了它们，可以忽略这条警告。"
+
+[messages.doctor.runtime_sysctl]
+ip_forward_ok = "运行时 sysctl 检查：net.ipv4.ip_forward=1"
+ip_forward_not_one = "运行时 sysctl 检查：net.ipv4.ip_forward 不是 1"
+ip_forward_unavailable = "运行时 sysctl 检查：无法读取 net.ipv4.ip_forward"
+ip_forward_disabled_by_file = "运行时 sysctl 检查：{path} 把 net.ipv4.ip_forward 设为 1 以外的值；LOHA 删除自己的 sysctl 文件时（例如调优模式改回 system），所执行的 `sysctl -e --system` 会把转发关闭，直到下一次 start 或 reload 重新开启"
+rp_all_ok = "运行时 sysctl 检查：net.ipv4.conf.all.rp_filter={current}"
+rp_all_unavailable = "运行时 sysctl 检查：net.ipv4.conf.all.rp_filter 不可用或值异常"
+rp_default_ok = "运行时 sysctl 检查：net.ipv4.conf.default.rp_filter={current}"
+rp_default_unavailable = "运行时 sysctl 检查：net.ipv4.conf.default.rp_filter 不可用或值异常"
+
+[messages.doctor.rpfilter.config]
+system_still_managed = "rp_filter 配置检查：已配置 RP_FILTER_MODE=system，但仍存在 LOHA 管理的 rp_filter 行"
+system_coherent = "rp_filter 配置检查：system 模式一致"
+file_missing = "rp_filter 配置检查：缺少预期的 LOHA 管理 sysctl 文件"
+file_mismatch = "rp_filter 配置检查：当前 sysctl 文件与 RP_FILTER_MODE 不一致"
+file_match = "rp_filter 配置检查：当前 sysctl 文件与 RP_FILTER_MODE 一致"
+file_read_error = "rp_filter 配置检查：无法读取 LOHA 管理的 sysctl 文件"
+file_read_error_detail = "error={error}"
+
+[messages.doctor.rpfilter.runtime]
+unmanaged_custom = "rp_filter 运行检查：未受管范围包含自定义值"
+unmanaged_custom_detail = "unmanaged={values}"
+unmanaged_unavailable = "rp_filter 运行检查：未受管范围不可用"
+unmanaged_unavailable_detail = "unavailable={values}"
+unavailable = "rp_filter 运行检查：无法读取目标接口的有效值"
+unavailable_detail = "target_effective={values}"
+coherent = "rp_filter 运行检查：当前运行状态一致"
+system_managed = "rp_filter 运行检查：已配置 system 模式，但 rp_filter 仍由 LOHA 管理"
+no_file = "rp_filter 运行检查：由于 sysctl 文件缺失，无法强制应用当前配置模式"
+mismatch = "rp_filter 运行检查：当前运行状态与 RP_FILTER_MODE 不一致"
+mismatch_detail = "configured={configured} current={current}"
+
+[messages.doctor.conntrack.config]
+system_still_managed = "Conntrack 配置检查：已配置 CONNTRACK_MODE=system，但仍存在 LOHA 管理的 conntrack 文件"
+system_coherent = "Conntrack 配置检查：system 模式一致"
+files_missing = "Conntrack 配置检查：缺少 LOHA 管理的 conntrack 调优文件"
+files_missing_detail = "sysctl={sysctl} modprobe={modprobe}"
+files_mismatch = "Conntrack 配置检查：LOHA 管理的 conntrack 调优文件与目标配置不一致"
+files_present = "Conntrack 配置检查：{mode} 模式文件已存在"
+
+[messages.doctor.conntrack.runtime]
+unavailable = "Conntrack 运行检查：无法读取 {names}"
+non_numeric = "Conntrack 运行检查：nf_conntrack_max 不是数字"
+buckets_non_numeric = "Conntrack 运行检查：nf_conntrack_buckets 不是数字"
+max_mismatch = "Conntrack 运行检查：nf_conntrack_max 与目标配置不一致"
+max_mismatch_detail = "runtime={runtime} expected={expected}"
+buckets_mismatch = "Conntrack 运行检查：nf_conntrack_buckets 与目标配置不一致"
+buckets_mismatch_detail = "runtime={runtime} expected={expected}"
+match = "Conntrack 运行检查：运行时值与目标配置一致"
+
+[messages.system_feature]
+sync_failed = "配置已保存，但运行时 sysctl 同步失败：{error}"
+
+[messages.system_feature.rpfilter.status]
+mode_line = "rp_filter 模式：{mode}"
+current_scope = "当前作用域：{scope}"
+effective_hint = "生效提示：每个接口的最终 rp_filter 为 max(all, iface)。"
+target_effective = "目标接口有效值：{values}（状态={state}）"
+unmanaged_scope = "未受管范围：{state}"
+source = "来源：{source}"
+runtime = "运行时：{runtime}"
+
+[messages.system_feature.rpfilter.source]
+read_error = "无法读取 LOHA 管理的 rp_filter sysctl 文件：{error}。"
+system_still_managed = "虽然已配置 system 模式，但现有 LOHA 管理 sysctl 内容仍在驱动 rp_filter。"
+system_clean = "system 模式下不需要 LOHA 管理 rp_filter 值；LOHA 只确保 ip_forward=1。"
+missing_file = "缺少预期的 LOHA 管理 rp_filter sysctl 文件。"
+file_match = "LOHA 管理的 rp_filter sysctl 文件与配置模式 {mode} 一致。"
+file_mismatch = "LOHA 管理的 rp_filter sysctl 文件已存在，但当前解析为 {mode}。"
+
+[messages.system_feature.rpfilter.runtime]
+system = "已配置 system 模式，运行时 rp_filter 当前不由 LOHA 管理（current={current}; {scope}）"
+system_managed = "已配置 system 模式，但运行时 rp_filter 仍由 LOHA 管理（current={current}; {scope}）"
+file_unavailable = "已配置 system 模式，但 LOHA 的 sysctl 文件无法读取，无法判断 rp_filter 是否仍由 LOHA 管理（current={current}; {scope}）"
+match = "当前运行时状态与配置的 rp_filter 模式一致（current={current}; {scope}）"
+match_unmanaged = "目标接口有效值与配置的 rp_filter 模式一致，但未受管范围包含自定义值（current={current}; {scope}）"
+match_unmanaged_unavailable = "目标接口有效值与配置的 rp_filter 模式一致，但未受管范围不可用（current={current}; {scope}）"
+no_file = "由于 LOHA 管理 sysctl 文件缺失，无法强制应用配置模式（current={current}; {scope}）"
+unavailable = "无法读取目标接口的有效 rp_filter 值（current={current}; {scope}）"
+mismatch = "当前运行时状态与配置的 rp_filter 模式不一致（current={current}; {scope}）"
+
+[messages.system_feature.conntrack.status]
+mode_line = "Conntrack 模式：{mode}"
+configured_target = "配置目标：nf_conntrack_max={target_max}，nf_conntrack_buckets={buckets}"
+source = "来源：{source}"
+source_sysctl = "sysctl 文件已存在"
+source_modprobe = "modprobe 文件已存在"
+source_none = "当前不存在 LOHA 管理的调优文件"
+current_runtime = "当前运行时：{runtime}"
+runtime = "运行时：{runtime}"
+
+[messages.system_feature.conntrack.runtime]
+system = "system 模式；LOHA 不管理 conntrack"
+system_managed = "已配置 system 模式，但仍存在 LOHA 管理的 conntrack 配置文件"
+component_unavailable = "已配置为 {mode}，但无法安全读取 conntrack 调优组件（{error}）"
+component_missing = "已配置为 {mode}，但 conntrack 调优组件不可用"
+component_mismatch = "已配置为 {mode}，但 LOHA 管理的 conntrack 调优文件与配置目标不一致；运行 `loha reload` 重写这些文件"
+unavailable = "已配置为 {mode}，但无法安全读取 conntrack 运行时值（{error}）"
+match = "运行时 nf_conntrack_max={runtime_max} 与模式 {mode} 一致"
+bucket_mismatch = "运行时 nf_conntrack_max 与模式 {mode} 一致，但 nf_conntrack_buckets={runtime_buckets}（期望 {expected_buckets}）"
+mismatch = "已配置为 {mode}，但运行时 nf_conntrack_max={runtime_max}（期望 {expected_max}）"
+
+[messages.rules.render]
+local_check_assumed = "注意：还没有已完成加载的记录，这里按本系统具备 nftables fib 匹配（C9）、可以校验本机地址来渲染；实际加载哪种规则以 loader 的探测为准"
+
+[messages.rules.error]
+line_detail = "第 {lineno} 行：{detail}"
+backend_columns = "BACKEND 需要正好 2 列"
+ipv6_listen_unsupported = "暂不支持 IPv6 监听地址"
+port_columns = "PORT 需要正好 4 列"
+duplicate_backend = "重复的后端：{name}"
+backend_missing = "后端（{name}）不存在"
+overlap_with_line = "原始监听端口/范围（{listen}）与第 {seen_lineno} 行（{proto} {seen_listen}）重叠"
+unknown_type = "未知规则类型（{kind}）"
+backend_name = "后端名称必须以字母开头，只能包含字母、数字和 _"
+invalid_ipv4 = "无效的 IPv4 值：{value}"
+loopback_backend = "回环地址不能作为后端：{value}"
+invalid_proto = "协议必须是 tcp 或 udp"
+port_range = "端口必须在 1..65535 范围内"
+invalid_port_range = "无效的端口范围：{text}"
+invalid_port_offset = "无效的 +offset 端口语法：{text}"
+destination_range_required = "原始监听端口是范围时，目标端口也必须是范围"
+destination_single_required = "原始监听端口是单端口时，目标端口也必须是单端口"
+destination_range_length = "目标端口范围长度必须与原始范围长度一致"
+backend_not_found = "后端未找到：{name}"
+backend_referenced = "后端 {name} 仍被 PORT 规则引用"
+port_rule_not_found = "未找到端口规则：{proto} {listen}"
+port_prune_filter = "port prune 至少需要一个过滤条件"
+port_prune_none = "没有规则匹配 prune 过滤条件"
+listen_ip_dynamic_mode = "规则 {proto} {listen} 指定了监听地址；LISTEN_IPS=dynamic 时规则只写端口"
+listen_ip_not_allowed = "规则 {proto} {listen} 使用的 {address} 不在 LISTEN_IPS 中"
+listen_ip_not_allowed_change = "规则 {proto} {listen} 使用的 {address} 不在新的 LISTEN_IPS 中；请在 LISTEN_IPS 中保留 {address}，或先修改该规则：运行 loha port rm {proto} {listen} 后重新添加，或在 loha 菜单中编辑 rules.conf"
+listen_ip_dynamic_mode_change = "规则 {proto} {listen} 指定了监听地址，而 LISTEN_IPS=dynamic 时规则只写端口；请先运行 loha port rm {proto} {listen}，再只写端口重新添加该规则，或在 loha 菜单中编辑 rules.conf，然后再设置 LISTEN_IPS"
+invalid_port_syntax = "无效的端口语法：{text}"
+overlap_with_line_general = "原始监听端口/范围（{listen}）与第 {seen_lineno} 行（{proto} {seen_listen}）重叠；通用规则在每个监听地址上都生效，所以只用于某个地址的规则不能与它共用端口"
+overlap_with_existing = "原始监听端口/范围（{listen}）与已有规则（{proto} {seen_listen}）重叠"
+overlap_with_existing_general = "原始监听端口/范围（{listen}）与已有规则（{proto} {seen_listen}）重叠；通用规则在每个监听地址上都生效，所以只用于某个地址的规则不能与它共用端口"
+mapping_limit = "规则展开后有 {count:,} 条端口映射，超过上限 {limit:,}"
+duplicate_dnat_key = "渲染会生成重复的 {map_name} 键（{dnat_key}），对应相互冲突的目标（{previous} 与 {target}）"
+listener_scan_unavailable = "当前无法扫描本地监听端口；使用 --force 可跳过检查"
+listener_conflict = "检测到 {proto} {ports} 上的监听冲突；使用 --force 可跳过检查"
+
+[messages.runtime_binding.status]
+unset = "未设置"
+external_single = "当前运行时已兼容（使用已配置的单接口绑定）"
+external_auto = "当前运行时已兼容（前提是主路由表能唯一解析出默认 IPv4 出口接口）"
+external_multi_out_of_scope = "超出产品边界：当前仅支持一个外部接口"
+listen_single = "当前运行时已兼容（使用已配置的对外暴露地址列表）"
+listen_auto = "当前运行时已兼容（按当前外部接口地址解析）"
+listen_dynamic = "跟随外部接口上的地址"
+listen_multiple = "当前运行时已兼容（按配置的对外暴露地址列表）"
+invalid_external = "外部接口绑定值非法"
+invalid_listen = "对外暴露地址绑定值非法"
+
+[messages.runtime_binding.note]
+external_auto = "如果主路由表中存在多个默认 IPv4 路由，请不要使用 auto，而应手工填写外部接口绑定。"
+listen_auto = "对外暴露地址绑定在 auto 模式下会在运行时按外部接口解析外部 IPv4 地址。"
+
+[messages.runtime_binding.notice]
+external_auto_materialized = "EXTERNAL_IFS=auto 已在保存前解析为 {value}；loha.conf 会保存该解析结果。"
+listen_auto_materialized = "LISTEN_IPS=auto 已在保存前解析为 {value}；loha.conf 会保存该解析结果。"
+
+[messages.runtime_binding.warning]
+listen_ips_missing_checked = "警告：LISTEN_IPS 中的地址尚未出现在本机上：{ips}；地址加到本机之前不使用其映射，加上后即开始转发，无需 reload"
+listen_ips_missing_unchecked = "警告：LISTEN_IPS 中的地址尚未出现在本机上：{ips}；本系统无法校验地址是否属于本机，所以内部客户端和本机发往这些地址映射端口的流量会被改送到后端；loha doctor 会说明怎样启用这项检查"
+listen_ips_missing_unknown = "警告：LISTEN_IPS 中的地址尚未出现在本机上：{ips}；地址加到本机后，其映射即开始转发，无需 reload。在此之前，只有内核缺少 nftables fib 匹配（C9）时，发往这些地址的流量才会被改送到后端；loha doctor 会说明属于哪种情况"
+listen_ips_unreadable = "警告：无法读取本机的本地地址，未能检查 LISTEN_IPS：{error}"
+listen_local_check_missing = "警告：本系统缺少 nftables fib 匹配（C9），LOHA 无法校验 LISTEN_IPS 是否为本机地址：内部客户端和本机发往不在本机上的监听地址映射端口的流量会被改送到后端。这项检查是可选的，映射照常工作。要启用它，加载内核的 nftables fib 表达式（模块 nft_fib_ipv4，内核选项 CONFIG_NFT_FIB_IPV4）：运行 sudo modprobe nft_fib_ipv4，再运行 sudo loha reload；loader 每次 reload 都会重新检测，检测到后自动启用检查，不需要改配置。要在开机时自动加载，在 /etc/modules-load.d/nft_fib_ipv4.conf 中写一行 nft_fib_ipv4。modprobe 提示找不到模块时，说明这个内核编译时没有包含它，请换用包含它的内核，例如发行版的标准内核（通常都包含）。在容器中（例如无特权 LXC），要在宿主机上加载这个模块。"
+
+[messages.wizard.steps.external_ifs]
+title = "外部接口"
+description = "选择 LOHA 用作入口面的单个外部接口。"
+
+[messages.wizard.steps.listen_ips]
+title = "对外暴露用外部 IPv4 地址"
+description = "输入一个或多个对外暴露用外部 IPv4 地址，使用逗号分隔。"
+
+[messages.wizard.steps.default_snat_ip]
+title = "主外部 IP"
+description = "选择默认出口 SNAT 使用的主外部 IP。"
+
+[messages.wizard.steps.lan_ifs]
+title = "内部接口"
+description = "选择由 LOHA 管理的内部接口。"
+
+[messages.wizard.steps.lan_nets]
+title = "内部网络"
+description = "输入由 LOHA 管理的一个或多个内部网络 IPv4 CIDR。"
+
+[messages.wizard.steps.protection_mode]
+title = "保护范围"
+description = "选择 LOHA 要阻止外网直接访问的范围。"
+
+[messages.wizard.steps.protection_mode.options]
+backends = "仅对外暴露的后端"
+nets = "受保护网络"
+both = "对外暴露的后端和受保护网络"
+all = "全部目标（严格模式；会丢弃其他软件的转发）"
+
+[messages.wizard.steps.protected_nets]
+title = "受保护网络"
+description = "输入 \"auto\" 保护内部网络中的私网部分（推荐；以后修改 LAN_NETS 时自动跟随），或者输入要保护的 IPv4 CIDR。"
+
+[messages.wizard.steps.enable_hairpin]
+title = "回流 NAT"
+description = "内部客户端经外部地址访问映射端口时，无论是否启用都会被转发到后端。启用时，LOHA 把它们的源地址改写为本机地址，与后端同一网段的客户端也能收到回包；关闭时，只有经本机从其他网段访问后端的客户端能够连通。"
+
+[messages.wizard.steps.enable_hairpin.options]
+on = "启用"
+off = "关闭"
+
+[messages.wizard.steps.enable_egress_snat]
+title = "默认出口 NAT"
+description = "决定是否由 LOHA 管理内部网段的默认出口 SNAT。"
+
+[messages.wizard.steps.enable_egress_snat.options]
+on = "启用"
+off = "关闭"
+
+[messages.wizard.steps.egress_nets]
+title = "出口 NAT 网段"
+description = "输入应使用 LOHA 管理默认出口 SNAT 的 IPv4 CIDR。"
+
+[messages.wizard.steps.enable_wan_to_wan]
+title = "允许 WAN 到 WAN 转发"
+description = "仅当外网访问者需要通过本机对外暴露地址上的端口转发，访问其他外网主机的服务时，才需要启用。大多数场景保持关闭即可。"
+
+[messages.wizard.steps.enable_wan_to_wan.options]
+on = "启用"
+off = "关闭"
+
+[messages.wizard.steps.enable_tcpmss_clamp]
+title = "自动修正 TCP MSS"
+description = "当链路存在 PMTU 黑洞风险时，自动限制 WAN 出口 TCP MSS，避免部分连接卡住。"
+
+[messages.wizard.steps.enable_tcpmss_clamp.options]
+on = "启用"
+off = "关闭"
+
+[messages.wizard.steps.counter_mode]
+title = "规则计数器"
+description = "选择是否在 nft 规则中保留计数器，便于排障和流量观察。"
+
+[messages.wizard.steps.counter_mode.options]
+off = "关闭"
+minimal = "精简（仅关键规则）"
+all = "全部（所有规则）"
+
+[messages.wizard.steps.enable_strict_validation]
+title = "严格内部源地址校验"
+description = "提前拦截来源异常的内部流量。只有在你明确知道哪些接口和网段应被视为可信内部来源时，才建议启用。"
+
+[messages.wizard.steps.enable_strict_validation.options]
+on = "启用"
+off = "关闭"
+
+[messages.wizard.steps.internal_ifs]
+title = "需要执行校验的接口"
+description = "选择要执行严格内部源地址校验的内部接口。"
+
+[messages.wizard.steps.trusted_internal_nets]
+title = "可信来源网络"
+description = "输入这些接口允许出现的可信 IPv4 CIDR；不在范围内的来源会被提前丢弃。"
+
+[messages.wizard.steps.rp_filter_mode]
+title = "高级 NAT 支持（rp_filter）"
+description = "回流 NAT 与 WAN 到 WAN 转发可能需要调整 rp_filter 处理方式，请选择 LOHA 如何管理 rp_filter。"
+
+[messages.wizard.steps.rp_filter_mode.options]
+system = "沿用系统设置"
+loose_scoped = "宽松（仅受控接口）"
+
+[messages.wizard.steps.conntrack_mode]
+title = "并发连接数调优（conntrack）"
+description = "选择 LOHA 如何管理并发连接数上限与 conntrack 调优。"
+
+[messages.wizard.steps.conntrack_mode.options]
+system = "沿用系统设置"
+conservative = "[保守] 6.5 万并发（更适合低内存环境）"
+standard = "[标准] 26 万并发（适合多数场景）"
+high = "[高并发] 104 万并发（适合大内存网关）"
+custom = "[自定义] 手动输入最大并发连接数"
+
+[messages.wizard.steps.conntrack_target_max]
+title = "最大并发连接数"
+description = "输入 1 到 1,048,576 之间的最大并发连接数（实际写入 nf_conntrack_max）。"
+
+[messages.error]
+config_missing = "缺少 loha.conf；请先运行 'sudo loha setup'"
+stale_plan = "计划已过期：生成计划后，已保存的配置或规则被改动；本次未保存任何内容，请重新执行命令"
+service_not_active = "{unit} 未运行"
+service_state_unknown = "无法确定 {unit} 是否在运行"
+service_state_unknown_after_stop = "停止后无法确定 {unit} 是否在运行"
+saved_pair_mismatch_either = "loha.conf 与 rules.conf 不相容：{error}。如果有一次保存被中断，请用 'loha config history show' 查看快照，再用 'loha config rollback' 恢复那次保存之前的一对文件；否则请手动修正 loha.conf 中的 LISTEN_IPS 或 rules.conf 中的该规则。"
+saved_pair_mismatch_rollback = "loha.conf 与 rules.conf 不相容：{error}。如果有一次保存被中断，请用 'loha config history show' 查看快照，再用 'loha config rollback' 恢复那次保存之前的一对文件。"
+saved_pair_mismatch_by_hand = "loha.conf 与 rules.conf 不相容：{error}。没有可回退的配置快照：请手动修正 loha.conf 中的 LISTEN_IPS 或 rules.conf 中的该规则。"
+default_snat_required = "LISTEN_IPS 含多个地址时必须设置 DEFAULT_SNAT_IP"
+default_snat_not_listed = "DEFAULT_SNAT_IP 必须是 LISTEN_IPS 中的地址"
+default_snat_dynamic = "LISTEN_IPS=dynamic 时不能设置 DEFAULT_SNAT_IP：出口使用 masquerade，取外部接口当时的地址"
+default_snat_leaving_dynamic = "LISTEN_IPS 含多个地址时必须设置 DEFAULT_SNAT_IP，而 LISTEN_IPS=dynamic 时它为空；config set 一次只改一个键，请使用 loha config wizard，或在 loha.conf 中同时设置 LISTEN_IPS 与 DEFAULT_SNAT_IP 后运行 loha reload"
+
+[glossary]
+"external interface" = "外部接口"
+"exposure" = "对外暴露"
+"default egress NAT" = "默认出口 NAT"
+
+[lint.required_terms]
+"external interface" = "外部接口"
+"exposure" = "对外暴露"
+"default egress NAT" = "默认出口 NAT"
+
+[lint]
+literal_tokens = ["EXTERNAL_IFS", "LISTEN_IPS", "CONNTRACK_MODE", "rp_filter", "conntrack", "nftables", "systemd"]
+forbidden_substrings = ["监听服务"]

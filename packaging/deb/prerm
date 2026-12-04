@@ -1,0 +1,34 @@
+#!/bin/sh
+# On removal, run LOHA's own uninstall while its program is still here: it
+# stops and disables the service, deletes the nftables table, and removes
+# the kernel tuning files, the drop-in and /run/loha, keeping loha.conf,
+# rules.conf and history/. dpkg owns, and then removes, every program file.
+# An upgrade leaves the service and its rules running.
+set -e
+# dpkg passes on the caller's PATH, and sudo's secure_path puts /usr/local
+# first: take commands only from the root-owned system directories.
+PATH=/usr/sbin:/usr/bin:/sbin:/bin
+export PATH
+
+case "$1" in
+    remove)
+        if ! /usr/bin/python3 -I -S /usr/lib/loha-port-forwarder/loha/startup.py loha.install --uninstall --non-interactive; then
+            echo "loha-port-forwarder: the LOHA uninstall failed, so the package stays installed." >&2
+            echo "Fix the problem reported above, then run the removal again; the manual describes" >&2
+            echo "what to do if the uninstall itself cannot run." >&2
+            exit 1
+        fi
+        rm -rf /usr/lib/loha-port-forwarder/loha/__pycache__
+        ;;
+    upgrade)
+        rm -rf /usr/lib/loha-port-forwarder/loha/__pycache__
+        ;;
+    deconfigure|failed-upgrade)
+        ;;
+    *)
+        echo "prerm called with unknown argument '$1'" >&2
+        exit 1
+        ;;
+esac
+
+exit 0

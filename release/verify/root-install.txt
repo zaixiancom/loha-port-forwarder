@@ -1,0 +1,42 @@
+# The privileged stage of a source install. Root runs it with the archive and digest that the tag verification block
+# (release/verify/verify-tag.txt) produced, followed by any installer arguments:
+#   sudo sh -eu -c "$ROOT_INSTALL" loha-root-install "$ARCHIVE_PATH" "$EXPECTED_SHA256" [installer arguments]
+# where ROOT_INSTALL holds this file as read once from the clone and found equal to the official website's copy, so
+# root runs the bytes that were compared and never opens a file the ordinary account can still change.
+# The archive path is the ordinary account's to swap at any time. So root copies at most 64 MiB of it, without
+# following a link or waiting on a pipe, into a directory of its own, and installs only when the copy has the digest
+# obtained before elevation. Ownership and modes recorded in the archive are not carried over, and Python starts with
+# -I and -S, so neither the environment nor any package installed on the host can change what runs.
+PATH=/usr/sbin:/usr/bin:/sbin:/bin
+export PATH
+unset PYTHON PYTHONPATH PYTHONHOME PYTHONUSERBASE PYTHONSTARTUP PYTHONWARNINGS
+umask 022
+archive_path=$1
+expected_sha256=$2
+shift 2
+case $expected_sha256 in
+  *[!0-9a-f]*) expected_sha256= ;;
+esac
+if [ "${#expected_sha256}" -ne 64 ]; then
+  echo "ERROR: no verified digest; run the verification stage first" >&2
+  exit 1
+fi
+root_stage=$(mktemp -d /tmp/loha-source.XXXXXX)
+cleanup() { rm -rf -- "$root_stage"; }
+abort() { exit 130; }
+trap cleanup EXIT
+trap abort HUP INT TERM
+trusted_archive="$root_stage/source.tar"
+if [ ! -f "$archive_path" ] || [ -L "$archive_path" ]; then
+  echo "ERROR: source archive is not a regular file" >&2
+  exit 1
+fi
+dd if="$archive_path" of="$trusted_archive" bs=1M count=64 iflag=nofollow,nonblock,fullblock status=none
+actual_sha256=$(sha256sum "$trusted_archive" | cut -d " " -f 1)
+if [ "$actual_sha256" != "$expected_sha256" ]; then
+  echo "ERROR: verified source archive changed before installation" >&2
+  exit 1
+fi
+mkdir "$root_stage/source"
+tar -x --no-same-owner --no-same-permissions -f "$trusted_archive" -C "$root_stage/source"
+python3 -I -S "$root_stage/source/src/loha/startup.py" loha.install "$@"

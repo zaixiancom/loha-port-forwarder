@@ -1,0 +1,61 @@
+#!/bin/sh
+# Refuse to unpack beside a source install of LOHA: its unit in
+# /etc/systemd/system would hide the package's, and its files would stay
+# behind. This runs before dpkg unpacks anything, so a refusal leaves the
+# host, and on an upgrade the installed version, as they were.
+set -e
+# dpkg passes on the caller's PATH, and sudo's secure_path puts /usr/local
+# first: take commands only from the root-owned system directories.
+PATH=/usr/sbin:/usr/bin:/sbin:/bin
+export PATH
+
+# The first file of a source install of LOHA that is present, printed; fails
+# when there is none. A file that is /dev/null is how 'systemctl mask' keeps
+# the service off, whichever unit is installed, not part of an install.
+# preinst and postrm each carry this same block, since each must run on its
+# own; a test keeps the two copies the same.
+unit=/etc/systemd/system/loha.service
+source_install_file() {
+    for path in \
+        /usr/local/lib/loha-port-forwarder \
+        /usr/local/bin/loha-install \
+        /usr/local/bin/loha \
+        /usr/local/libexec/loha/loader.sh \
+        "$unit"
+    do
+        if { [ -e "$path" ] || [ -L "$path" ]; } && ! [ "$path" -ef /dev/null ]; then
+            printf '%s\n' "$path"
+            return 0
+        fi
+    done
+    return 1
+}
+
+case "$1" in
+    install|upgrade)
+        if path=$(source_install_file); then
+            if [ "$path" = "$unit" ]; then
+                # Without the program, a unit here is a copy from 'systemctl
+                # edit --full' or a leftover. It would still hide the
+                # package's unit.
+                echo "loha-port-forwarder: $unit would hide the unit this package installs." >&2
+                echo "Remove it, then install this package again; make local changes with" >&2
+                echo "'systemctl edit loha.service', which writes a drop-in instead." >&2
+            else
+                echo "loha-port-forwarder: LOHA is already installed from source ($path exists)." >&2
+                echo "Remove that install first with 'sudo loha-install --uninstall'; it keeps /etc/loha," >&2
+                echo "which this package then reuses. If only leftover files remain, remove them as" >&2
+                echo "the manual describes, then install this package again." >&2
+            fi
+            exit 1
+        fi
+        ;;
+    abort-upgrade)
+        ;;
+    *)
+        echo "preinst called with unknown argument '$1'" >&2
+        exit 1
+        ;;
+esac
+
+exit 0

@@ -1,0 +1,50 @@
+$ loha-install --non-interactive
+
+Install Prechecks
+  [PASS] Running as root
+  [PASS] Python: 3.11.2 meets >= 3.11
+  [PASS] Dependency: python3 found
+  [PASS] Dependency: ip found
+  [PASS] Dependency: nft found
+  [PASS] Dependency: sysctl found
+  [PASS] Dependency: systemctl found
+  [PASS] Asset: package:install.py found
+  [PASS] Asset: package:cli.py found
+  [PASS] Asset: package:loader.py found
+  [PASS] Asset: package:startup.py found
+  [PASS] Asset: locale:en_US.toml found
+  [PASS] Asset: locale:zh_CN.toml found
+  [PASS] Asset: keys:loha-release-2026.allowed_signers found
+  [PASS] Asset: keys:loha-release-2026.fingerprint found
+  [PASS] Asset: keys:revoked found
+  [PASS] Capabilities: the LOHA table loads and reads back (kernel 6.12.0, nftables v1.0.8)
+  [PASS] systemd: unit-file listing succeeded
+All prechecks passed.
+Detected upstream firewall target: firewalld.service
+Installation files are in place.
+exit status: 0
+-- host
+active: firewalld.service loha.service
+enabled: firewalld.service loha.service
+LOHA table: present
+-- files
+(no change)
+-- commands
+nft -f - (timeout 30s)
+nft delete table ip loha_probe_<random> (timeout 30s)
+nft --version (timeout 10s)
+nft list tables ip (timeout 30s)
+nft -f - (timeout 30s)
+nft --json list table ip loha_probe_<random> (timeout 30s)
+nft delete table ip loha_probe_<random> (timeout 30s)
+nft --version (timeout 10s)
+systemctl --version (timeout 10s)
+systemctl list-unit-files
+systemctl is-active --quiet firewalld.service
+systemctl daemon-reload
+systemctl enable loha.service
+systemctl reload-or-restart loha.service (no time limit)
+systemctl is-enabled loha.service
+systemctl is-active --quiet loha.service
+systemctl is-active --quiet loha.service (timeout 10s)
+systemctl is-enabled loha.service

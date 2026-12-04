@@ -1,0 +1,22 @@
+$ loha doctor
+[PASS] Dependency check: python3 is available
+[PASS] Dependency check: nft is available
+[PASS] Dependency check: ip is available
+[WARN] Control-plane runtime check: runtime synchronization is not proven
+  sync reason: apply_unrecorded
+[WARN] No completed apply is recorded since the service last started, reloaded or stopped; run 'loha reload'
+[PASS] Capability check: no missing capability recorded since boot
+[FAIL] Config check: loha.conf is invalid
+  line 1: invalid canonical syntax; expected KEY="VALUE"
+Doctor summary: 1 fail, 2 warn
+exit status: 1
+$ loha doctor --json
+{"ok": false, "result": {"category": "doctor_report", "code": "report"}, "schema_version": 2, "summary": {"exit_code": 1, "fail": 1, "pass": 4, "text": "Doctor summary: 1 fail, 2 warn", "warn": 2}}
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "pass", "summary": "Dependency check: python3 is available", "summary_key": "doctor.dependency.available", "values": {"binary": "python3"}}
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "pass", "summary": "Dependency check: nft is available", "summary_key": "doctor.dependency.available", "values": {"binary": "nft"}}
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "pass", "summary": "Dependency check: ip is available", "summary_key": "doctor.dependency.available", "values": {"binary": "ip"}}
+{"detail": "sync reason: apply_unrecorded", "detail_key": "doctor.control.runtime_unsynced_detail", "hint": "", "hint_key": "", "level": "warn", "summary": "Control-plane runtime check: runtime synchronization is not proven", "summary_key": "doctor.control.runtime_unsynced", "values": {"reason": "apply_unrecorded"}}
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "warn", "summary": "No completed apply is recorded since the service last started, reloaded or stopped; run 'loha reload'", "summary_key": "doctor.control.runtime_reason_apply_unrecorded", "values": {}}
+{"detail": "", "detail_key": "", "hint": "", "hint_key": "", "level": "pass", "summary": "Capability check: no missing capability recorded since boot", "summary_key": "doctor.capability.none", "values": {}}
+{"detail": "line 1: invalid canonical syntax; expected KEY=\"VALUE\"", "detail_key": "", "hint": "", "hint_key": "", "level": "fail", "summary": "Config check: loha.conf is invalid", "summary_key": "doctor.config.invalid", "values": {}}
+exit status: 1

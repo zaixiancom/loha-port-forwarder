@@ -1,0 +1,12 @@
+$ loha-install --uninstall --config <root>/config.conf
+stderr: usage: loha-install [-h] [-y] [--config PATH] [--dry-run] [--uninstall]
+stderr:                     [--purge]
+stderr: loha-install: error: --config cannot be used with --uninstall
+exit status: 2
+-- host
+active: firewalld.service
+enabled: firewalld.service
+LOHA table: absent
+-- files
+(no change)
+-- commands

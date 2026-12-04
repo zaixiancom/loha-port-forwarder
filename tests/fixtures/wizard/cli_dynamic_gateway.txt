@@ -1,0 +1,146 @@
+External Interface
+Choose the single external interface used as the entry surface.
+ 1. eth0 (recommended)
+Enter a number to choose, or press Enter for 1: 
+External Address Handling
+Choose fixed external addresses, or let the mappings follow the addresses on eth0.
+ 1. Fixed: list the external addresses (when they do not change)
+ 2. Dynamic: follow the addresses on eth0 (for DHCP, PPPoE and other changing addresses)
+Enter a number to choose, or press Enter for 1: 2
+Internal Interfaces
+Choose the internal interfaces managed by LOHA.
+ 1. eth1 (current)
+ 2. eth2
+ 3. docker0
+ 4. wg0
+Enter comma-separated numbers (eth1): 
+Internal Networks
+Enter one or more IPv4 CIDRs for the managed internal networks.
+ 1. 192.168.10.0/24 (current)
+Enter comma-separated menu numbers, or enter values directly (192.168.10.0/24): 
+Addresses of This Host Outside LAN_NETS
+Internal clients that connect to these addresses on a mapped port are forwarded to the backend, unless their networks are in HAIRPIN_EXCLUDE_NETS: docker0 172.17.0.1, wg0 10.9.0.5
+ 1. Add 172.17.0.0/16,10.9.0.0/24 to HAIRPIN_EXCLUDE_NETS (recommended)
+ 2. Leave HAIRPIN_EXCLUDE_NETS as it is
+Enter a number to choose, or press Enter for 1: 1
+Protection Scope
+Choose what LOHA should protect from direct WAN access.
+ 1. Exposed backends only
+ 2. Protected networks
+ 3. Exposed backends and protected networks (recommended)
+ 4. All destinations (strict mode; drops other programs' forwarding)
+Enter a number to choose, or press Enter for 3: 
+Protected Networks
+Enter "auto" to protect the private parts of the internal networks (recommended; follows later LAN_NETS changes), or the IPv4 CIDRs to protect.
+auto or cidr,cidr [auto]: 
+Hairpin NAT
+Internal clients that connect to an external address on a mapped port are forwarded to the backend either way. Enabled, LOHA rewrites their source address to this host's, so clients in the backend's own network get the replies too. Disabled, only clients that reach the backend through this host from another network can connect.
+ 1. Enable (recommended)
+ 2. Disable
+Enter a number to choose, or press Enter for 1: 
+Allow WAN-to-WAN Forwarding
+Enable this only when external clients must use port forwarding on this gateway's exposure address to reach services on other external hosts. Most deployments can leave this disabled.
+ 1. Enable
+ 2. Disable (recommended)
+Enter a number to choose, or press Enter for 2: 
+Automatic TCP MSS Adjustment
+Enable this when PMTU black holes are a risk; LOHA will adjust WAN egress TCP MSS to avoid stalled connections.
+ 1. Enable
+ 2. Disable (recommended)
+Enter a number to choose, or press Enter for 2: 
+Rule Counters
+Choose how many nft rule counters to keep for troubleshooting and traffic observation.
+ 1. Off
+ 2. Minimal (important rules only) (recommended)
+ 3. All rules
+Enter a number to choose, or press Enter for 2: 
+Advanced Gateway Settings
+Review gateway-facing NAT and system-integration settings.
+ 1. Configure now
+ 2. Skip for now (recommended)
+Enter a number to choose, or press Enter for 2: 1
+Advanced Gateway Settings
+Review gateway-facing NAT and system-integration settings.
+Default Egress NAT
+Decide whether LOHA manages default egress SNAT for internal networks.
+ 1. Enable
+ 2. Disable (recommended)
+Enter a number to choose, or press Enter for 2: 1
+Egress NAT Networks
+Enter the IPv4 CIDRs that should use LOHA-managed default egress SNAT.
+cidr,cidr [192.168.10.0/24]: 
+Strict Internal Source Validation
+Drop internal traffic early when its source address does not match the expected trusted networks. Enable this only when you know which interfaces and IPv4 CIDRs should be trusted.
+ 1. Enable
+ 2. Disable (recommended)
+Enter a number to choose, or press Enter for 2: 
+Advanced NAT Support (rp_filter)
+Hairpin NAT and WAN-to-WAN forwarding may require a different rp_filter handling mode. Choose how LOHA should manage rp_filter.
+ 1. Keep system defaults (recommended)
+ 2. Loose (managed interfaces only)
+Enter a number to choose, or press Enter for 1: 
+Connection Capacity Tuning (conntrack)
+Choose how LOHA manages concurrent connection capacity and conntrack tuning.
+ 1. Keep system defaults (recommended)
+ 2. [Conservative] 65k concurrent connections (better for low-memory systems)
+ 3. [Standard] 262k concurrent connections (fits most deployments)
+ 4. [High] 1,048k concurrent connections (better for high-memory gateways)
+ 5. [Custom] Enter the maximum concurrent connections manually
+Enter a number to choose, or press Enter for 1: 
+Network Topology
+  External interface: eth0
+  External IPv4 addresses used for exposure: dynamic (follows the addresses on eth0)
+  Internal interfaces: eth1
+  Internal networks: 192.168.10.0/24
+  Networks excluded from hairpin: 172.17.0.0/16,10.9.0.0/24
+  External interface binding: compatible now via the configured single-interface binding
+  Exposure address binding: follows the addresses on the external interface
+
+Exposure and Protection
+  Protection scope: exposed backends and protected networks
+  Protected networks (private parts of the internal networks): 192.168.10.0/24
+  Hairpin NAT: on
+
+Default Egress NAT
+  Managed by LOHA: enabled
+  Networks: 192.168.10.0/24
+  Default egress source IP: the address eth0 has at the time (masquerade)
+
+Advanced Settings
+  Advanced settings: using recommended values
+
+Save Configuration
+Review the configuration and choose how to proceed.
+ 1. Save configuration (recommended)
+ 2. Back to network topology
+ 3. Back to exposure and protection
+ 4. Back to forwarding settings
+ 5. Back to advanced gateway settings
+ 0. Cancel
+Enter a number to choose, or press Enter for 1: 1
+--- outcome ---
+CONNTRACK_MODE=system
+CONNTRACK_TARGET_MAX=
+COUNTER_MODE=minimal
+DEFAULT_SNAT_IP=
+EGRESS_NETS=192.168.10.0/24
+ENABLE_CONFIG_HISTORY=on
+ENABLE_EGRESS_SNAT=on
+ENABLE_HAIRPIN=on
+ENABLE_STRICT_LAN_VALIDATION=off
+ENABLE_TCPMSS_CLAMP=off
+ENABLE_UPDATE_CHECK=off
+ENABLE_WAN_TO_WAN=off
+EXTERNAL_IFS=eth0
+HAIRPIN_EXCLUDE_NETS=172.17.0.0/16,10.9.0.0/24
+INTERNAL_IFS=
+LAN_IFS=eth1
+LAN_NETS=192.168.10.0/24
+LISTEN_IPS=dynamic
+LOCALE=en_US
+PROTECTED_NETS=
+PROTECTION_MODE=both
+RP_FILTER_MODE=system
+TRUSTED_INTERNAL_NETS=
+UPDATE_FALLBACK_URL=
+advanced_checked=False

@@ -1,0 +1,1500 @@
+One section per branch; see INSTALL_BRANCHES in tests/test_install_transcripts.py.
+
+## uninstall.stop_refused
+$ loha-install --uninstall --non-interactive
+Uninstall plan:
+  - Stop and disable loha.service and remove the nftables table ip loha_port_forwarder; port forwarding and LOHA forward filtering stop immediately.
+  - Remove the LOHA program files, the loha.service unit and its drop-in directory loha.service.d.
+  - No LOHA kernel tuning files are present.
+  - Runtime values that LOHA set, such as net.ipv4.ip_forward, rp_filter, and nf_conntrack_max, stay in effect until reboot; the conntrack hash size stays until the nf_conntrack module is reloaded or the host reboots. LOHA does not record or restore the values from before installation.
+  - Keep the user data in <root>/etc/loha (loha.conf, rules.conf, history/); a reinstall reuses it and regenerates the tuning files.
+  - Keep the lock directory <root>/etc/.loha-locks.
+ERROR: Uninstall runtime cleanup failed: systemctl stop loha.service: Failed to stop loha.service: Access denied; loha.service is still running; nothing was removed, run the uninstall again
+Uninstall is not complete. Fix the reported problem, then run the same command again to retry.
+exit status: 1
+-- host
+active: firewalld.service loha.service
+enabled: firewalld.service loha.service
+LOHA table: present
+-- files
+(no change)
+-- commands
+systemctl stop loha.service (no time limit)
+systemctl is-active --quiet loha.service
+
+## uninstall.stop_refused_service_stopped
+$ loha-install --uninstall --non-interactive
+Uninstall plan:
+  - Stop and disable loha.service and remove the nftables table ip loha_port_forwarder; port forwarding and LOHA forward filtering stop immediately.
+  - Remove the LOHA program files, the loha.service unit and its drop-in directory loha.service.d.
+  - No LOHA kernel tuning files are present.
+  - Runtime values that LOHA set, such as net.ipv4.ip_forward, rp_filter, and nf_conntrack_max, stay in effect until reboot; the conntrack hash size stays until the nf_conntrack module is reloaded or the host reboots. LOHA does not record or restore the values from before installation.
+  - Keep the user data in <root>/etc/loha (loha.conf, rules.conf, history/); a reinstall reuses it and regenerates the tuning files.
+  - Keep the lock directory <root>/etc/.loha-locks.
+ERROR: Uninstall runtime cleanup failed: systemctl stop loha.service: Failed to stop loha.service: Access denied; nft destroy table ip loha_port_forwarder: Error: Operation not permitted; nft table ip loha_port_forwarder is still present after cleanup
+Uninstall is not complete. Fix the reported problem, then run the same command again to retry.
+exit status: 1
+-- host
+active: firewalld.service loha.service
+enabled: firewalld.service
+LOHA table: present
+-- files
+(no change)
+-- commands
+systemctl stop loha.service (no time limit)
+systemctl is-active --quiet loha.service
+systemctl disable loha.service
+nft -c -f - (timeout 10s)
+nft destroy table ip loha_port_forwarder (timeout 30s)
+nft list table ip loha_port_forwarder (timeout 10s)
+
+## uninstall.service_check.error
+$ loha-install --uninstall --non-interactive
+Uninstall plan:
+  - Stop and disable loha.service and remove the nftables table ip loha_port_forwarder; port forwarding and LOHA forward filtering stop immediately.
+  - Remove the LOHA program files, the loha.service unit and its drop-in directory loha.service.d.
+  - No LOHA kernel tuning files are present.
+  - Runtime values that LOHA set, such as net.ipv4.ip_forward, rp_filter, and nf_conntrack_max, stay in effect until reboot; the conntrack hash size stays until the nf_conntrack module is reloaded or the host reboots. LOHA does not record or restore the values from before installation.
+  - Keep the user data in <root>/etc/loha (loha.conf, rules.conf, history/); a reinstall reuses it and regenerates the tuning files.
+  - Keep the lock directory <root>/etc/.loha-locks.
+ERROR: Uninstall runtime cleanup failed: cannot confirm that loha.service stopped (injected failure); nothing was removed, run the uninstall again
+Uninstall is not complete. Fix the reported problem, then run the same command again to retry.
+exit status: 1
+-- host
+active: firewalld.service
+enabled: firewalld.service loha.service
+LOHA table: absent
+-- files
+- f 0600 run/loha/nft_drift.json
+-- commands
+systemctl stop loha.service (no time limit)
+systemctl is-active --quiet loha.service
+
+## uninstall.service_check.oserror
+$ loha-install --uninstall --non-interactive
+Uninstall plan:
+  - Stop and disable loha.service and remove the nftables table ip loha_port_forwarder; port forwarding and LOHA forward filtering stop immediately.
+  - Remove the LOHA program files, the loha.service unit and its drop-in directory loha.service.d.
+  - No LOHA kernel tuning files are present.
+  - Runtime values that LOHA set, such as net.ipv4.ip_forward, rp_filter, and nf_conntrack_max, stay in effect until reboot; the conntrack hash size stays until the nf_conntrack module is reloaded or the host reboots. LOHA does not record or restore the values from before installation.
+  - Keep the user data in <root>/etc/loha (loha.conf, rules.conf, history/); a reinstall reuses it and regenerates the tuning files.
+  - Keep the lock directory <root>/etc/.loha-locks.
+ERROR: Uninstall runtime cleanup failed: cannot confirm that loha.service stopped ([Errno 13] Permission denied); nothing was removed, run the uninstall again
+Uninstall is not complete. Fix the reported problem, then run the same command again to retry.
+exit status: 1
+-- host
+active: firewalld.service
+enabled: firewalld.service loha.service
+LOHA table: absent
+-- files
+- f 0600 run/loha/nft_drift.json
+-- commands
+systemctl stop loha.service (no time limit)
+systemctl is-active --quiet loha.service
+
+## uninstall.service_check.timeout
+$ loha-install --uninstall --non-interactive
+Uninstall plan:
+  - Stop and disable loha.service and remove the nftables table ip loha_port_forwarder; port forwarding and LOHA forward filtering stop immediately.
+  - Remove the LOHA program files, the loha.service unit and its drop-in directory loha.service.d.
+  - No LOHA kernel tuning files are present.
+  - Runtime values that LOHA set, such as net.ipv4.ip_forward, rp_filter, and nf_conntrack_max, stay in effect until reboot; the conntrack hash size stays until the nf_conntrack module is reloaded or the host reboots. LOHA does not record or restore the values from before installation.
+  - Keep the user data in <root>/etc/loha (loha.conf, rules.conf, history/); a reinstall reuses it and regenerates the tuning files.
+  - Keep the lock directory <root>/etc/.loha-locks.
+ERROR: Uninstall runtime cleanup failed: cannot confirm that loha.service stopped (systemctl is-active --quiet timed out after 30 seconds and was killed); nothing was removed, run the uninstall again
+Uninstall is not complete. Fix the reported problem, then run the same command again to retry.
+exit status: 1
+-- host
+active: firewalld.service
+enabled: firewalld.service loha.service
+LOHA table: absent
+-- files
+- f 0600 run/loha/nft_drift.json
+-- commands
+systemctl stop loha.service (no time limit)
+systemctl is-active --quiet loha.service
+
+## uninstall.service_still_active
+$ loha-install --uninstall --non-interactive
+Uninstall plan:
+  - Stop and disable loha.service and remove the nftables table ip loha_port_forwarder; port forwarding and LOHA forward filtering stop immediately.
+  - Remove the LOHA program files, the loha.service unit and its drop-in directory loha.service.d.
+  - No LOHA kernel tuning files are present.
+  - Runtime values that LOHA set, such as net.ipv4.ip_forward, rp_filter, and nf_conntrack_max, stay in effect until reboot; the conntrack hash size stays until the nf_conntrack module is reloaded or the host reboots. LOHA does not record or restore the values from before installation.
+  - Keep the user data in <root>/etc/loha (loha.conf, rules.conf, history/); a reinstall reuses it and regenerates the tuning files.
+  - Keep the lock directory <root>/etc/.loha-locks.
+ERROR: Uninstall runtime cleanup failed: loha.service is still running; nothing was removed, run the uninstall again
+Uninstall is not complete. Fix the reported problem, then run the same command again to retry.
+exit status: 1
+-- host
+active: firewalld.service
+enabled: firewalld.service loha.service
+LOHA table: absent
+-- files
+- f 0600 run/loha/nft_drift.json
+-- commands
+systemctl stop loha.service (no time limit)
+systemctl is-active --quiet loha.service
+
+## uninstall.service_state_unknown
+$ loha-install --uninstall --non-interactive
+Uninstall plan:
+  - Stop and disable loha.service and remove the nftables table ip loha_port_forwarder; port forwarding and LOHA forward filtering stop immediately.
+  - Remove the LOHA program files, the loha.service unit and its drop-in directory loha.service.d.
+  - No LOHA kernel tuning files are present.
+  - Runtime values that LOHA set, such as net.ipv4.ip_forward, rp_filter, and nf_conntrack_max, stay in effect until reboot; the conntrack hash size stays until the nf_conntrack module is reloaded or the host reboots. LOHA does not record or restore the values from before installation.
+  - Keep the user data in <root>/etc/loha (loha.conf, rules.conf, history/); a reinstall reuses it and regenerates the tuning files.
+  - Keep the lock directory <root>/etc/.loha-locks.
+ERROR: Uninstall runtime cleanup failed: loha.service is in an unknown state; nothing was removed, run the uninstall again
+Uninstall is not complete. Fix the reported problem, then run the same command again to retry.
+exit status: 1
+-- host
+active: firewalld.service
+enabled: firewalld.service loha.service
+LOHA table: absent
+-- files
+- f 0600 run/loha/nft_drift.json
+-- commands
+systemctl stop loha.service (no time limit)
+systemctl is-active --quiet loha.service
+systemctl show --property=LoadState --value loha.service
+
+## uninstall.table_delete.error
+$ loha-install --uninstall --non-interactive
+Uninstall plan:
+  - Stop and disable loha.service and remove the nftables table ip loha_port_forwarder; port forwarding and LOHA forward filtering stop immediately.
+  - Remove the LOHA program files, the loha.service unit and its drop-in directory loha.service.d.
+  - No LOHA kernel tuning files are present.
+  - Runtime values that LOHA set, such as net.ipv4.ip_forward, rp_filter, and nf_conntrack_max, stay in effect until reboot; the conntrack hash size stays until the nf_conntrack module is reloaded or the host reboots. LOHA does not record or restore the values from before installation.
+  - Keep the user data in <root>/etc/loha (loha.conf, rules.conf, history/); a reinstall reuses it and regenerates the tuning files.
+  - Keep the lock directory <root>/etc/.loha-locks.
+ERROR: Uninstall runtime cleanup failed: nft destroy table ip loha_port_forwarder: injected failure; nft table ip loha_port_forwarder is still present after cleanup
+Uninstall is not complete. Fix the reported problem, then run the same command again to retry.
+exit status: 1
+-- host
+active: firewalld.service
+enabled: firewalld.service
+LOHA table: present
+-- files
+- f 0600 run/loha/nft_drift.json
+-- commands
+systemctl stop loha.service (no time limit)
+systemctl is-active --quiet loha.service
+systemctl disable loha.service
+nft -c -f - (timeout 10s)
+nft destroy table ip loha_port_forwarder (timeout 30s)
+nft list table ip loha_port_forwarder (timeout 10s)
+
+## uninstall.table_delete.oserror
+$ loha-install --uninstall --non-interactive
+Uninstall plan:
+  - Stop and disable loha.service and remove the nftables table ip loha_port_forwarder; port forwarding and LOHA forward filtering stop immediately.
+  - Remove the LOHA program files, the loha.service unit and its drop-in directory loha.service.d.
+  - No LOHA kernel tuning files are present.
+  - Runtime values that LOHA set, such as net.ipv4.ip_forward, rp_filter, and nf_conntrack_max, stay in effect until reboot; the conntrack hash size stays until the nf_conntrack module is reloaded or the host reboots. LOHA does not record or restore the values from before installation.
+  - Keep the user data in <root>/etc/loha (loha.conf, rules.conf, history/); a reinstall reuses it and regenerates the tuning files.
+  - Keep the lock directory <root>/etc/.loha-locks.
+ERROR: Uninstall runtime cleanup failed: nft destroy table ip loha_port_forwarder: [Errno 13] Permission denied; nft table ip loha_port_forwarder is still present after cleanup
+Uninstall is not complete. Fix the reported problem, then run the same command again to retry.
+exit status: 1
+-- host
+active: firewalld.service
+enabled: firewalld.service
+LOHA table: present
+-- files
+- f 0600 run/loha/nft_drift.json
+-- commands
+systemctl stop loha.service (no time limit)
+systemctl is-active --quiet loha.service
+systemctl disable loha.service
+nft -c -f - (timeout 10s)
+nft destroy table ip loha_port_forwarder (timeout 30s)
+nft list table ip loha_port_forwarder (timeout 10s)
+
+## uninstall.table_delete.timeout
+$ loha-install --uninstall --non-interactive
+Uninstall plan:
+  - Stop and disable loha.service and remove the nftables table ip loha_port_forwarder; port forwarding and LOHA forward filtering stop immediately.
+  - Remove the LOHA program files, the loha.service unit and its drop-in directory loha.service.d.
+  - No LOHA kernel tuning files are present.
+  - Runtime values that LOHA set, such as net.ipv4.ip_forward, rp_filter, and nf_conntrack_max, stay in effect until reboot; the conntrack hash size stays until the nf_conntrack module is reloaded or the host reboots. LOHA does not record or restore the values from before installation.
+  - Keep the user data in <root>/etc/loha (loha.conf, rules.conf, history/); a reinstall reuses it and regenerates the tuning files.
+  - Keep the lock directory <root>/etc/.loha-locks.
+ERROR: Uninstall runtime cleanup failed: nft destroy table ip loha_port_forwarder: nft destroy table timed out after 30 seconds and was killed; nft table ip loha_port_forwarder is still present after cleanup
+Uninstall is not complete. Fix the reported problem, then run the same command again to retry.
+exit status: 1
+-- host
+active: firewalld.service
+enabled: firewalld.service
+LOHA table: present
+-- files
+- f 0600 run/loha/nft_drift.json
+-- commands
+systemctl stop loha.service (no time limit)
+systemctl is-active --quiet loha.service
+systemctl disable loha.service
+nft -c -f - (timeout 10s)
+nft destroy table ip loha_port_forwarder (timeout 30s)
+nft list table ip loha_port_forwarder (timeout 10s)
+
+## uninstall.table_delete_refused
+$ loha-install --uninstall --non-interactive
+Uninstall plan:
+  - Stop and disable loha.service and remove the nftables table ip loha_port_forwarder; port forwarding and LOHA forward filtering stop immediately.
+  - Remove the LOHA program files, the loha.service unit and its drop-in directory loha.service.d.
+  - No LOHA kernel tuning files are present.
+  - Runtime values that LOHA set, such as net.ipv4.ip_forward, rp_filter, and nf_conntrack_max, stay in effect until reboot; the conntrack hash size stays until the nf_conntrack module is reloaded or the host reboots. LOHA does not record or restore the values from before installation.
+  - Keep the user data in <root>/etc/loha (loha.conf, rules.conf, history/); a reinstall reuses it and regenerates the tuning files.
+  - Keep the lock directory <root>/etc/.loha-locks.
+ERROR: Uninstall runtime cleanup failed: nft destroy table ip loha_port_forwarder: Error: Operation not permitted; nft table ip loha_port_forwarder is still present after cleanup
+Uninstall is not complete. Fix the reported problem, then run the same command again to retry.
+exit status: 1
+-- host
+active: firewalld.service
+enabled: firewalld.service
+LOHA table: present
+-- files
+- f 0600 run/loha/nft_drift.json
+-- commands
+systemctl stop loha.service (no time limit)
+systemctl is-active --quiet loha.service
+systemctl disable loha.service
+nft -c -f - (timeout 10s)
+nft destroy table ip loha_port_forwarder (timeout 30s)
+nft list table ip loha_port_forwarder (timeout 10s)
+
+## uninstall.table_reset_probe.error
+$ loha-install --uninstall --non-interactive
+Uninstall plan:
+  - Stop and disable loha.service and remove the nftables table ip loha_port_forwarder; port forwarding and LOHA forward filtering stop immediately.
+  - Remove the LOHA program files, the loha.service unit and its drop-in directory loha.service.d.
+  - No LOHA kernel tuning files are present.
+  - Runtime values that LOHA set, such as net.ipv4.ip_forward, rp_filter, and nf_conntrack_max, stay in effect until reboot; the conntrack hash size stays until the nf_conntrack module is reloaded or the host reboots. LOHA does not record or restore the values from before installation.
+  - Keep the user data in <root>/etc/loha (loha.conf, rules.conf, history/); a reinstall reuses it and regenerates the tuning files.
+  - Keep the lock directory <root>/etc/.loha-locks.
+ERROR: Uninstall runtime cleanup failed: nft table reset probe failed: injected failure
+Uninstall is not complete. Fix the reported problem, then run the same command again to retry.
+exit status: 1
+-- host
+active: firewalld.service
+enabled: firewalld.service
+LOHA table: present
+-- files
+- f 0600 run/loha/nft_drift.json
+-- commands
+systemctl stop loha.service (no time limit)
+systemctl is-active --quiet loha.service
+systemctl disable loha.service
+nft -c -f - (timeout 10s)
+
+## uninstall.table_reset_probe.oserror
+$ loha-install --uninstall --non-interactive
+Uninstall plan:
+  - Stop and disable loha.service and remove the nftables table ip loha_port_forwarder; port forwarding and LOHA forward filtering stop immediately.
+  - Remove the LOHA program files, the loha.service unit and its drop-in directory loha.service.d.
+  - No LOHA kernel tuning files are present.
+  - Runtime values that LOHA set, such as net.ipv4.ip_forward, rp_filter, and nf_conntrack_max, stay in effect until reboot; the conntrack hash size stays until the nf_conntrack module is reloaded or the host reboots. LOHA does not record or restore the values from before installation.
+  - Keep the user data in <root>/etc/loha (loha.conf, rules.conf, history/); a reinstall reuses it and regenerates the tuning files.
+  - Keep the lock directory <root>/etc/.loha-locks.
+ERROR: Uninstall runtime cleanup failed: nft table reset probe failed: [Errno 13] Permission denied
+Uninstall is not complete. Fix the reported problem, then run the same command again to retry.
+exit status: 1
+-- host
+active: firewalld.service
+enabled: firewalld.service
+LOHA table: present
+-- files
+- f 0600 run/loha/nft_drift.json
+-- commands
+systemctl stop loha.service (no time limit)
+systemctl is-active --quiet loha.service
+systemctl disable loha.service
+nft -c -f - (timeout 10s)
+
+## uninstall.table_reset_probe.timeout
+$ loha-install --uninstall --non-interactive
+Uninstall plan:
+  - Stop and disable loha.service and remove the nftables table ip loha_port_forwarder; port forwarding and LOHA forward filtering stop immediately.
+  - Remove the LOHA program files, the loha.service unit and its drop-in directory loha.service.d.
+  - No LOHA kernel tuning files are present.
+  - Runtime values that LOHA set, such as net.ipv4.ip_forward, rp_filter, and nf_conntrack_max, stay in effect until reboot; the conntrack hash size stays until the nf_conntrack module is reloaded or the host reboots. LOHA does not record or restore the values from before installation.
+  - Keep the user data in <root>/etc/loha (loha.conf, rules.conf, history/); a reinstall reuses it and regenerates the tuning files.
+  - Keep the lock directory <root>/etc/.loha-locks.
+ERROR: Uninstall runtime cleanup failed: nft table reset probe failed: nft -c -f timed out after 10 seconds and was killed
+Uninstall is not complete. Fix the reported problem, then run the same command again to retry.
+exit status: 1
+-- host
+active: firewalld.service
+enabled: firewalld.service
+LOHA table: present
+-- files
+- f 0600 run/loha/nft_drift.json
+-- commands
+systemctl stop loha.service (no time limit)
+systemctl is-active --quiet loha.service
+systemctl disable loha.service
+nft -c -f - (timeout 10s)
+
+## uninstall.dry_run.without_destroy
+$ loha-install --uninstall --non-interactive --dry-run
+Uninstall plan (dry run; nothing will be changed):
+  - Stop and disable loha.service and remove the nftables table ip loha_port_forwarder; port forwarding and LOHA forward filtering stop immediately.
+  - Remove the LOHA program files, the loha.service unit and its drop-in directory loha.service.d.
+  - No LOHA kernel tuning files are present.
+  - Runtime values that LOHA set, such as net.ipv4.ip_forward, rp_filter, and nf_conntrack_max, stay in effect until reboot; the conntrack hash size stays until the nf_conntrack module is reloaded or the host reboots. LOHA does not record or restore the values from before installation.
+  - Keep the user data in <root>/etc/loha (loha.conf, rules.conf, history/); a reinstall reuses it and regenerates the tuning files.
+  - Keep the lock directory <root>/etc/.loha-locks.
+[dry-run] systemctl stop loha.service
+[dry-run] systemctl disable loha.service
+[dry-run] nft delete table ip loha_port_forwarder
+[dry-run] remove <root>/etc/modprobe.d/loha-conntrack.conf
+[dry-run] remove <root>/etc/sysctl.d/90-loha-forwarding.conf
+[dry-run] remove <root>/etc/sysctl.d/90-loha-conntrack.conf
+[dry-run] remove <root>/run/loha/loha_debug.nft
+[dry-run] remove <root>/prefix/bin/loha
+[dry-run] remove <root>/prefix/libexec/loha/loader.sh
+[dry-run] remove <root>/systemd/loha.service
+[dry-run] remove <root>/systemd/loha.service.d/host.conf
+[dry-run] remove <root>/prefix/libexec/loha if empty
+[dry-run] remove <root>/systemd/loha.service.d if empty
+[dry-run] systemctl daemon-reload
+[dry-run] remove <root>/run/loha
+[dry-run] remove <root>/prefix/bin/loha-install
+[dry-run] remove <root>/prefix/share/loha
+[dry-run] remove <root>/prefix/lib/loha-port-forwarder
+[dry-run] filesystem changes were not applied
+exit status: 0
+-- host
+active: firewalld.service loha.service
+enabled: firewalld.service loha.service
+LOHA table: present
+-- files
+(no change)
+-- commands
+nft -c -f - (timeout 10s)
+
+## uninstall.dry_run.without_destroy_zh_CN
+$ loha-install --uninstall --non-interactive --dry-run
+卸载计划（Dry-run 模式，不会做任何改动）：
+  - 停止并禁用 loha.service，删除 nftables 表 ip loha_port_forwarder；端口转发和 LOHA 的 forward 过滤会立即停止。
+  - 删除 LOHA 程序文件、loha.service 单元及其 drop-in 目录 loha.service.d。
+  - 当前没有 LOHA 内核调优文件。
+  - LOHA 设置的运行时值（如 net.ipv4.ip_forward、rp_filter、nf_conntrack_max）会保持到重启；conntrack 哈希表大小会保持到 nf_conntrack 模块重新加载或主机重启。LOHA 不记录、也不恢复安装前的值。
+  - 保留 <root>/etc/loha 中的用户数据（loha.conf、rules.conf、history/）；重新安装时会沿用这些数据并重新生成调优文件。
+  - 保留锁目录 <root>/etc/.loha-locks。
+[dry-run] 执行 systemctl stop loha.service
+[dry-run] 执行 systemctl disable loha.service
+[dry-run] 执行 nft delete table ip loha_port_forwarder
+[dry-run] 删除 <root>/etc/modprobe.d/loha-conntrack.conf
+[dry-run] 删除 <root>/etc/sysctl.d/90-loha-forwarding.conf
+[dry-run] 删除 <root>/etc/sysctl.d/90-loha-conntrack.conf
+[dry-run] 删除 <root>/run/loha/loha_debug.nft
+[dry-run] 删除 <root>/prefix/bin/loha
+[dry-run] 删除 <root>/prefix/libexec/loha/loader.sh
+[dry-run] 删除 <root>/systemd/loha.service
+[dry-run] 删除 <root>/systemd/loha.service.d/host.conf
+[dry-run] 若为空则删除 <root>/prefix/libexec/loha
+[dry-run] 若为空则删除 <root>/systemd/loha.service.d
+[dry-run] 执行 systemctl daemon-reload
+[dry-run] 删除 <root>/run/loha
+[dry-run] 删除 <root>/prefix/bin/loha-install
+[dry-run] 删除 <root>/prefix/share/loha
+[dry-run] 删除 <root>/prefix/lib/loha-port-forwarder
+[dry-run] 未实际写入文件系统
+exit status: 0
+-- host
+active: firewalld.service loha.service
+enabled: firewalld.service loha.service
+LOHA table: present
+-- files
+(no change)
+-- commands
+nft -c -f - (timeout 10s)
+
+## uninstall.dry_run.table_reset_probe.error
+$ loha-install --uninstall --non-interactive --dry-run
+Uninstall plan (dry run; nothing will be changed):
+  - Stop and disable loha.service and remove the nftables table ip loha_port_forwarder; port forwarding and LOHA forward filtering stop immediately.
+  - Remove the LOHA program files, the loha.service unit and its drop-in directory loha.service.d.
+  - No LOHA kernel tuning files are present.
+  - Runtime values that LOHA set, such as net.ipv4.ip_forward, rp_filter, and nf_conntrack_max, stay in effect until reboot; the conntrack hash size stays until the nf_conntrack module is reloaded or the host reboots. LOHA does not record or restore the values from before installation.
+  - Keep the user data in <root>/etc/loha (loha.conf, rules.conf, history/); a reinstall reuses it and regenerates the tuning files.
+  - Keep the lock directory <root>/etc/.loha-locks.
+[dry-run] systemctl stop loha.service
+[dry-run] systemctl disable loha.service
+ERROR: Uninstall runtime cleanup failed: nft table reset probe failed: injected failure
+exit status: 1
+-- host
+active: firewalld.service loha.service
+enabled: firewalld.service loha.service
+LOHA table: present
+-- files
+(no change)
+-- commands
+nft -c -f - (timeout 10s)
+
+## uninstall.dry_run.table_reset_probe.oserror
+$ loha-install --uninstall --non-interactive --dry-run
+Uninstall plan (dry run; nothing will be changed):
+  - Stop and disable loha.service and remove the nftables table ip loha_port_forwarder; port forwarding and LOHA forward filtering stop immediately.
+  - Remove the LOHA program files, the loha.service unit and its drop-in directory loha.service.d.
+  - No LOHA kernel tuning files are present.
+  - Runtime values that LOHA set, such as net.ipv4.ip_forward, rp_filter, and nf_conntrack_max, stay in effect until reboot; the conntrack hash size stays until the nf_conntrack module is reloaded or the host reboots. LOHA does not record or restore the values from before installation.
+  - Keep the user data in <root>/etc/loha (loha.conf, rules.conf, history/); a reinstall reuses it and regenerates the tuning files.
+  - Keep the lock directory <root>/etc/.loha-locks.
+[dry-run] systemctl stop loha.service
+[dry-run] systemctl disable loha.service
+ERROR: Uninstall runtime cleanup failed: nft table reset probe failed: [Errno 13] Permission denied
+exit status: 1
+-- host
+active: firewalld.service loha.service
+enabled: firewalld.service loha.service
+LOHA table: present
+-- files
+(no change)
+-- commands
+nft -c -f - (timeout 10s)
+
+## uninstall.dry_run.table_reset_probe.timeout
+$ loha-install --uninstall --non-interactive --dry-run
+Uninstall plan (dry run; nothing will be changed):
+  - Stop and disable loha.service and remove the nftables table ip loha_port_forwarder; port forwarding and LOHA forward filtering stop immediately.
+  - Remove the LOHA program files, the loha.service unit and its drop-in directory loha.service.d.
+  - No LOHA kernel tuning files are present.
+  - Runtime values that LOHA set, such as net.ipv4.ip_forward, rp_filter, and nf_conntrack_max, stay in effect until reboot; the conntrack hash size stays until the nf_conntrack module is reloaded or the host reboots. LOHA does not record or restore the values from before installation.
+  - Keep the user data in <root>/etc/loha (loha.conf, rules.conf, history/); a reinstall reuses it and regenerates the tuning files.
+  - Keep the lock directory <root>/etc/.loha-locks.
+[dry-run] systemctl stop loha.service
+[dry-run] systemctl disable loha.service
+ERROR: Uninstall runtime cleanup failed: nft table reset probe failed: nft -c -f timed out after 10 seconds and was killed
+exit status: 1
+-- host
+active: firewalld.service loha.service
+enabled: firewalld.service loha.service
+LOHA table: present
+-- files
+(no change)
+-- commands
+nft -c -f - (timeout 10s)
+
+## uninstall.table_check.error
+$ loha-install --uninstall --non-interactive
+Uninstall plan:
+  - Stop and disable loha.service and remove the nftables table ip loha_port_forwarder; port forwarding and LOHA forward filtering stop immediately.
+  - Remove the LOHA program files, the loha.service unit and its drop-in directory loha.service.d.
+  - No LOHA kernel tuning files are present.
+  - Runtime values that LOHA set, such as net.ipv4.ip_forward, rp_filter, and nf_conntrack_max, stay in effect until reboot; the conntrack hash size stays until the nf_conntrack module is reloaded or the host reboots. LOHA does not record or restore the values from before installation.
+  - Keep the user data in <root>/etc/loha (loha.conf, rules.conf, history/); a reinstall reuses it and regenerates the tuning files.
+  - Keep the lock directory <root>/etc/.loha-locks.
+ERROR: Uninstall runtime cleanup failed: nft table absence verification failed: injected failure
+Uninstall is not complete. Fix the reported problem, then run the same command again to retry.
+exit status: 1
+-- host
+active: firewalld.service
+enabled: firewalld.service
+LOHA table: absent
+-- files
+- f 0600 run/loha/nft_drift.json
+-- commands
+systemctl stop loha.service (no time limit)
+systemctl is-active --quiet loha.service
+systemctl disable loha.service
+nft list table ip loha_port_forwarder (timeout 10s)
+
+## uninstall.table_check.oserror
+$ loha-install --uninstall --non-interactive
+Uninstall plan:
+  - Stop and disable loha.service and remove the nftables table ip loha_port_forwarder; port forwarding and LOHA forward filtering stop immediately.
+  - Remove the LOHA program files, the loha.service unit and its drop-in directory loha.service.d.
+  - No LOHA kernel tuning files are present.
+  - Runtime values that LOHA set, such as net.ipv4.ip_forward, rp_filter, and nf_conntrack_max, stay in effect until reboot; the conntrack hash size stays until the nf_conntrack module is reloaded or the host reboots. LOHA does not record or restore the values from before installation.
+  - Keep the user data in <root>/etc/loha (loha.conf, rules.conf, history/); a reinstall reuses it and regenerates the tuning files.
+  - Keep the lock directory <root>/etc/.loha-locks.
+ERROR: Uninstall runtime cleanup failed: nft table absence verification failed: [Errno 13] Permission denied
+Uninstall is not complete. Fix the reported problem, then run the same command again to retry.
+exit status: 1
+-- host
+active: firewalld.service
+enabled: firewalld.service
+LOHA table: absent
+-- files
+- f 0600 run/loha/nft_drift.json
+-- commands
+systemctl stop loha.service (no time limit)
+systemctl is-active --quiet loha.service
+systemctl disable loha.service
+nft list table ip loha_port_forwarder (timeout 10s)
+
+## uninstall.table_check.timeout
+$ loha-install --uninstall --non-interactive
+Uninstall plan:
+  - Stop and disable loha.service and remove the nftables table ip loha_port_forwarder; port forwarding and LOHA forward filtering stop immediately.
+  - Remove the LOHA program files, the loha.service unit and its drop-in directory loha.service.d.
+  - No LOHA kernel tuning files are present.
+  - Runtime values that LOHA set, such as net.ipv4.ip_forward, rp_filter, and nf_conntrack_max, stay in effect until reboot; the conntrack hash size stays until the nf_conntrack module is reloaded or the host reboots. LOHA does not record or restore the values from before installation.
+  - Keep the user data in <root>/etc/loha (loha.conf, rules.conf, history/); a reinstall reuses it and regenerates the tuning files.
+  - Keep the lock directory <root>/etc/.loha-locks.
+ERROR: Uninstall runtime cleanup failed: nft table absence verification failed: nft list table timed out after 10 seconds and was killed
+Uninstall is not complete. Fix the reported problem, then run the same command again to retry.
+exit status: 1
+-- host
+active: firewalld.service
+enabled: firewalld.service
+LOHA table: absent
+-- files
+- f 0600 run/loha/nft_drift.json
+-- commands
+systemctl stop loha.service (no time limit)
+systemctl is-active --quiet loha.service
+systemctl disable loha.service
+nft list table ip loha_port_forwarder (timeout 10s)
+
+## uninstall.table_still_there
+$ loha-install --uninstall --non-interactive
+Uninstall plan:
+  - Stop and disable loha.service and remove the nftables table ip loha_port_forwarder; port forwarding and LOHA forward filtering stop immediately.
+  - Remove the LOHA program files, the loha.service unit and its drop-in directory loha.service.d.
+  - No LOHA kernel tuning files are present.
+  - Runtime values that LOHA set, such as net.ipv4.ip_forward, rp_filter, and nf_conntrack_max, stay in effect until reboot; the conntrack hash size stays until the nf_conntrack module is reloaded or the host reboots. LOHA does not record or restore the values from before installation.
+  - Keep the user data in <root>/etc/loha (loha.conf, rules.conf, history/); a reinstall reuses it and regenerates the tuning files.
+  - Keep the lock directory <root>/etc/.loha-locks.
+ERROR: Uninstall runtime cleanup failed: nft table ip loha_port_forwarder is still present after cleanup
+Uninstall is not complete. Fix the reported problem, then run the same command again to retry.
+exit status: 1
+-- host
+active: firewalld.service
+enabled: firewalld.service
+LOHA table: absent
+-- files
+- f 0600 run/loha/nft_drift.json
+-- commands
+systemctl stop loha.service (no time limit)
+systemctl is-active --quiet loha.service
+systemctl disable loha.service
+nft list table ip loha_port_forwarder (timeout 10s)
+
+## uninstall.data.unmarked_tuning
+$ loha-install --uninstall --non-interactive
+Uninstall plan:
+  - Stop and disable loha.service and remove the nftables table ip loha_port_forwarder; port forwarding and LOHA forward filtering stop immediately.
+  - Remove the LOHA program files, the loha.service unit and its drop-in directory loha.service.d.
+  - Remove the LOHA kernel tuning files: <root>/etc/sysctl.d/90-loha-forwarding.conf.
+  - Run `sysctl -e --system` once to reload the system-wide sysctl configuration; runtime parameters that LOHA does not manage may also change. If it fails, the uninstall warns and continues.
+  - Runtime values that LOHA set, such as net.ipv4.ip_forward, rp_filter, and nf_conntrack_max, stay in effect until reboot; the conntrack hash size stays until the nf_conntrack module is reloaded or the host reboots. LOHA does not record or restore the values from before installation.
+  - Keep the user data in <root>/etc/loha (loha.conf, rules.conf, history/); a reinstall reuses it and regenerates the tuning files.
+  - Keep the lock directory <root>/etc/.loha-locks.
+ERROR: Failed to remove installed LOHA files: refusing to remove <root>/etc/sysctl.d/90-loha-forwarding.conf: it lacks the line that marks the files LOHA writes, so another program or the administrator owns it; move it aside and run the command again
+Uninstall is not complete. Fix the reported problem, then run the same command again to retry.
+exit status: 1
+-- host
+active: firewalld.service
+enabled: firewalld.service
+LOHA table: absent
+-- files
+- f 0600 run/loha/nft_drift.json
+-- commands
+systemctl stop loha.service (no time limit)
+systemctl is-active --quiet loha.service
+systemctl disable loha.service
+nft list table ip loha_port_forwarder (timeout 10s)
+
+## uninstall.data.unsafe_tuning_directory
+$ loha-install --uninstall --non-interactive
+Uninstall plan:
+  - Stop and disable loha.service and remove the nftables table ip loha_port_forwarder; port forwarding and LOHA forward filtering stop immediately.
+  - Remove the LOHA program files, the loha.service unit and its drop-in directory loha.service.d.
+  - Remove the LOHA kernel tuning files: <root>/etc/modprobe.d/loha-conntrack.conf, <root>/etc/sysctl.d/90-loha-conntrack.conf.
+  - Run `sysctl -e --system` once to reload the system-wide sysctl configuration; runtime parameters that LOHA does not manage may also change. If it fails, the uninstall warns and continues.
+  - Runtime values that LOHA set, such as net.ipv4.ip_forward, rp_filter, and nf_conntrack_max, stay in effect until reboot; the conntrack hash size stays until the nf_conntrack module is reloaded or the host reboots. LOHA does not record or restore the values from before installation.
+  - Keep the user data in <root>/etc/loha (loha.conf, rules.conf, history/); a reinstall reuses it and regenerates the tuning files.
+  - Keep the lock directory <root>/etc/.loha-locks.
+ERROR: Failed to remove installed LOHA files: refusing unsafe path <root>/etc/modprobe.d: <root>/etc/modprobe.d is writable by group or others
+Uninstall is not complete. Fix the reported problem, then run the same command again to retry.
+exit status: 1
+-- host
+active: firewalld.service
+enabled: firewalld.service
+LOHA table: absent
+-- files
+- f 0600 run/loha/nft_drift.json
+-- commands
+systemctl stop loha.service (no time limit)
+systemctl is-active --quiet loha.service
+systemctl disable loha.service
+nft list table ip loha_port_forwarder (timeout 10s)
+
+## uninstall.data.only_generated_left
+$ loha-install --uninstall --non-interactive
+Uninstall plan:
+  - Stop and disable loha.service and remove the nftables table ip loha_port_forwarder; port forwarding and LOHA forward filtering stop immediately.
+  - Remove the LOHA program files, the loha.service unit and its drop-in directory loha.service.d.
+  - No LOHA kernel tuning files are present.
+  - Runtime values that LOHA set, such as net.ipv4.ip_forward, rp_filter, and nf_conntrack_max, stay in effect until reboot; the conntrack hash size stays until the nf_conntrack module is reloaded or the host reboots. LOHA does not record or restore the values from before installation.
+  - Keep the user data in <root>/etc/loha (loha.conf, rules.conf, history/); a reinstall reuses it and regenerates the tuning files.
+  - Keep the lock directory <root>/etc/.loha-locks.
+LOHA has been removed from the system.
+No longer on this system:
+  - loha.service, the nftables table ip loha_port_forwarder, the LOHA program files, and runtime metadata
+  - user data in <root>/etc/loha
+Still on this system:
+  - lock directory <root>/etc/.loha-locks
+Current state:
+  - net.ipv4.ip_forward = 1: IPv4 forwarding is still enabled
+  - other runtime values that LOHA set stay until reboot; the conntrack hash size stays until the nf_conntrack module is reloaded or the host reboots
+LOHA's forwarding configuration is no longer on this system. After a reboot, the value is decided by the remaining system configuration (0 if nothing else enables it). If you are unsure what this parameter does, rebooting is the recommended way to return to that value.
+To turn forwarding off now, run `sysctl -w net.ipv4.ip_forward=0`, but first make sure nothing on this host depends on forwarding, such as Docker, a VPN, or virtualization.
+If this host is still connected to more than one network and has no other firewall, act soon: LOHA's forward filtering was removed together with its nftables table.
+exit status: 0
+-- host
+active: firewalld.service
+enabled: firewalld.service
+LOHA table: absent
+-- files
+- d 0700 etc/loha
+- f 0600 etc/loha/leftover.json
+- f 0755 prefix/bin/loha
+- f 0755 prefix/bin/loha-install
+- d 0755 prefix/lib/loha-port-forwarder
+- d 0755 prefix/lib/loha-port-forwarder/loha
+- d 0755 prefix/libexec/loha
+- f 0755 prefix/libexec/loha/loader.sh
+- d 0755 prefix/share/loha
+- d 0755 prefix/share/loha/keys
+- d 0755 prefix/share/loha/locales
+- d 0700 run/loha
+- f 0600 run/loha/loha_debug.nft
+- f 0600 run/loha/nft_drift.json
+- f 0644 systemd/loha.service
+- d 0755 systemd/loha.service.d
+- f 0644 systemd/loha.service.d/host.conf
+-- commands
+systemctl stop loha.service (no time limit)
+systemctl is-active --quiet loha.service
+systemctl disable loha.service
+nft list table ip loha_port_forwarder (timeout 10s)
+systemctl daemon-reload
+systemctl show --property=LoadState --value loha.service
+
+## uninstall.data.dry_run_without_config_dir
+$ loha-install --uninstall --non-interactive --dry-run
+Uninstall plan (dry run; nothing will be changed):
+  - Stop and disable loha.service and remove the nftables table ip loha_port_forwarder; port forwarding and LOHA forward filtering stop immediately.
+  - Remove the LOHA program files, the loha.service unit and its drop-in directory loha.service.d.
+  - No LOHA kernel tuning files are present.
+  - Runtime values that LOHA set, such as net.ipv4.ip_forward, rp_filter, and nf_conntrack_max, stay in effect until reboot; the conntrack hash size stays until the nf_conntrack module is reloaded or the host reboots. LOHA does not record or restore the values from before installation.
+  - Keep the user data in <root>/etc/loha (loha.conf, rules.conf, history/); a reinstall reuses it and regenerates the tuning files.
+  - Keep the lock directory <root>/etc/.loha-locks.
+[dry-run] systemctl stop loha.service
+[dry-run] systemctl disable loha.service
+[dry-run] nft destroy table ip loha_port_forwarder
+[dry-run] remove <root>/etc/modprobe.d/loha-conntrack.conf
+[dry-run] remove <root>/etc/sysctl.d/90-loha-forwarding.conf
+[dry-run] remove <root>/etc/sysctl.d/90-loha-conntrack.conf
+[dry-run] remove <root>/run/loha/loha_debug.nft
+[dry-run] remove <root>/prefix/bin/loha
+[dry-run] remove <root>/prefix/libexec/loha/loader.sh
+[dry-run] remove <root>/systemd/loha.service
+[dry-run] remove <root>/systemd/loha.service.d/host.conf
+[dry-run] remove <root>/prefix/libexec/loha if empty
+[dry-run] remove <root>/systemd/loha.service.d if empty
+[dry-run] systemctl daemon-reload
+[dry-run] remove <root>/run/loha
+[dry-run] remove <root>/prefix/bin/loha-install
+[dry-run] remove <root>/prefix/share/loha
+[dry-run] remove <root>/prefix/lib/loha-port-forwarder
+[dry-run] filesystem changes were not applied
+exit status: 0
+-- host
+active: firewalld.service loha.service
+enabled: firewalld.service loha.service
+LOHA table: present
+-- files
+(no change)
+-- commands
+nft -c -f - (timeout 10s)
+
+## uninstall.sysctl_reload.error
+$ loha-install --uninstall --non-interactive
+Uninstall plan:
+  - Stop and disable loha.service and remove the nftables table ip loha_port_forwarder; port forwarding and LOHA forward filtering stop immediately.
+  - Remove the LOHA program files, the loha.service unit and its drop-in directory loha.service.d.
+  - Remove the LOHA kernel tuning files: <root>/etc/modprobe.d/loha-conntrack.conf, <root>/etc/sysctl.d/90-loha-conntrack.conf.
+  - Run `sysctl -e --system` once to reload the system-wide sysctl configuration; runtime parameters that LOHA does not manage may also change. If it fails, the uninstall warns and continues.
+  - Runtime values that LOHA set, such as net.ipv4.ip_forward, rp_filter, and nf_conntrack_max, stay in effect until reboot; the conntrack hash size stays until the nf_conntrack module is reloaded or the host reboots. LOHA does not record or restore the values from before installation.
+  - Keep the user data in <root>/etc/loha (loha.conf, rules.conf, history/); a reinstall reuses it and regenerates the tuning files.
+  - Keep the lock directory <root>/etc/.loha-locks.
+WARNING: sysctl -e --system: injected failure. The uninstall continues; the values LOHA set stay until reboot, or until you fix the reported problem and run `sudo sysctl -e --system`.
+LOHA has been removed from the system.
+No longer on this system:
+  - loha.service, the nftables table ip loha_port_forwarder, the LOHA program files, and runtime metadata
+  - LOHA kernel tuning files: <root>/etc/modprobe.d/loha-conntrack.conf, <root>/etc/sysctl.d/90-loha-conntrack.conf
+Still on this system:
+  - user data in <root>/etc/loha (loha.conf, rules.conf, history/)
+  - lock directory <root>/etc/.loha-locks
+Current state:
+  - reloading the global sysctl configuration (`sysctl -e --system`) failed, see the warning above
+  - net.ipv4.ip_forward = 1: IPv4 forwarding is still enabled
+  - other runtime values that LOHA set stay until reboot; the conntrack hash size stays until the nf_conntrack module is reloaded or the host reboots
+LOHA's forwarding configuration is no longer on this system. After a reboot, the value is decided by the remaining system configuration (0 if nothing else enables it). If you are unsure what this parameter does, rebooting is the recommended way to return to that value.
+To turn forwarding off now, run `sysctl -w net.ipv4.ip_forward=0`, but first make sure nothing on this host depends on forwarding, such as Docker, a VPN, or virtualization.
+If this host is still connected to more than one network and has no other firewall, act soon: LOHA's forward filtering was removed together with its nftables table.
+exit status: 0
+-- host
+active: firewalld.service
+enabled: firewalld.service
+LOHA table: absent
+-- files
+- f 0644 etc/modprobe.d/loha-conntrack.conf
+- f 0644 etc/sysctl.d/90-loha-conntrack.conf
+- f 0755 prefix/bin/loha
+- f 0755 prefix/bin/loha-install
+- d 0755 prefix/lib/loha-port-forwarder
+- d 0755 prefix/lib/loha-port-forwarder/loha
+- d 0755 prefix/libexec/loha
+- f 0755 prefix/libexec/loha/loader.sh
+- d 0755 prefix/share/loha
+- d 0755 prefix/share/loha/keys
+- d 0755 prefix/share/loha/locales
+- d 0700 run/loha
+- f 0600 run/loha/loha_debug.nft
+- f 0600 run/loha/nft_drift.json
+- f 0644 systemd/loha.service
+- d 0755 systemd/loha.service.d
+- f 0644 systemd/loha.service.d/host.conf
+-- commands
+systemctl stop loha.service (no time limit)
+systemctl is-active --quiet loha.service
+systemctl disable loha.service
+nft list table ip loha_port_forwarder (timeout 10s)
+sysctl -e --system
+systemctl daemon-reload
+systemctl show --property=LoadState --value loha.service
+
+## uninstall.sysctl_reload.oserror
+$ loha-install --uninstall --non-interactive
+Uninstall plan:
+  - Stop and disable loha.service and remove the nftables table ip loha_port_forwarder; port forwarding and LOHA forward filtering stop immediately.
+  - Remove the LOHA program files, the loha.service unit and its drop-in directory loha.service.d.
+  - Remove the LOHA kernel tuning files: <root>/etc/modprobe.d/loha-conntrack.conf, <root>/etc/sysctl.d/90-loha-conntrack.conf.
+  - Run `sysctl -e --system` once to reload the system-wide sysctl configuration; runtime parameters that LOHA does not manage may also change. If it fails, the uninstall warns and continues.
+  - Runtime values that LOHA set, such as net.ipv4.ip_forward, rp_filter, and nf_conntrack_max, stay in effect until reboot; the conntrack hash size stays until the nf_conntrack module is reloaded or the host reboots. LOHA does not record or restore the values from before installation.
+  - Keep the user data in <root>/etc/loha (loha.conf, rules.conf, history/); a reinstall reuses it and regenerates the tuning files.
+  - Keep the lock directory <root>/etc/.loha-locks.
+WARNING: sysctl -e --system: [Errno 13] Permission denied. The uninstall continues; the values LOHA set stay until reboot, or until you fix the reported problem and run `sudo sysctl -e --system`.
+LOHA has been removed from the system.
+No longer on this system:
+  - loha.service, the nftables table ip loha_port_forwarder, the LOHA program files, and runtime metadata
+  - LOHA kernel tuning files: <root>/etc/modprobe.d/loha-conntrack.conf, <root>/etc/sysctl.d/90-loha-conntrack.conf
+Still on this system:
+  - user data in <root>/etc/loha (loha.conf, rules.conf, history/)
+  - lock directory <root>/etc/.loha-locks
+Current state:
+  - reloading the global sysctl configuration (`sysctl -e --system`) failed, see the warning above
+  - net.ipv4.ip_forward = 1: IPv4 forwarding is still enabled
+  - other runtime values that LOHA set stay until reboot; the conntrack hash size stays until the nf_conntrack module is reloaded or the host reboots
+LOHA's forwarding configuration is no longer on this system. After a reboot, the value is decided by the remaining system configuration (0 if nothing else enables it). If you are unsure what this parameter does, rebooting is the recommended way to return to that value.
+To turn forwarding off now, run `sysctl -w net.ipv4.ip_forward=0`, but first make sure nothing on this host depends on forwarding, such as Docker, a VPN, or virtualization.
+If this host is still connected to more than one network and has no other firewall, act soon: LOHA's forward filtering was removed together with its nftables table.
+exit status: 0
+-- host
+active: firewalld.service
+enabled: firewalld.service
+LOHA table: absent
+-- files
+- f 0644 etc/modprobe.d/loha-conntrack.conf
+- f 0644 etc/sysctl.d/90-loha-conntrack.conf
+- f 0755 prefix/bin/loha
+- f 0755 prefix/bin/loha-install
+- d 0755 prefix/lib/loha-port-forwarder
+- d 0755 prefix/lib/loha-port-forwarder/loha
+- d 0755 prefix/libexec/loha
+- f 0755 prefix/libexec/loha/loader.sh
+- d 0755 prefix/share/loha
+- d 0755 prefix/share/loha/keys
+- d 0755 prefix/share/loha/locales
+- d 0700 run/loha
+- f 0600 run/loha/loha_debug.nft
+- f 0600 run/loha/nft_drift.json
+- f 0644 systemd/loha.service
+- d 0755 systemd/loha.service.d
+- f 0644 systemd/loha.service.d/host.conf
+-- commands
+systemctl stop loha.service (no time limit)
+systemctl is-active --quiet loha.service
+systemctl disable loha.service
+nft list table ip loha_port_forwarder (timeout 10s)
+sysctl -e --system
+systemctl daemon-reload
+systemctl show --property=LoadState --value loha.service
+
+## uninstall.sysctl_reload.timeout
+$ loha-install --uninstall --non-interactive
+Uninstall plan:
+  - Stop and disable loha.service and remove the nftables table ip loha_port_forwarder; port forwarding and LOHA forward filtering stop immediately.
+  - Remove the LOHA program files, the loha.service unit and its drop-in directory loha.service.d.
+  - Remove the LOHA kernel tuning files: <root>/etc/modprobe.d/loha-conntrack.conf, <root>/etc/sysctl.d/90-loha-conntrack.conf.
+  - Run `sysctl -e --system` once to reload the system-wide sysctl configuration; runtime parameters that LOHA does not manage may also change. If it fails, the uninstall warns and continues.
+  - Runtime values that LOHA set, such as net.ipv4.ip_forward, rp_filter, and nf_conntrack_max, stay in effect until reboot; the conntrack hash size stays until the nf_conntrack module is reloaded or the host reboots. LOHA does not record or restore the values from before installation.
+  - Keep the user data in <root>/etc/loha (loha.conf, rules.conf, history/); a reinstall reuses it and regenerates the tuning files.
+  - Keep the lock directory <root>/etc/.loha-locks.
+WARNING: sysctl -e --system: sysctl -e --system timed out after 30 seconds and was killed. The uninstall continues; the values LOHA set stay until reboot, or until you fix the reported problem and run `sudo sysctl -e --system`.
+LOHA has been removed from the system.
+No longer on this system:
+  - loha.service, the nftables table ip loha_port_forwarder, the LOHA program files, and runtime metadata
+  - LOHA kernel tuning files: <root>/etc/modprobe.d/loha-conntrack.conf, <root>/etc/sysctl.d/90-loha-conntrack.conf
+Still on this system:
+  - user data in <root>/etc/loha (loha.conf, rules.conf, history/)
+  - lock directory <root>/etc/.loha-locks
+Current state:
+  - reloading the global sysctl configuration (`sysctl -e --system`) failed, see the warning above
+  - net.ipv4.ip_forward = 1: IPv4 forwarding is still enabled
+  - other runtime values that LOHA set stay until reboot; the conntrack hash size stays until the nf_conntrack module is reloaded or the host reboots
+LOHA's forwarding configuration is no longer on this system. After a reboot, the value is decided by the remaining system configuration (0 if nothing else enables it). If you are unsure what this parameter does, rebooting is the recommended way to return to that value.
+To turn forwarding off now, run `sysctl -w net.ipv4.ip_forward=0`, but first make sure nothing on this host depends on forwarding, such as Docker, a VPN, or virtualization.
+If this host is still connected to more than one network and has no other firewall, act soon: LOHA's forward filtering was removed together with its nftables table.
+exit status: 0
+-- host
+active: firewalld.service
+enabled: firewalld.service
+LOHA table: absent
+-- files
+- f 0644 etc/modprobe.d/loha-conntrack.conf
+- f 0644 etc/sysctl.d/90-loha-conntrack.conf
+- f 0755 prefix/bin/loha
+- f 0755 prefix/bin/loha-install
+- d 0755 prefix/lib/loha-port-forwarder
+- d 0755 prefix/lib/loha-port-forwarder/loha
+- d 0755 prefix/libexec/loha
+- f 0755 prefix/libexec/loha/loader.sh
+- d 0755 prefix/share/loha
+- d 0755 prefix/share/loha/keys
+- d 0755 prefix/share/loha/locales
+- d 0700 run/loha
+- f 0600 run/loha/loha_debug.nft
+- f 0600 run/loha/nft_drift.json
+- f 0644 systemd/loha.service
+- d 0755 systemd/loha.service.d
+- f 0644 systemd/loha.service.d/host.conf
+-- commands
+systemctl stop loha.service (no time limit)
+systemctl is-active --quiet loha.service
+systemctl disable loha.service
+nft list table ip loha_port_forwarder (timeout 10s)
+sysctl -e --system
+systemctl daemon-reload
+systemctl show --property=LoadState --value loha.service
+
+## uninstall.sysctl_reload_refused
+$ loha-install --uninstall --non-interactive
+Uninstall plan:
+  - Stop and disable loha.service and remove the nftables table ip loha_port_forwarder; port forwarding and LOHA forward filtering stop immediately.
+  - Remove the LOHA program files, the loha.service unit and its drop-in directory loha.service.d.
+  - Remove the LOHA kernel tuning files: <root>/etc/modprobe.d/loha-conntrack.conf, <root>/etc/sysctl.d/90-loha-conntrack.conf.
+  - Run `sysctl -e --system` once to reload the system-wide sysctl configuration; runtime parameters that LOHA does not manage may also change. If it fails, the uninstall warns and continues.
+  - Runtime values that LOHA set, such as net.ipv4.ip_forward, rp_filter, and nf_conntrack_max, stay in effect until reboot; the conntrack hash size stays until the nf_conntrack module is reloaded or the host reboots. LOHA does not record or restore the values from before installation.
+  - Keep the user data in <root>/etc/loha (loha.conf, rules.conf, history/); a reinstall reuses it and regenerates the tuning files.
+  - Keep the lock directory <root>/etc/.loha-locks.
+WARNING: sysctl -e --system: exit status 1; stderr: sysctl: permission denied. The uninstall continues; the values LOHA set stay until reboot, or until you fix the reported problem and run `sudo sysctl -e --system`.
+LOHA has been removed from the system.
+No longer on this system:
+  - loha.service, the nftables table ip loha_port_forwarder, the LOHA program files, and runtime metadata
+  - LOHA kernel tuning files: <root>/etc/modprobe.d/loha-conntrack.conf, <root>/etc/sysctl.d/90-loha-conntrack.conf
+Still on this system:
+  - user data in <root>/etc/loha (loha.conf, rules.conf, history/)
+  - lock directory <root>/etc/.loha-locks
+Current state:
+  - reloading the global sysctl configuration (`sysctl -e --system`) failed, see the warning above
+  - net.ipv4.ip_forward = 1: IPv4 forwarding is still enabled
+  - other runtime values that LOHA set stay until reboot; the conntrack hash size stays until the nf_conntrack module is reloaded or the host reboots
+LOHA's forwarding configuration is no longer on this system. After a reboot, the value is decided by the remaining system configuration (0 if nothing else enables it). If you are unsure what this parameter does, rebooting is the recommended way to return to that value.
+To turn forwarding off now, run `sysctl -w net.ipv4.ip_forward=0`, but first make sure nothing on this host depends on forwarding, such as Docker, a VPN, or virtualization.
+If this host is still connected to more than one network and has no other firewall, act soon: LOHA's forward filtering was removed together with its nftables table.
+exit status: 0
+-- host
+active: firewalld.service
+enabled: firewalld.service
+LOHA table: absent
+-- files
+- f 0644 etc/modprobe.d/loha-conntrack.conf
+- f 0644 etc/sysctl.d/90-loha-conntrack.conf
+- f 0755 prefix/bin/loha
+- f 0755 prefix/bin/loha-install
+- d 0755 prefix/lib/loha-port-forwarder
+- d 0755 prefix/lib/loha-port-forwarder/loha
+- d 0755 prefix/libexec/loha
+- f 0755 prefix/libexec/loha/loader.sh
+- d 0755 prefix/share/loha
+- d 0755 prefix/share/loha/keys
+- d 0755 prefix/share/loha/locales
+- d 0700 run/loha
+- f 0600 run/loha/loha_debug.nft
+- f 0600 run/loha/nft_drift.json
+- f 0644 systemd/loha.service
+- d 0755 systemd/loha.service.d
+- f 0644 systemd/loha.service.d/host.conf
+-- commands
+systemctl stop loha.service (no time limit)
+systemctl is-active --quiet loha.service
+systemctl disable loha.service
+nft list table ip loha_port_forwarder (timeout 10s)
+sysctl -e --system
+systemctl daemon-reload
+systemctl show --property=LoadState --value loha.service
+
+## uninstall.sysctl_reload_prints
+$ loha-install --uninstall --non-interactive
+Uninstall plan:
+  - Stop and disable loha.service and remove the nftables table ip loha_port_forwarder; port forwarding and LOHA forward filtering stop immediately.
+  - Remove the LOHA program files, the loha.service unit and its drop-in directory loha.service.d.
+  - Remove the LOHA kernel tuning files: <root>/etc/modprobe.d/loha-conntrack.conf, <root>/etc/sysctl.d/90-loha-conntrack.conf.
+  - Run `sysctl -e --system` once to reload the system-wide sysctl configuration; runtime parameters that LOHA does not manage may also change. If it fails, the uninstall warns and continues.
+  - Runtime values that LOHA set, such as net.ipv4.ip_forward, rp_filter, and nf_conntrack_max, stay in effect until reboot; the conntrack hash size stays until the nf_conntrack module is reloaded or the host reboots. LOHA does not record or restore the values from before installation.
+  - Keep the user data in <root>/etc/loha (loha.conf, rules.conf, history/); a reinstall reuses it and regenerates the tuning files.
+  - Keep the lock directory <root>/etc/.loha-locks.
+* Applying /etc/sysctl.conf
+LOHA has been removed from the system.
+No longer on this system:
+  - loha.service, the nftables table ip loha_port_forwarder, the LOHA program files, and runtime metadata
+  - LOHA kernel tuning files: <root>/etc/modprobe.d/loha-conntrack.conf, <root>/etc/sysctl.d/90-loha-conntrack.conf
+Still on this system:
+  - user data in <root>/etc/loha (loha.conf, rules.conf, history/)
+  - lock directory <root>/etc/.loha-locks
+Current state:
+  - the global sysctl configuration was reloaded (`sysctl -e --system`); runtime parameters that LOHA does not manage may have changed
+  - net.ipv4.ip_forward = 1: IPv4 forwarding is still enabled
+  - other runtime values that LOHA set stay until reboot; the conntrack hash size stays until the nf_conntrack module is reloaded or the host reboots
+LOHA's forwarding configuration is no longer on this system. After a reboot, the value is decided by the remaining system configuration (0 if nothing else enables it). If you are unsure what this parameter does, rebooting is the recommended way to return to that value.
+To turn forwarding off now, run `sysctl -w net.ipv4.ip_forward=0`, but first make sure nothing on this host depends on forwarding, such as Docker, a VPN, or virtualization.
+If this host is still connected to more than one network and has no other firewall, act soon: LOHA's forward filtering was removed together with its nftables table.
+stderr: warning
+exit status: 0
+-- host
+active: firewalld.service
+enabled: firewalld.service
+LOHA table: absent
+-- files
+- f 0644 etc/modprobe.d/loha-conntrack.conf
+- f 0644 etc/sysctl.d/90-loha-conntrack.conf
+- f 0755 prefix/bin/loha
+- f 0755 prefix/bin/loha-install
+- d 0755 prefix/lib/loha-port-forwarder
+- d 0755 prefix/lib/loha-port-forwarder/loha
+- d 0755 prefix/libexec/loha
+- f 0755 prefix/libexec/loha/loader.sh
+- d 0755 prefix/share/loha
+- d 0755 prefix/share/loha/keys
+- d 0755 prefix/share/loha/locales
+- d 0700 run/loha
+- f 0600 run/loha/loha_debug.nft
+- f 0600 run/loha/nft_drift.json
+- f 0644 systemd/loha.service
+- d 0755 systemd/loha.service.d
+- f 0644 systemd/loha.service.d/host.conf
+-- commands
+systemctl stop loha.service (no time limit)
+systemctl is-active --quiet loha.service
+systemctl disable loha.service
+nft list table ip loha_port_forwarder (timeout 10s)
+sysctl -e --system
+systemctl daemon-reload
+systemctl show --property=LoadState --value loha.service
+
+## uninstall.payload.unsafe_unit_dir
+$ loha-install --uninstall --non-interactive
+Uninstall plan:
+  - Stop and disable loha.service and remove the nftables table ip loha_port_forwarder; port forwarding and LOHA forward filtering stop immediately.
+  - Remove the LOHA program files, the loha.service unit and its drop-in directory loha.service.d.
+  - No LOHA kernel tuning files are present.
+  - Runtime values that LOHA set, such as net.ipv4.ip_forward, rp_filter, and nf_conntrack_max, stay in effect until reboot; the conntrack hash size stays until the nf_conntrack module is reloaded or the host reboots. LOHA does not record or restore the values from before installation.
+  - Keep the user data in <root>/etc/loha (loha.conf, rules.conf, history/); a reinstall reuses it and regenerates the tuning files.
+  - Keep the lock directory <root>/etc/.loha-locks.
+ERROR: Failed to remove installed LOHA files: refusing unsafe path <root>/systemd: <root>/systemd is writable by group or others
+Uninstall is not complete. Fix the reported problem, then run the same command again to retry.
+exit status: 1
+-- host
+active: firewalld.service
+enabled: firewalld.service
+LOHA table: absent
+-- files
+- f 0755 prefix/bin/loha
+- f 0755 prefix/libexec/loha/loader.sh
+- f 0600 run/loha/loha_debug.nft
+- f 0600 run/loha/nft_drift.json
+-- commands
+systemctl stop loha.service (no time limit)
+systemctl is-active --quiet loha.service
+systemctl disable loha.service
+nft list table ip loha_port_forwarder (timeout 10s)
+
+## uninstall.payload.unmarked_loader
+$ loha-install --uninstall --non-interactive
+Uninstall plan:
+  - Stop and disable loha.service and remove the nftables table ip loha_port_forwarder; port forwarding and LOHA forward filtering stop immediately.
+  - Remove the LOHA program files, the loha.service unit and its drop-in directory loha.service.d.
+  - No LOHA kernel tuning files are present.
+  - Runtime values that LOHA set, such as net.ipv4.ip_forward, rp_filter, and nf_conntrack_max, stay in effect until reboot; the conntrack hash size stays until the nf_conntrack module is reloaded or the host reboots. LOHA does not record or restore the values from before installation.
+  - Keep the user data in <root>/etc/loha (loha.conf, rules.conf, history/); a reinstall reuses it and regenerates the tuning files.
+  - Keep the lock directory <root>/etc/.loha-locks.
+ERROR: Failed to remove installed LOHA files: refusing to remove <root>/prefix/libexec/loha/loader.sh: it lacks the line that marks the files LOHA writes, so another program or the administrator owns it; move it aside and run the command again
+Uninstall is not complete. Fix the reported problem, then run the same command again to retry.
+exit status: 1
+-- host
+active: firewalld.service
+enabled: firewalld.service
+LOHA table: absent
+-- files
+- f 0755 prefix/bin/loha
+- f 0600 run/loha/loha_debug.nft
+- f 0600 run/loha/nft_drift.json
+-- commands
+systemctl stop loha.service (no time limit)
+systemctl is-active --quiet loha.service
+systemctl disable loha.service
+nft list table ip loha_port_forwarder (timeout 10s)
+
+## uninstall.payload.directory_for_unit
+$ loha-install --uninstall --non-interactive
+Uninstall plan:
+  - Stop and disable loha.service and remove the nftables table ip loha_port_forwarder; port forwarding and LOHA forward filtering stop immediately.
+  - Remove the LOHA program files, the loha.service unit and its drop-in directory loha.service.d.
+  - No LOHA kernel tuning files are present.
+  - Runtime values that LOHA set, such as net.ipv4.ip_forward, rp_filter, and nf_conntrack_max, stay in effect until reboot; the conntrack hash size stays until the nf_conntrack module is reloaded or the host reboots. LOHA does not record or restore the values from before installation.
+  - Keep the user data in <root>/etc/loha (loha.conf, rules.conf, history/); a reinstall reuses it and regenerates the tuning files.
+  - Keep the lock directory <root>/etc/.loha-locks.
+ERROR: Failed to remove installed LOHA files: refusing to remove <root>/systemd/loha.service.d/host.conf: it is not a regular file
+Uninstall is not complete. Fix the reported problem, then run the same command again to retry.
+exit status: 1
+-- host
+active: firewalld.service
+enabled: firewalld.service
+LOHA table: absent
+-- files
+- f 0755 prefix/bin/loha
+- f 0755 prefix/libexec/loha/loader.sh
+- f 0600 run/loha/loha_debug.nft
+- f 0600 run/loha/nft_drift.json
+- f 0644 systemd/loha.service
+-- commands
+systemctl stop loha.service (no time limit)
+systemctl is-active --quiet loha.service
+systemctl disable loha.service
+nft list table ip loha_port_forwarder (timeout 10s)
+systemctl daemon-reload
+systemctl show --property=LoadState --value loha.service
+
+## uninstall.payload.foreign_file_kept
+$ loha-install --uninstall --non-interactive
+Uninstall plan:
+  - Stop and disable loha.service and remove the nftables table ip loha_port_forwarder; port forwarding and LOHA forward filtering stop immediately.
+  - Remove the LOHA program files, the loha.service unit and its drop-in directory loha.service.d.
+  - No LOHA kernel tuning files are present.
+  - Runtime values that LOHA set, such as net.ipv4.ip_forward, rp_filter, and nf_conntrack_max, stay in effect until reboot; the conntrack hash size stays until the nf_conntrack module is reloaded or the host reboots. LOHA does not record or restore the values from before installation.
+  - Keep the user data in <root>/etc/loha (loha.conf, rules.conf, history/); a reinstall reuses it and regenerates the tuning files.
+  - Keep the lock directory <root>/etc/.loha-locks.
+LOHA has been removed from the system.
+No longer on this system:
+  - loha.service, the nftables table ip loha_port_forwarder, the LOHA program files, and runtime metadata
+Still on this system:
+  - user data in <root>/etc/loha (loha.conf, rules.conf, history/)
+  - lock directory <root>/etc/.loha-locks
+  - <root>/prefix/libexec/loha, because it contains files that LOHA did not install
+Current state:
+  - net.ipv4.ip_forward = 1: IPv4 forwarding is still enabled
+  - other runtime values that LOHA set stay until reboot; the conntrack hash size stays until the nf_conntrack module is reloaded or the host reboots
+LOHA's forwarding configuration is no longer on this system. After a reboot, the value is decided by the remaining system configuration (0 if nothing else enables it). If you are unsure what this parameter does, rebooting is the recommended way to return to that value.
+To turn forwarding off now, run `sysctl -w net.ipv4.ip_forward=0`, but first make sure nothing on this host depends on forwarding, such as Docker, a VPN, or virtualization.
+If this host is still connected to more than one network and has no other firewall, act soon: LOHA's forward filtering was removed together with its nftables table.
+exit status: 0
+-- host
+active: firewalld.service
+enabled: firewalld.service
+LOHA table: absent
+-- files
+- f 0755 prefix/bin/loha
+- f 0755 prefix/bin/loha-install
+- d 0755 prefix/lib/loha-port-forwarder
+- d 0755 prefix/lib/loha-port-forwarder/loha
+- f 0755 prefix/libexec/loha/loader.sh
+- d 0755 prefix/share/loha
+- d 0755 prefix/share/loha/keys
+- d 0755 prefix/share/loha/locales
+- d 0700 run/loha
+- f 0600 run/loha/loha_debug.nft
+- f 0600 run/loha/nft_drift.json
+- f 0644 systemd/loha.service
+- d 0755 systemd/loha.service.d
+- f 0644 systemd/loha.service.d/host.conf
+-- commands
+systemctl stop loha.service (no time limit)
+systemctl is-active --quiet loha.service
+systemctl disable loha.service
+nft list table ip loha_port_forwarder (timeout 10s)
+systemctl daemon-reload
+systemctl show --property=LoadState --value loha.service
+
+## uninstall.runtime_dir.unsafe
+$ loha-install --uninstall --non-interactive
+Uninstall plan:
+  - Stop and disable loha.service and remove the nftables table ip loha_port_forwarder; port forwarding and LOHA forward filtering stop immediately.
+  - Remove the LOHA program files, the loha.service unit and its drop-in directory loha.service.d.
+  - No LOHA kernel tuning files are present.
+  - Runtime values that LOHA set, such as net.ipv4.ip_forward, rp_filter, and nf_conntrack_max, stay in effect until reboot; the conntrack hash size stays until the nf_conntrack module is reloaded or the host reboots. LOHA does not record or restore the values from before installation.
+  - Keep the user data in <root>/etc/loha (loha.conf, rules.conf, history/); a reinstall reuses it and regenerates the tuning files.
+  - Keep the lock directory <root>/etc/.loha-locks.
+ERROR: Failed to remove installed LOHA files: refusing unsafe path <root>/run: <root>/run is writable by group or others
+Uninstall is not complete. Fix the reported problem, then run the same command again to retry.
+exit status: 1
+-- host
+active: firewalld.service
+enabled: firewalld.service
+LOHA table: absent
+-- files
+- f 0755 prefix/bin/loha
+- d 0755 prefix/libexec/loha
+- f 0755 prefix/libexec/loha/loader.sh
+~ d 0775 run
+- f 0600 run/loha/loha_debug.nft
+- f 0600 run/loha/nft_drift.json
+- f 0644 systemd/loha.service
+- d 0755 systemd/loha.service.d
+- f 0644 systemd/loha.service.d/host.conf
+-- commands
+systemctl stop loha.service (no time limit)
+systemctl is-active --quiet loha.service
+systemctl disable loha.service
+nft list table ip loha_port_forwarder (timeout 10s)
+systemctl daemon-reload
+systemctl show --property=LoadState --value loha.service
+
+## uninstall.installer.unmarked
+$ loha-install --uninstall --non-interactive
+Uninstall plan:
+  - Stop and disable loha.service and remove the nftables table ip loha_port_forwarder; port forwarding and LOHA forward filtering stop immediately.
+  - Remove the LOHA program files, the loha.service unit and its drop-in directory loha.service.d.
+  - No LOHA kernel tuning files are present.
+  - Runtime values that LOHA set, such as net.ipv4.ip_forward, rp_filter, and nf_conntrack_max, stay in effect until reboot; the conntrack hash size stays until the nf_conntrack module is reloaded or the host reboots. LOHA does not record or restore the values from before installation.
+  - Keep the user data in <root>/etc/loha (loha.conf, rules.conf, history/); a reinstall reuses it and regenerates the tuning files.
+  - Keep the lock directory <root>/etc/.loha-locks.
+ERROR: Failed to remove installed LOHA files: refusing to remove <root>/prefix/bin/loha-install: it lacks the line that marks the files LOHA writes, so another program or the administrator owns it; move it aside and run the command again
+Uninstall is not complete. Fix the reported problem, then run the same command again to retry.
+exit status: 1
+-- host
+active: firewalld.service
+enabled: firewalld.service
+LOHA table: absent
+-- files
+- f 0755 prefix/bin/loha
+- d 0755 prefix/libexec/loha
+- f 0755 prefix/libexec/loha/loader.sh
+- d 0700 run/loha
+- f 0600 run/loha/loha_debug.nft
+- f 0600 run/loha/nft_drift.json
+- f 0644 systemd/loha.service
+- d 0755 systemd/loha.service.d
+- f 0644 systemd/loha.service.d/host.conf
+-- commands
+systemctl stop loha.service (no time limit)
+systemctl is-active --quiet loha.service
+systemctl disable loha.service
+nft list table ip loha_port_forwarder (timeout 10s)
+systemctl daemon-reload
+systemctl show --property=LoadState --value loha.service
+
+## uninstall.program_dirs.unsafe
+$ loha-install --uninstall --non-interactive
+Uninstall plan:
+  - Stop and disable loha.service and remove the nftables table ip loha_port_forwarder; port forwarding and LOHA forward filtering stop immediately.
+  - Remove the LOHA program files, the loha.service unit and its drop-in directory loha.service.d.
+  - No LOHA kernel tuning files are present.
+  - Runtime values that LOHA set, such as net.ipv4.ip_forward, rp_filter, and nf_conntrack_max, stay in effect until reboot; the conntrack hash size stays until the nf_conntrack module is reloaded or the host reboots. LOHA does not record or restore the values from before installation.
+  - Keep the user data in <root>/etc/loha (loha.conf, rules.conf, history/); a reinstall reuses it and regenerates the tuning files.
+  - Keep the lock directory <root>/etc/.loha-locks.
+ERROR: Failed to remove installed LOHA files: refusing unsafe path <root>/prefix/share: <root>/prefix/share is writable by group or others
+Uninstall is not complete, and loha-install is no longer installed; the program files still left are <root>/prefix/share/loha, <root>/prefix/lib/loha-port-forwarder. Remove them by hand, or run the uninstall again from a verified release archive with --uninstall, as described in the manual.
+exit status: 1
+-- host
+active: firewalld.service
+enabled: firewalld.service
+LOHA table: absent
+-- files
+- f 0755 prefix/bin/loha
+- f 0755 prefix/bin/loha-install
+- d 0755 prefix/libexec/loha
+- f 0755 prefix/libexec/loha/loader.sh
+~ d 0775 prefix/share
+- d 0700 run/loha
+- f 0600 run/loha/loha_debug.nft
+- f 0600 run/loha/nft_drift.json
+- f 0644 systemd/loha.service
+- d 0755 systemd/loha.service.d
+- f 0644 systemd/loha.service.d/host.conf
+-- commands
+systemctl stop loha.service (no time limit)
+systemctl is-active --quiet loha.service
+systemctl disable loha.service
+nft list table ip loha_port_forwarder (timeout 10s)
+systemctl daemon-reload
+systemctl show --property=LoadState --value loha.service
+
+## uninstall.without_catalogs.remove_failed
+$ loha-install --uninstall --non-interactive
+Uninstall plan:
+  - Stop and disable loha.service and remove the nftables table ip loha_port_forwarder; port forwarding and LOHA forward filtering stop immediately.
+  - Remove the LOHA program files, the loha.service unit and its drop-in directory loha.service.d.
+  - Remove the LOHA kernel tuning files: <root>/etc/sysctl.d/90-loha-forwarding.conf.
+  - Run `sysctl -e --system` once to reload the system-wide sysctl configuration; runtime parameters that LOHA does not manage may also change. If it fails, the uninstall warns and continues.
+  - Runtime values that LOHA set, such as net.ipv4.ip_forward, rp_filter, and nf_conntrack_max, stay in effect until reboot; the conntrack hash size stays until the nf_conntrack module is reloaded or the host reboots. LOHA does not record or restore the values from before installation.
+  - Keep the user data in <root>/etc/loha (loha.conf, rules.conf, history/); a reinstall reuses it and regenerates the tuning files.
+  - Keep the lock directory <root>/etc/.loha-locks.
+ERROR: Failed to remove installed LOHA files: refusing to remove <root>/etc/sysctl.d/90-loha-forwarding.conf: it lacks the line that marks the files LOHA writes, so another program or the administrator owns it; move it aside and run the command again
+Uninstall is not complete. Fix the reported problem, then run the same command again to retry.
+exit status: 1
+-- host
+active: firewalld.service
+enabled: firewalld.service
+LOHA table: absent
+-- files
+(no change)
+-- commands
+systemctl stop loha.service (no time limit)
+systemctl is-active --quiet loha.service
+systemctl disable loha.service
+nft list table ip loha_port_forwarder (timeout 10s)
+
+## uninstall.summary.no_tuning_files
+$ loha-install --uninstall --non-interactive
+Uninstall plan:
+  - Stop and disable loha.service and remove the nftables table ip loha_port_forwarder; port forwarding and LOHA forward filtering stop immediately.
+  - Remove the LOHA program files, the loha.service unit and its drop-in directory loha.service.d.
+  - No LOHA kernel tuning files are present.
+  - Runtime values that LOHA set, such as net.ipv4.ip_forward, rp_filter, and nf_conntrack_max, stay in effect until reboot; the conntrack hash size stays until the nf_conntrack module is reloaded or the host reboots. LOHA does not record or restore the values from before installation.
+  - Keep the user data in <root>/etc/loha (loha.conf, rules.conf, history/); a reinstall reuses it and regenerates the tuning files.
+  - Keep the lock directory <root>/etc/.loha-locks.
+LOHA has been removed from the system.
+No longer on this system:
+  - loha.service, the nftables table ip loha_port_forwarder, the LOHA program files, and runtime metadata
+Still on this system:
+  - user data in <root>/etc/loha (loha.conf, rules.conf, history/)
+  - lock directory <root>/etc/.loha-locks
+Current state:
+  - net.ipv4.ip_forward = 1: IPv4 forwarding is still enabled
+  - other runtime values that LOHA set stay until reboot; the conntrack hash size stays until the nf_conntrack module is reloaded or the host reboots
+LOHA's forwarding configuration is no longer on this system. After a reboot, the value is decided by the remaining system configuration (0 if nothing else enables it). If you are unsure what this parameter does, rebooting is the recommended way to return to that value.
+To turn forwarding off now, run `sysctl -w net.ipv4.ip_forward=0`, but first make sure nothing on this host depends on forwarding, such as Docker, a VPN, or virtualization.
+If this host is still connected to more than one network and has no other firewall, act soon: LOHA's forward filtering was removed together with its nftables table.
+exit status: 0
+-- host
+active: firewalld.service
+enabled: firewalld.service
+LOHA table: absent
+-- files
+- f 0755 prefix/bin/loha
+- f 0755 prefix/bin/loha-install
+- d 0755 prefix/lib/loha-port-forwarder
+- d 0755 prefix/lib/loha-port-forwarder/loha
+- d 0755 prefix/libexec/loha
+- f 0755 prefix/libexec/loha/loader.sh
+- d 0755 prefix/share/loha
+- d 0755 prefix/share/loha/keys
+- d 0755 prefix/share/loha/locales
+- d 0700 run/loha
+- f 0600 run/loha/loha_debug.nft
+- f 0600 run/loha/nft_drift.json
+- f 0644 systemd/loha.service
+- d 0755 systemd/loha.service.d
+- f 0644 systemd/loha.service.d/host.conf
+-- commands
+systemctl stop loha.service (no time limit)
+systemctl is-active --quiet loha.service
+systemctl disable loha.service
+nft list table ip loha_port_forwarder (timeout 10s)
+systemctl daemon-reload
+systemctl show --property=LoadState --value loha.service
+
+## uninstall.summary.ip_forward_off
+$ loha-install --uninstall --non-interactive
+Uninstall plan:
+  - Stop and disable loha.service and remove the nftables table ip loha_port_forwarder; port forwarding and LOHA forward filtering stop immediately.
+  - Remove the LOHA program files, the loha.service unit and its drop-in directory loha.service.d.
+  - No LOHA kernel tuning files are present.
+  - Runtime values that LOHA set, such as net.ipv4.ip_forward, rp_filter, and nf_conntrack_max, stay in effect until reboot; the conntrack hash size stays until the nf_conntrack module is reloaded or the host reboots. LOHA does not record or restore the values from before installation.
+  - Keep the user data in <root>/etc/loha (loha.conf, rules.conf, history/); a reinstall reuses it and regenerates the tuning files.
+  - Keep the lock directory <root>/etc/.loha-locks.
+LOHA has been removed from the system.
+No longer on this system:
+  - loha.service, the nftables table ip loha_port_forwarder, the LOHA program files, and runtime metadata
+Still on this system:
+  - user data in <root>/etc/loha (loha.conf, rules.conf, history/)
+  - lock directory <root>/etc/.loha-locks
+Current state:
+  - net.ipv4.ip_forward = 0
+  - other runtime values that LOHA set stay until reboot; the conntrack hash size stays until the nf_conntrack module is reloaded or the host reboots
+exit status: 0
+-- host
+active: firewalld.service
+enabled: firewalld.service
+LOHA table: absent
+-- files
+- f 0755 prefix/bin/loha
+- f 0755 prefix/bin/loha-install
+- d 0755 prefix/lib/loha-port-forwarder
+- d 0755 prefix/lib/loha-port-forwarder/loha
+- d 0755 prefix/libexec/loha
+- f 0755 prefix/libexec/loha/loader.sh
+- d 0755 prefix/share/loha
+- d 0755 prefix/share/loha/keys
+- d 0755 prefix/share/loha/locales
+- d 0700 run/loha
+- f 0600 run/loha/loha_debug.nft
+- f 0600 run/loha/nft_drift.json
+- f 0644 systemd/loha.service
+- d 0755 systemd/loha.service.d
+- f 0644 systemd/loha.service.d/host.conf
+-- commands
+systemctl stop loha.service (no time limit)
+systemctl is-active --quiet loha.service
+systemctl disable loha.service
+nft list table ip loha_port_forwarder (timeout 10s)
+systemctl daemon-reload
+systemctl show --property=LoadState --value loha.service
+
+## uninstall.summary.ip_forward_unreadable.error
+$ loha-install --uninstall --non-interactive
+Uninstall plan:
+  - Stop and disable loha.service and remove the nftables table ip loha_port_forwarder; port forwarding and LOHA forward filtering stop immediately.
+  - Remove the LOHA program files, the loha.service unit and its drop-in directory loha.service.d.
+  - No LOHA kernel tuning files are present.
+  - Runtime values that LOHA set, such as net.ipv4.ip_forward, rp_filter, and nf_conntrack_max, stay in effect until reboot; the conntrack hash size stays until the nf_conntrack module is reloaded or the host reboots. LOHA does not record or restore the values from before installation.
+  - Keep the user data in <root>/etc/loha (loha.conf, rules.conf, history/); a reinstall reuses it and regenerates the tuning files.
+  - Keep the lock directory <root>/etc/.loha-locks.
+LOHA has been removed from the system.
+No longer on this system:
+  - loha.service, the nftables table ip loha_port_forwarder, the LOHA program files, and runtime metadata
+Still on this system:
+  - user data in <root>/etc/loha (loha.conf, rules.conf, history/)
+  - lock directory <root>/etc/.loha-locks
+Current state:
+  - net.ipv4.ip_forward could not be read; this does not affect the uninstall result
+  - other runtime values that LOHA set stay until reboot; the conntrack hash size stays until the nf_conntrack module is reloaded or the host reboots
+exit status: 0
+-- host
+active: firewalld.service
+enabled: firewalld.service
+LOHA table: absent
+-- files
+- f 0755 prefix/bin/loha
+- f 0755 prefix/bin/loha-install
+- d 0755 prefix/lib/loha-port-forwarder
+- d 0755 prefix/lib/loha-port-forwarder/loha
+- d 0755 prefix/libexec/loha
+- f 0755 prefix/libexec/loha/loader.sh
+- d 0755 prefix/share/loha
+- d 0755 prefix/share/loha/keys
+- d 0755 prefix/share/loha/locales
+- d 0700 run/loha
+- f 0600 run/loha/loha_debug.nft
+- f 0600 run/loha/nft_drift.json
+- f 0644 systemd/loha.service
+- d 0755 systemd/loha.service.d
+- f 0644 systemd/loha.service.d/host.conf
+-- commands
+systemctl stop loha.service (no time limit)
+systemctl is-active --quiet loha.service
+systemctl disable loha.service
+nft list table ip loha_port_forwarder (timeout 10s)
+systemctl daemon-reload
+systemctl show --property=LoadState --value loha.service
+
+## uninstall.summary.ip_forward_unreadable.oserror
+$ loha-install --uninstall --non-interactive
+Uninstall plan:
+  - Stop and disable loha.service and remove the nftables table ip loha_port_forwarder; port forwarding and LOHA forward filtering stop immediately.
+  - Remove the LOHA program files, the loha.service unit and its drop-in directory loha.service.d.
+  - No LOHA kernel tuning files are present.
+  - Runtime values that LOHA set, such as net.ipv4.ip_forward, rp_filter, and nf_conntrack_max, stay in effect until reboot; the conntrack hash size stays until the nf_conntrack module is reloaded or the host reboots. LOHA does not record or restore the values from before installation.
+  - Keep the user data in <root>/etc/loha (loha.conf, rules.conf, history/); a reinstall reuses it and regenerates the tuning files.
+  - Keep the lock directory <root>/etc/.loha-locks.
+LOHA has been removed from the system.
+No longer on this system:
+  - loha.service, the nftables table ip loha_port_forwarder, the LOHA program files, and runtime metadata
+Still on this system:
+  - user data in <root>/etc/loha (loha.conf, rules.conf, history/)
+  - lock directory <root>/etc/.loha-locks
+Current state:
+  - net.ipv4.ip_forward could not be read; this does not affect the uninstall result
+  - other runtime values that LOHA set stay until reboot; the conntrack hash size stays until the nf_conntrack module is reloaded or the host reboots
+exit status: 0
+-- host
+active: firewalld.service
+enabled: firewalld.service
+LOHA table: absent
+-- files
+- f 0755 prefix/bin/loha
+- f 0755 prefix/bin/loha-install
+- d 0755 prefix/lib/loha-port-forwarder
+- d 0755 prefix/lib/loha-port-forwarder/loha
+- d 0755 prefix/libexec/loha
+- f 0755 prefix/libexec/loha/loader.sh
+- d 0755 prefix/share/loha
+- d 0755 prefix/share/loha/keys
+- d 0755 prefix/share/loha/locales
+- d 0700 run/loha
+- f 0600 run/loha/loha_debug.nft
+- f 0600 run/loha/nft_drift.json
+- f 0644 systemd/loha.service
+- d 0755 systemd/loha.service.d
+- f 0644 systemd/loha.service.d/host.conf
+-- commands
+systemctl stop loha.service (no time limit)
+systemctl is-active --quiet loha.service
+systemctl disable loha.service
+nft list table ip loha_port_forwarder (timeout 10s)
+systemctl daemon-reload
+systemctl show --property=LoadState --value loha.service
+
+## uninstall.summary.ip_forward_unreadable.timeout
+$ loha-install --uninstall --non-interactive
+Uninstall plan:
+  - Stop and disable loha.service and remove the nftables table ip loha_port_forwarder; port forwarding and LOHA forward filtering stop immediately.
+  - Remove the LOHA program files, the loha.service unit and its drop-in directory loha.service.d.
+  - No LOHA kernel tuning files are present.
+  - Runtime values that LOHA set, such as net.ipv4.ip_forward, rp_filter, and nf_conntrack_max, stay in effect until reboot; the conntrack hash size stays until the nf_conntrack module is reloaded or the host reboots. LOHA does not record or restore the values from before installation.
+  - Keep the user data in <root>/etc/loha (loha.conf, rules.conf, history/); a reinstall reuses it and regenerates the tuning files.
+  - Keep the lock directory <root>/etc/.loha-locks.
+LOHA has been removed from the system.
+No longer on this system:
+  - loha.service, the nftables table ip loha_port_forwarder, the LOHA program files, and runtime metadata
+Still on this system:
+  - user data in <root>/etc/loha (loha.conf, rules.conf, history/)
+  - lock directory <root>/etc/.loha-locks
+Current state:
+  - net.ipv4.ip_forward could not be read; this does not affect the uninstall result
+  - other runtime values that LOHA set stay until reboot; the conntrack hash size stays until the nf_conntrack module is reloaded or the host reboots
+exit status: 0
+-- host
+active: firewalld.service
+enabled: firewalld.service
+LOHA table: absent
+-- files
+- f 0755 prefix/bin/loha
+- f 0755 prefix/bin/loha-install
+- d 0755 prefix/lib/loha-port-forwarder
+- d 0755 prefix/lib/loha-port-forwarder/loha
+- d 0755 prefix/libexec/loha
+- f 0755 prefix/libexec/loha/loader.sh
+- d 0755 prefix/share/loha
+- d 0755 prefix/share/loha/keys
+- d 0755 prefix/share/loha/locales
+- d 0700 run/loha
+- f 0600 run/loha/loha_debug.nft
+- f 0600 run/loha/nft_drift.json
+- f 0644 systemd/loha.service
+- d 0755 systemd/loha.service.d
+- f 0644 systemd/loha.service.d/host.conf
+-- commands
+systemctl stop loha.service (no time limit)
+systemctl is-active --quiet loha.service
+systemctl disable loha.service
+nft list table ip loha_port_forwarder (timeout 10s)
+systemctl daemon-reload
+systemctl show --property=LoadState --value loha.service

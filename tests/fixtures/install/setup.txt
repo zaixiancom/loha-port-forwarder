@@ -1,0 +1,78 @@
+$ loha setup --non-interactive --config <root>/config.conf
+
+Setup Prechecks
+  [PASS] Running as root
+  [PASS] Python: 3.11.2 meets >= 3.11
+  [PASS] Dependency: python3 found
+  [PASS] Dependency: ip found
+  [PASS] Dependency: nft found
+  [PASS] Dependency: sysctl found
+  [PASS] Dependency: systemctl found
+  [PASS] Capabilities: the LOHA table loads and reads back (kernel 6.12.0, nftables v1.0.8)
+  [PASS] systemd: unit-file listing succeeded
+All prechecks passed.
+Detected upstream firewall target: firewalld.service
+LOHA is configured and running.
+exit status: 0
+-- host
+active: firewalld.service loha.service
+enabled: firewalld.service loha.service
+LOHA table: present
+-- files
++ d 0700 etc/loha/history/<time>_setup-setup-apply
++ f 0600 etc/loha/history/<time>_setup-setup-apply/loha.conf
++ f 0600 etc/loha/history/<time>_setup-setup-apply/meta.json
++ f 0600 etc/loha/history/<time>_setup-setup-apply/rules.conf
+~ f 0600 etc/loha/loha.conf
+    | EXTERNAL_IFS="eth0"
+    | LISTEN_IPS="203.0.113.10"
+    | DEFAULT_SNAT_IP="203.0.113.10"
+    | LAN_IFS="eth1"
+    | LAN_NETS="192.168.10.0/24"
+    | HAIRPIN_EXCLUDE_NETS=""
+    | PROTECTION_MODE="both"
+    | PROTECTED_NETS=""
+    | ENABLE_HAIRPIN="on"
+    | ENABLE_WAN_TO_WAN="off"
+    | ENABLE_EGRESS_SNAT="off"
+    | EGRESS_NETS=""
+    | ENABLE_TCPMSS_CLAMP="off"
+    | ENABLE_STRICT_LAN_VALIDATION="off"
+    | INTERNAL_IFS=""
+    | TRUSTED_INTERNAL_NETS=""
+    | COUNTER_MODE="minimal"
+    | ENABLE_CONFIG_HISTORY="on"
+    | ENABLE_UPDATE_CHECK="off"
+    | UPDATE_FALLBACK_URL=""
+    | RP_FILTER_MODE="system"
+    | CONNTRACK_MODE="standard"
+    | CONNTRACK_TARGET_MAX=""
+    | LOCALE="en_US"
++ f 0644 etc/modprobe.d/loha-conntrack.conf
+    | # Managed by LOHA Port Forwarder: LOHA replaces and removes this file. Delete this line to keep LOHA from touching it.
+    | # Managed by LOHA - Persist conntrack hashsize on module load
+    | options nf_conntrack hashsize=65536
++ f 0644 etc/sysctl.d/90-loha-conntrack.conf
+    | # Managed by LOHA Port Forwarder: LOHA replaces and removes this file. Delete this line to keep LOHA from touching it.
+    | net.netfilter.nf_conntrack_max = 262144
+    | net.netfilter.nf_conntrack_buckets = 65536
+-- commands
+nft -f - (timeout 30s)
+nft delete table ip loha_probe_<random> (timeout 30s)
+nft --version (timeout 10s)
+nft list tables ip (timeout 30s)
+nft -f - (timeout 30s)
+nft --json list table ip loha_probe_<random> (timeout 30s)
+nft delete table ip loha_probe_<random> (timeout 30s)
+nft --version (timeout 10s)
+systemctl --version (timeout 10s)
+systemctl list-unit-files
+systemctl is-active --quiet firewalld.service
+sysctl -p <root>/etc/sysctl.d/90-loha-conntrack.conf
+systemctl daemon-reload
+systemctl enable loha.service
+systemctl reload-or-restart loha.service (no time limit)
+systemctl is-enabled loha.service
+systemctl is-active --quiet loha.service
+systemctl is-active --quiet loha.service (timeout 10s)
+systemctl is-enabled loha.service

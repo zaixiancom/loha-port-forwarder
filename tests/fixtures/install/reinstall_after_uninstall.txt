@@ -1,0 +1,82 @@
+$ loha-install --uninstall --non-interactive
+Uninstall plan:
+  - Stop and disable loha.service and remove the nftables table ip loha_port_forwarder; port forwarding and LOHA forward filtering stop immediately.
+  - Remove the LOHA program files, the loha.service unit and its drop-in directory loha.service.d.
+  - Remove the LOHA kernel tuning files: <root>/etc/modprobe.d/loha-conntrack.conf, <root>/etc/sysctl.d/90-loha-conntrack.conf.
+  - Run `sysctl -e --system` once to reload the system-wide sysctl configuration; runtime parameters that LOHA does not manage may also change. If it fails, the uninstall warns and continues.
+  - Runtime values that LOHA set, such as net.ipv4.ip_forward, rp_filter, and nf_conntrack_max, stay in effect until reboot; the conntrack hash size stays until the nf_conntrack module is reloaded or the host reboots. LOHA does not record or restore the values from before installation.
+  - Keep the user data in <root>/etc/loha (loha.conf, rules.conf, history/); a reinstall reuses it and regenerates the tuning files.
+  - Keep the lock directory <root>/etc/.loha-locks.
+LOHA has been removed from the system.
+No longer on this system:
+  - loha.service, the nftables table ip loha_port_forwarder, the LOHA program files, and runtime metadata
+  - LOHA kernel tuning files: <root>/etc/modprobe.d/loha-conntrack.conf, <root>/etc/sysctl.d/90-loha-conntrack.conf
+Still on this system:
+  - user data in <root>/etc/loha (loha.conf, rules.conf, history/)
+  - lock directory <root>/etc/.loha-locks
+Current state:
+  - the global sysctl configuration was reloaded (`sysctl -e --system`); runtime parameters that LOHA does not manage may have changed
+  - net.ipv4.ip_forward = 1: IPv4 forwarding is still enabled
+  - other runtime values that LOHA set stay until reboot; the conntrack hash size stays until the nf_conntrack module is reloaded or the host reboots
+LOHA's forwarding configuration is no longer on this system. After a reboot, the value is decided by the remaining system configuration (0 if nothing else enables it). If you are unsure what this parameter does, rebooting is the recommended way to return to that value.
+To turn forwarding off now, run `sysctl -w net.ipv4.ip_forward=0`, but first make sure nothing on this host depends on forwarding, such as Docker, a VPN, or virtualization.
+If this host is still connected to more than one network and has no other firewall, act soon: LOHA's forward filtering was removed together with its nftables table.
+exit status: 0
+$ loha-install --non-interactive
+
+Install Prechecks
+  [PASS] Running as root
+  [PASS] Python: 3.11.2 meets >= 3.11
+  [PASS] Dependency: python3 found
+  [PASS] Dependency: ip found
+  [PASS] Dependency: nft found
+  [PASS] Dependency: sysctl found
+  [PASS] Dependency: systemctl found
+  [PASS] Asset: package:install.py found
+  [PASS] Asset: package:cli.py found
+  [PASS] Asset: package:loader.py found
+  [PASS] Asset: package:startup.py found
+  [PASS] Asset: locale:en_US.toml found
+  [PASS] Asset: locale:zh_CN.toml found
+  [PASS] Asset: keys:loha-release-2026.allowed_signers found
+  [PASS] Asset: keys:loha-release-2026.fingerprint found
+  [PASS] Asset: keys:revoked found
+  [PASS] Capabilities: the LOHA table loads and reads back (kernel 6.12.0, nftables v1.0.8)
+  [PASS] systemd: unit-file listing succeeded
+All prechecks passed.
+Detected upstream firewall target: firewalld.service
+Installation files are in place.
+exit status: 0
+-- host
+active: firewalld.service loha.service
+enabled: firewalld.service loha.service
+LOHA table: present
+-- files
+(no change)
+-- commands
+systemctl stop loha.service (no time limit)
+systemctl is-active --quiet loha.service
+systemctl disable loha.service
+nft list table ip loha_port_forwarder (timeout 10s)
+sysctl -e --system
+systemctl daemon-reload
+systemctl show --property=LoadState --value loha.service
+nft -f - (timeout 30s)
+nft delete table ip loha_probe_<random> (timeout 30s)
+nft --version (timeout 10s)
+nft list tables ip (timeout 30s)
+nft -f - (timeout 30s)
+nft --json list table ip loha_probe_<random> (timeout 30s)
+nft delete table ip loha_probe_<random> (timeout 30s)
+nft --version (timeout 10s)
+systemctl --version (timeout 10s)
+systemctl list-unit-files
+systemctl is-active --quiet firewalld.service
+sysctl -p <root>/etc/sysctl.d/90-loha-conntrack.conf
+systemctl daemon-reload
+systemctl enable loha.service
+systemctl reload-or-restart loha.service (no time limit)
+systemctl is-enabled loha.service
+systemctl is-active --quiet loha.service
+systemctl is-active --quiet loha.service (timeout 10s)
+systemctl is-enabled loha.service

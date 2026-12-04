@@ -1,0 +1,41 @@
+#!/bin/sh
+# Never asks a question and never enables or starts the service: loha setup
+# does that. On an upgrade of a running service, a reload applies the new
+# program to the saved configuration in one nftables transaction.
+set -e
+# dpkg passes on the caller's PATH, and sudo's secure_path puts /usr/local
+# first: take commands only from the root-owned system directories.
+PATH=/usr/sbin:/usr/bin:/sbin:/bin
+export PATH
+
+case "$1" in
+    configure)
+        /usr/bin/python3 -I -m compileall -q /usr/lib/loha-port-forwarder/loha
+        if [ -d /run/systemd/system ]; then
+            systemctl daemon-reload
+        fi
+        # Decided by the service, not by whether $2 names an earlier version:
+        # reinstalling after apt remove also passes one, and by then the
+        # uninstall has stopped and disabled the service.
+        if [ -d /run/systemd/system ] && systemctl is-active --quiet loha.service; then
+            if ! systemctl reload loha.service; then
+                # The reload left the rules that were loaded before it. Failing
+                # here would only make apt retry this step on every run.
+                echo "loha-port-forwarder: warning: 'systemctl reload loha.service' failed; the rules loaded before the upgrade stay in effect. Run 'sudo loha doctor' to see why." >&2
+            fi
+        else
+            echo "LOHA is not running. Run 'sudo loha setup' to configure and start it, or 'sudo systemctl start loha' if it is already configured."
+        fi
+        ;;
+    abort-upgrade|abort-remove|abort-deconfigure)
+        if [ -d /run/systemd/system ]; then
+            systemctl daemon-reload
+        fi
+        ;;
+    *)
+        echo "postinst called with unknown argument '$1'" >&2
+        exit 1
+        ;;
+esac
+
+exit 0

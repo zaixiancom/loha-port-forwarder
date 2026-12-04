@@ -1,0 +1,75 @@
+$ loha-install --uninstall --non-interactive
+Uninstall plan:
+  - Stop and disable loha.service and remove the nftables table ip loha_port_forwarder; port forwarding and LOHA forward filtering stop immediately.
+  - Remove the LOHA program files, the loha.service unit and its drop-in directory loha.service.d.
+  - No LOHA kernel tuning files are present.
+  - Runtime values that LOHA set, such as net.ipv4.ip_forward, rp_filter, and nf_conntrack_max, stay in effect until reboot; the conntrack hash size stays until the nf_conntrack module is reloaded or the host reboots. LOHA does not record or restore the values from before installation.
+  - Keep the user data in <root>/etc/loha (loha.conf, rules.conf, history/); a reinstall reuses it and regenerates the tuning files.
+  - Keep the lock directory <root>/etc/.loha-locks.
+LOHA has been removed from the system.
+No longer on this system:
+  - loha.service, the nftables table ip loha_port_forwarder, the LOHA program files, and runtime metadata
+Still on this system:
+  - user data in <root>/etc/loha (loha.conf, rules.conf, history/)
+  - lock directory <root>/etc/.loha-locks
+Current state:
+  - net.ipv4.ip_forward = 1: IPv4 forwarding is still enabled
+  - other runtime values that LOHA set stay until reboot; the conntrack hash size stays until the nf_conntrack module is reloaded or the host reboots
+LOHA's forwarding configuration is no longer on this system. After a reboot, the value is decided by the remaining system configuration (0 if nothing else enables it). If you are unsure what this parameter does, rebooting is the recommended way to return to that value.
+To turn forwarding off now, run `sysctl -w net.ipv4.ip_forward=0`, but first make sure nothing on this host depends on forwarding, such as Docker, a VPN, or virtualization.
+If this host is still connected to more than one network and has no other firewall, act soon: LOHA's forward filtering was removed together with its nftables table.
+exit status: 0
+$ loha-install --uninstall --non-interactive
+Uninstall plan:
+  - Stop and disable loha.service and remove the nftables table ip loha_port_forwarder; port forwarding and LOHA forward filtering stop immediately.
+  - Remove the LOHA program files, the loha.service unit and its drop-in directory loha.service.d.
+  - No LOHA kernel tuning files are present.
+  - Runtime values that LOHA set, such as net.ipv4.ip_forward, rp_filter, and nf_conntrack_max, stay in effect until reboot; the conntrack hash size stays until the nf_conntrack module is reloaded or the host reboots. LOHA does not record or restore the values from before installation.
+  - Keep the user data in <root>/etc/loha (loha.conf, rules.conf, history/); a reinstall reuses it and regenerates the tuning files.
+  - Keep the lock directory <root>/etc/.loha-locks.
+LOHA has been removed from the system.
+No longer on this system:
+  - loha.service, the nftables table ip loha_port_forwarder, the LOHA program files, and runtime metadata
+Still on this system:
+  - user data in <root>/etc/loha (loha.conf, rules.conf, history/)
+  - lock directory <root>/etc/.loha-locks
+Current state:
+  - net.ipv4.ip_forward = 1: IPv4 forwarding is still enabled
+  - other runtime values that LOHA set stay until reboot; the conntrack hash size stays until the nf_conntrack module is reloaded or the host reboots
+LOHA's forwarding configuration is no longer on this system. After a reboot, the value is decided by the remaining system configuration (0 if nothing else enables it). If you are unsure what this parameter does, rebooting is the recommended way to return to that value.
+To turn forwarding off now, run `sysctl -w net.ipv4.ip_forward=0`, but first make sure nothing on this host depends on forwarding, such as Docker, a VPN, or virtualization.
+If this host is still connected to more than one network and has no other firewall, act soon: LOHA's forward filtering was removed together with its nftables table.
+exit status: 0
+-- host
+active: firewalld.service
+enabled: firewalld.service
+LOHA table: absent
+-- files
+- f 0755 prefix/bin/loha
+- f 0755 prefix/bin/loha-install
+- d 0755 prefix/lib/loha-port-forwarder
+- d 0755 prefix/lib/loha-port-forwarder/loha
+- d 0755 prefix/libexec/loha
+- f 0755 prefix/libexec/loha/loader.sh
+- d 0755 prefix/share/loha
+- d 0755 prefix/share/loha/keys
+- d 0755 prefix/share/loha/locales
+- d 0700 run/loha
+- f 0600 run/loha/loha_debug.nft
+- f 0600 run/loha/nft_drift.json
+- f 0644 systemd/loha.service
+- d 0755 systemd/loha.service.d
+- f 0644 systemd/loha.service.d/host.conf
+-- commands
+systemctl stop loha.service (no time limit)
+systemctl is-active --quiet loha.service
+systemctl disable loha.service
+nft list table ip loha_port_forwarder (timeout 10s)
+systemctl daemon-reload
+systemctl show --property=LoadState --value loha.service
+systemctl stop loha.service (no time limit)
+systemctl is-active --quiet loha.service
+systemctl disable loha.service
+nft list table ip loha_port_forwarder (timeout 10s)
+systemctl daemon-reload
+systemctl show --property=LoadState --value loha.service
