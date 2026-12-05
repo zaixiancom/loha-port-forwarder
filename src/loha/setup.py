@@ -164,7 +164,7 @@ def print_error(i18n: RuntimeI18N, message: LocalizedMessage) -> None:
 
 
 def _pve_nftables_backend_enabled(adapter: SystemAdapter, host_fw_path: Path) -> bool:
-    if not host_fw_path.exists():
+    if not adapter.path_exists(host_fw_path):
         return False
     in_options = False
     for raw_line in adapter.read_text(host_fw_path).splitlines():
@@ -188,7 +188,7 @@ def detect_upstream_firewall_target(
     pve_nodes_dir: Path = Path("/etc/pve/nodes"),
 ) -> str:
     node_name = socket.gethostname().split(".", 1)[0]
-    is_pve_host = adapter.command_exists("pveversion") or pve_nodes_dir.is_dir()
+    is_pve_host = adapter.command_exists("pveversion") or adapter.is_directory(pve_nodes_dir)
     if is_pve_host:
         host_fw_path = pve_nodes_dir / node_name / "host.fw"
         if _pve_nftables_backend_enabled(adapter, host_fw_path):

@@ -23,7 +23,7 @@ from unittest.mock import patch
 
 from loha.exceptions import ApplyError, CommandTimeoutError
 from loha.system import COMMAND_TIMEOUT_SECONDS
-from runtime_helpers import SYSCTL_RELOAD, make_directory, staged_install_source
+from runtime_helpers import SYSCTL_RELOAD, make_directory, redirected_host_paths, staged_install_source
 from test_behavior import (
     DAEMON_RELOAD,
     INSTALL,
@@ -734,6 +734,25 @@ class InstallTranscriptTests(ControlPlaneBehaviourTest):
             with self.subTest(name):
                 self.assertEqual((INSTALL_GOLDEN_DIR / f"{name}.txt").read_text(encoding="utf-8"),
                                  self.run_scenario(scenario))
+
+    def test_install_transcripts_do_not_depend_on_a_proxmox_host(self):
+        # The fake host is not a Proxmox VE node, whatever the machine running
+        # the tests is: the setup plan sees /etc/pve only through the adapter.
+        pve = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        node = pve / "nodes" / socket.gethostname().split(".", 1)[0]
+        make_directory(node)
+        (node / "host.fw").write_text("[OPTIONS]\nnftables: 1\n", encoding="utf-8")
+        # A terminal reply keeps its answers between calls, so scenarios that
+        # use one run only once, in the golden test.
+        unattended = {
+            name: scenario for name, scenario in INSTALL_TRANSCRIPTS.items()
+            if all(reply is None for _entry, _argv, reply in scenario["runs"])
+        }
+        for name, scenario in unattended.items():
+            with self.subTest(name), redirected_host_paths(Path("/etc/pve"), pve) as reached:
+                self.assertEqual((INSTALL_GOLDEN_DIR / f"{name}.txt").read_text(encoding="utf-8"),
+                                 self.run_scenario(scenario))
+                self.assertEqual([], reached)
 
     def test_each_install_branch_matches_its_golden_section(self):
         golden = {}

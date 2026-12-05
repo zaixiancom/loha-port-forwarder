@@ -191,7 +191,13 @@ class SystemAdapter:
         raise NotImplementedError
 
     def read_text(self, path: Path) -> str:
-        return path.read_text(encoding="utf-8")
+        raise NotImplementedError
+
+    def path_exists(self, path: Path) -> bool:
+        raise NotImplementedError
+
+    def is_directory(self, path: Path) -> bool:
+        raise NotImplementedError
 
     def read_text_stable_with_identity(
         self, path: Path, *, max_chars: Optional[int] = None
@@ -465,6 +471,15 @@ class SubprocessSystemAdapter(SystemAdapter):
         if result.returncode != 0:
             stderr = result.stderr.strip() or result.stdout.strip() or "nft apply failed"
             raise ApplyError(stderr)
+
+    def read_text(self, path: Path) -> str:
+        return path.read_text(encoding="utf-8")
+
+    def path_exists(self, path: Path) -> bool:
+        return path.exists()
+
+    def is_directory(self, path: Path) -> bool:
+        return path.is_dir()
 
     def observe_optional_text(self, path: Path) -> Tuple[str, str, bool]:
         try:

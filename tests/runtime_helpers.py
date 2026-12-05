@@ -10,8 +10,9 @@ import subprocess
 import sys
 import tempfile
 import unittest
-from contextlib import contextmanager, redirect_stderr, redirect_stdout
+from contextlib import ExitStack, contextmanager, redirect_stderr, redirect_stdout
 from pathlib import Path
+from types import MappingProxyType
 from typing import Tuple
 from unittest.mock import patch
 
@@ -226,6 +227,37 @@ def isolated_paths(test: unittest.TestCase) -> IsolatedPaths:
         systemd_unit_dir=root / "systemd",
         other_install_markers=other_install_markers(root),
     )
+
+
+@contextmanager
+def redirected_host_paths(host_dir, directory):
+    """Show ``directory`` in place of the host's ``host_dir`` to the Path methods that touch files.
+
+    Yields the list of paths under ``host_dir`` that were reached, so a test can
+    check that nothing looked there.  Calls that bypass Path, such as os.open,
+    are not redirected.
+    """
+
+    reached = []
+
+    def redirected(name):
+        real = getattr(Path, name)
+
+        def method(path, *args, **kwargs):
+            if path.is_relative_to(host_dir):
+                reached.append(path)
+                path = directory / path.relative_to(host_dir)
+            return real(path, *args, **kwargs)
+
+        return patch.object(Path, name, method)
+
+    with ExitStack() as stack:
+        for name in (
+            "stat", "lstat", "exists", "is_dir", "is_file", "is_symlink",
+            "iterdir", "glob", "open", "read_text", "read_bytes",
+        ):
+            stack.enter_context(redirected(name))
+        yield reached
 
 
 def guard_system_adapter(test: unittest.TestCase) -> None:
@@ -512,7 +544,7 @@ class FakeSmokeAdapter(FakeHostFiles, LocalRoutesFromInterfaces, SystemAdapter):
     def scan_listeners(self):
         return set()
 
-    proc_sys = {
+    proc_sys = MappingProxyType({
         "net.ipv4.ip_forward": "1",
         "net.ipv4.conf.default.rp_filter": "0",
         "net.ipv4.conf.all.rp_filter": "0",
@@ -520,7 +552,7 @@ class FakeSmokeAdapter(FakeHostFiles, LocalRoutesFromInterfaces, SystemAdapter):
         "net.ipv4.conf.eth1.rp_filter": "0",
         "net.netfilter.nf_conntrack_max": "262144",
         "net.netfilter.nf_conntrack_buckets": "2048",
-    }
+    })
 
     def read_sysctl_value(self, key: str, *, timeout_seconds=None) -> str:
         values = {

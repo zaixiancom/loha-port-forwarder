@@ -8,7 +8,7 @@ import subprocess
 import tempfile
 import unittest
 from argparse import Namespace
-from contextlib import contextmanager, redirect_stderr, redirect_stdout
+from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
@@ -116,27 +116,10 @@ from runtime_helpers import (
     guard_system_adapter,
     isolated_paths,
     make_directory,
+    redirected_host_paths,
     service_action_result,
 )
 from test_rules import rules_error_outputs
-
-
-@contextmanager
-def _host_proc_sys(directory):
-    """Make the path methods that probe files see ``directory`` in place of /proc/sys."""
-
-    def redirected(name):
-        real = getattr(Path, name)
-
-        def method(path, *args, **kwargs):
-            if path.is_relative_to("/proc/sys"):
-                path = directory / path.relative_to("/proc/sys")
-            return real(path, *args, **kwargs)
-
-        return patch.object(Path, name, method)
-
-    with redirected("iterdir"), redirected("is_dir"), redirected("is_symlink"), redirected("lstat"):
-        yield
 
 
 class RecordingAdapter(FakeHostFiles, LocalRoutesFromInterfaces):
@@ -841,8 +824,9 @@ class CliTests(unittest.TestCase):
                     make_directory(proc_sys / "net" / "netfilter")
                     for name, value in (("nf_conntrack_max", "65536"), ("nf_conntrack_buckets", "16384")):
                         (proc_sys / "net" / "netfilter" / name).write_text(value + "\n", encoding="utf-8")
-                with _host_proc_sys(proc_sys):
+                with redirected_host_paths(Path("/proc/sys"), proc_sys) as reached:
                     self.assertEqual(expected, self._list_and_show(paths))
+                self.assertEqual([], reached)
 
     def test_fixed_mode_list_and_config_show_output_does_not_change(self):
         # Pinned before the dynamic listen mode got lines of its own: in the

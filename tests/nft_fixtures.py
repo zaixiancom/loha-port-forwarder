@@ -2,7 +2,9 @@
 
 import json
 import tempfile
+from collections.abc import Mapping
 from pathlib import Path
+from types import MappingProxyType
 
 from loha.system import SubprocessSystemAdapter, SystemAdapter
 
@@ -12,18 +14,20 @@ class UnexpectedSystemAccess(BaseException):
 
 
 _PROC_SYS = Path("/proc/sys")
+_PVE = Path("/etc/pve")
 
 
 class FakeHostFiles:
     """The host files a system adapter double shows, so no test result depends on the host's.
 
     A path under the test run's temporary directory belongs to the test and is
-    read for real.  Under /proc/sys only the dotted keys in ``proc_sys`` exist,
-    and a directory holds the next part of each key below it.  The fake host
-    has no sysctl configuration files; any other host path is refused.
+    used for real.  Under /proc/sys only the dotted keys in ``proc_sys`` exist,
+    and a directory holds the next part of each key below it.  The fake host is
+    not a Proxmox VE node, so it has no /etc/pve, and it has no sysctl
+    configuration files; any other host path is refused.
     """
 
-    proc_sys: dict = {}
+    proc_sys: Mapping[str, str] = MappingProxyType({})
 
     def observe_optional_text(self, path):
         if _test_owned(path):
@@ -32,6 +36,7 @@ class FakeHostFiles:
         return ("", "", True) if value is None else (value + "\n", "", False)
 
     def read_text_stable_with_identity(self, path, **kwargs):
+        _require_test_owned(path)
         return SystemAdapter.read_text_stable_with_identity(self, path, **kwargs)
 
     def subdirectory_names(self, path):
@@ -44,6 +49,17 @@ class FakeHostFiles:
     def expand_config_locations(self, locations):
         return SubprocessSystemAdapter.expand_config_locations(self, [path for path in locations if _test_owned(path)])
 
+    def read_text(self, path):
+        if not _absent_from_fake_host(path):
+            return SubprocessSystemAdapter.read_text(self, path)
+        raise FileNotFoundError(f"the fake host has no {path}")
+
+    def path_exists(self, path):
+        return not _absent_from_fake_host(path) and SubprocessSystemAdapter.path_exists(self, path)
+
+    def is_directory(self, path):
+        return not _absent_from_fake_host(path) and SubprocessSystemAdapter.is_directory(self, path)
+
 
 class FakeHostFilesAdapter(FakeHostFiles, SystemAdapter):
     """An adapter that only reads files, from the fake host."""
@@ -51,6 +67,20 @@ class FakeHostFilesAdapter(FakeHostFiles, SystemAdapter):
 
 def _test_owned(path):
     return Path(path).is_relative_to(tempfile.gettempdir())
+
+
+def _require_test_owned(path):
+    if not _test_owned(path):
+        raise UnexpectedSystemAccess(f"the fake host has no {path}")
+
+
+def _absent_from_fake_host(path):
+    """True for a host path the fake host lacks; a test path is False, any other host path is refused."""
+    if _test_owned(path):
+        return False
+    if not path.is_relative_to(_PVE):
+        raise UnexpectedSystemAccess(f"the fake host has no {path}")
+    return True
 
 
 def _proc_sys_parts(path):

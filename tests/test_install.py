@@ -2269,10 +2269,7 @@ class InstallTests(unittest.TestCase):
                 return super().run(argv, input_text=input_text, check=check)
 
         with self.assertRaisesRegex(ApplyError, "unable to determine whether .* exists"):
-            detect_upstream_firewall_target(
-                AmbiguousLoadStateAdapter(),
-                pve_nodes_dir=Path("/nonexistent-pve"),
-            )
+            detect_upstream_firewall_target(AmbiguousLoadStateAdapter())
 
     def test_detect_upstream_firewall_target_fails_closed_on_unknown_probe(self):
         class UnknownFirewallAdapter(RecordingAdapter):
@@ -2282,7 +2279,7 @@ class InstallTests(unittest.TestCase):
                 return super().run(argv, input_text=input_text, check=check)
 
         with self.assertRaisesRegex(ApplyError, "unable to determine"):
-            detect_upstream_firewall_target(UnknownFirewallAdapter(), pve_nodes_dir=Path("/nonexistent-pve"))
+            detect_upstream_firewall_target(UnknownFirewallAdapter())
 
     def test_detect_upstream_firewall_target_skips_confirmed_absent_units_with_rc4(self):
         class MissingFirewallUnitsAdapter(RecordingAdapter):
@@ -2298,12 +2295,12 @@ class InstallTests(unittest.TestCase):
                 return super().run(argv, input_text=input_text, check=check)
 
         adapter = MissingFirewallUnitsAdapter()
-        target = detect_upstream_firewall_target(adapter, pve_nodes_dir=Path("/nonexistent-pve"))
+        target = detect_upstream_firewall_target(adapter)
         self.assertEqual("network.target", target)
 
     def test_detect_upstream_firewall_target_prefers_active_firewall_service(self):
         adapter = RecordingAdapter()
-        target = detect_upstream_firewall_target(adapter, pve_nodes_dir=Path("/nonexistent-pve"))
+        target = detect_upstream_firewall_target(adapter)
         self.assertEqual("firewalld.service", target)
 
     def _install_paths(self, temp_dir):
@@ -2575,6 +2572,8 @@ class UpstreamFirewallTargetTests(unittest.TestCase):
         adapter = SimpleNamespace(
             command_exists=lambda name: pve and name == "pveversion",
             read_text=lambda path: path.read_text(encoding="utf-8"),
+            path_exists=Path.exists,
+            is_directory=Path.is_dir,
         )
 
         def answer(table, query):
