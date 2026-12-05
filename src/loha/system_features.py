@@ -1,5 +1,4 @@
 import os
-import stat
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable, Dict, Iterable, List, Optional, Sequence, Tuple
@@ -289,7 +288,7 @@ def apply_tuning_files(
     for name in names:
         path, content = targets[name], payloads[name]
         if content:
-            if observe_optional_text(adapter, path)[0] == content:
+            if adapter.observe_optional_text(path)[0] == content:
                 continue
             write_text(path, content)
             if name in SYSCTL_FILE_NAMES:
@@ -338,68 +337,16 @@ def files_disabling_ip_forward(adapter: SystemAdapter) -> Tuple[str, ...]:
     """
 
     found = []
-    seen_dirs = set()
-    for location in SYSCTL_CONFIG_LOCATIONS:
-        try:
-            if location.is_dir():
-                real = os.path.realpath(location)
-                if real in seen_dirs:  # /lib is often a link to /usr/lib
-                    continue
-                seen_dirs.add(real)
-                candidates = sorted(location.glob("*.conf"))
-            else:
-                candidates = [location]
-        except OSError:
-            continue
-        for path in candidates:
-            text, _error, _missing = observe_optional_text(adapter, path)
-            # The last assignment wins, whichever spelling it uses.
-            final = None
-            for key, value in _parse_sysctl_lines(text):
-                if key.lstrip("-").replace("/", ".") == "net.ipv4.ip_forward":
-                    final = value
-            if final is not None and final != "1":
-                found.append(str(path))
+    for path in adapter.expand_config_locations(SYSCTL_CONFIG_LOCATIONS):
+        text, _error, _missing = adapter.observe_optional_text(path)
+        # The last assignment wins, whichever spelling it uses.
+        final = None
+        for key, value in _parse_sysctl_lines(text):
+            if key.lstrip("-").replace("/", ".") == "net.ipv4.ip_forward":
+                final = value
+        if final is not None and final != "1":
+            found.append(str(path))
     return tuple(found)
-
-
-# These reads cover sysctl and modprobe files and /proc values, all a few
-# kilobytes at most. Some sit in directories another user's group may be able
-# to write, such as /usr/local/lib/sysctl.d, so a planted huge file must not
-# exhaust memory: past this length a file counts as unreadable.
-SYSTEM_FILE_MAX_CHARS = 1 << 20
-
-
-def observe_optional_text(adapter: SystemAdapter, path: Path) -> Tuple[str, str, bool]:
-    try:
-        path_stat = path.lstat()
-    except FileNotFoundError:
-        return "", "", True
-    except OSError as exc:
-        return "", f"{type(exc).__name__}: {exc}", False
-    if not stat.S_ISREG(path_stat.st_mode):
-        return "", f"refusing non-regular file: {path}", False
-    try:
-        text, opened_identity = adapter.read_text_stable_with_identity(path, max_chars=SYSTEM_FILE_MAX_CHARS)
-        initial_identity = (path_stat.st_dev, path_stat.st_ino)
-        if opened_identity != initial_identity:
-            raise OSError(f"file changed during read: {path}")
-        final_stat = path.lstat()
-        if (
-            (final_stat.st_dev, final_stat.st_ino) != initial_identity
-            or final_stat.st_size != path_stat.st_size
-            or final_stat.st_mtime_ns != path_stat.st_mtime_ns
-            or final_stat.st_ctime_ns != path_stat.st_ctime_ns
-        ):
-            raise OSError(f"file changed during read: {path}")
-        if not text.strip():
-            return "", "", True
-        return text, "", False
-    # The adapter raises OSError for anything wrong with the file itself, and
-    # a file that is not UTF-8 fails to decode; both make it unreadable.  Any
-    # other exception is a bug and must not be reported as a file problem.
-    except (OSError, UnicodeDecodeError) as exc:
-        return "", f"{type(exc).__name__}: {exc}", False
 
 
 def ip_forward_override_results(paths: Sequence[str]) -> List[DoctorResult]:

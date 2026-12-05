@@ -6,7 +6,7 @@ from types import SimpleNamespace
 
 from loha.config import normalize_mapping
 from loha.exceptions import ApplyError
-from loha.system import SystemAdapter
+from nft_fixtures import FakeHostFilesAdapter
 from loha.sysctl_readback import verify_managed_sysctl_values
 from loha.rp_filter_status import collect_rp_filter_status
 from loha.system_features import (
@@ -32,7 +32,7 @@ def _config(**updates):
     return normalize_mapping(values)
 
 
-class PolicyAdapter(SystemAdapter):
+class PolicyAdapter(FakeHostFilesAdapter):
     def __init__(self, values):
         self.values = dict(values)
         self.reads = []
@@ -130,7 +130,7 @@ class RpFilterPolicyTests(unittest.TestCase):
             report = collect_rp_filter_status(
                 paths,
                 config,
-                SystemAdapter(),
+                FakeHostFilesAdapter(),
                 runtime_paths=runtime_paths,
             )
 

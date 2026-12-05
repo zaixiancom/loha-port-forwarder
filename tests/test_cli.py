@@ -8,7 +8,7 @@ import subprocess
 import tempfile
 import unittest
 from argparse import Namespace
-from contextlib import redirect_stderr, redirect_stdout
+from contextlib import contextmanager, redirect_stderr, redirect_stdout
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
@@ -109,7 +109,7 @@ from loha.system_features import render_forwarding_sysctl_content
 from loha.rules import render_rules_text
 from loha.version import __version__
 from saved_state import commit_saved, holding, read_saved_state
-from nft_fixtures import LocalRoutesFromInterfaces, FakeNftProbe
+from nft_fixtures import FakeHostFiles, LocalRoutesFromInterfaces, FakeNftProbe
 from runtime_helpers import (
     SYSCTL_RELOAD,
     RuntimeAdapter,
@@ -121,7 +121,25 @@ from runtime_helpers import (
 from test_rules import rules_error_outputs
 
 
-class RecordingAdapter(LocalRoutesFromInterfaces):
+@contextmanager
+def _host_proc_sys(directory):
+    """Make the path methods that probe files see ``directory`` in place of /proc/sys."""
+
+    def redirected(name):
+        real = getattr(Path, name)
+
+        def method(path, *args, **kwargs):
+            if path.is_relative_to("/proc/sys"):
+                path = directory / path.relative_to("/proc/sys")
+            return real(path, *args, **kwargs)
+
+        return patch.object(Path, name, method)
+
+    with redirected("iterdir"), redirected("is_dir"), redirected("is_symlink"), redirected("lstat"):
+        yield
+
+
+class RecordingAdapter(FakeHostFiles, LocalRoutesFromInterfaces):
     def __init__(self):
         self.run_calls = []
         self.listeners = None
@@ -154,10 +172,15 @@ class RecordingAdapter(LocalRoutesFromInterfaces):
     def read_text(self, _path):
         return ""
 
-    def read_text_stable_with_identity(self, path, *, max_chars=None):
-        # Status reads would otherwise reach the host's /proc; these tests
-        # treat every such file as unreadable.
-        raise OSError(f"test adapter does not read {path}")
+    @property
+    def proc_sys(self):
+        rp_filter = self.rp_filter_value
+        return {
+            "net.ipv4.ip_forward": "1",
+            **{f"net.ipv4.conf.{name}.rp_filter": rp_filter for name in ("all", "default", *self.list_interfaces())},
+            "net.netfilter.nf_conntrack_max": self.conntrack_max,
+            "net.netfilter.nf_conntrack_buckets": self.conntrack_buckets,
+        }
 
     def nft_table_presence(self, family: str, table: str):
         return None
@@ -801,6 +824,26 @@ class CliTests(unittest.TestCase):
             outputs[name] = out.getvalue().replace(str(paths.etc_dir.parent), "<root>")
         return outputs
 
+    def test_list_and_config_show_do_not_depend_on_the_hosts_proc(self):
+        # A host with more interfaces than the adapter reports, with or without
+        # nf_conntrack loaded, must not change what list and config show print:
+        # they observe the system only through the injected adapter.
+        paths = self._paths()
+        self._write_config(paths, history_mode="on")
+        expected = self._list_and_show(paths)
+        for conntrack_loaded in (False, True):
+            with self.subTest(conntrack_loaded=conntrack_loaded), tempfile.TemporaryDirectory() as root:
+                proc_sys = Path(root)
+                for name in ("all", "default", "lo", "eth0", "docker0", "enP3p1s0"):
+                    make_directory(proc_sys / "net" / "ipv4" / "conf" / name)
+                    (proc_sys / "net" / "ipv4" / "conf" / name / "rp_filter").write_text("2\n", encoding="utf-8")
+                if conntrack_loaded:
+                    make_directory(proc_sys / "net" / "netfilter")
+                    for name, value in (("nf_conntrack_max", "65536"), ("nf_conntrack_buckets", "16384")):
+                        (proc_sys / "net" / "netfilter" / name).write_text(value + "\n", encoding="utf-8")
+                with _host_proc_sys(proc_sys):
+                    self.assertEqual(expected, self._list_and_show(paths))
+
     def test_fixed_mode_list_and_config_show_output_does_not_change(self):
         # Pinned before the dynamic listen mode got lines of its own: in the
         # fixed mode the text and JSON stay byte for byte as they were, except
@@ -837,12 +880,12 @@ class CliTests(unittest.TestCase):
         self.assertEqual(shown["control_plane"], listed["control_plane"])
         self.assertEqual("a7b6a5b1a0d93f691cff6bd2569e416eb210ec0e35a89e0364b653bb6c0e21f8", digest(listed), outputs["list_json"])
         self.assertEqual(
-            "4f5cb77ff009a3e19ffdd6bbbd7057e8405f96aed54e1352829107a54d87fe1e",
+            "fd3a8288dd51f84237eb593cd0e52f001fc941fbc68cc12c880881b646958346",
             hashlib.sha256(outputs["show"].encode()).hexdigest(),
             outputs["show"],
         )
         self.assertEqual(
-            "096fc98b22e07824ac0726d2a9604b04fedecafd17a31513e21b9d8c7bbe953f",
+            "c010ea93e5b7cd9f85a13f0b2774a01fda45c5572526c476c3dabed290024c83",
             digest(shown),
             outputs["show_json"],
         )
@@ -3972,7 +4015,7 @@ class CliTests(unittest.TestCase):
         with patch("loha.cli_settings_menu.cmd_conntrack_set", side_effect=fake_cmd), patch(
             "builtins.input",
             side_effect=["5", "1048577", "12000", "0"],
-        ):
+        ), system_adapter_for_commands(RecordingAdapter()):
             _menu_conntrack(paths, runtime)
         self.assertIs(paths, captured["paths"])
         self.assertEqual(12000, captured["max_value"])

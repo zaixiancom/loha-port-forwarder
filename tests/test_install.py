@@ -54,7 +54,7 @@ from loha.conntrack_status import collect_conntrack_status
 from loha.rp_filter_status import collect_rp_filter_status
 from loha.secure_fs import SHARED_FILE_MARKER, with_marker
 from saved_state import commit_saved, holding
-from nft_fixtures import LocalRoutesFromInterfaces, FakeNftProbe
+from nft_fixtures import FakeHostFiles, FakeHostFilesAdapter, LocalRoutesFromInterfaces, FakeNftProbe
 from runtime_helpers import (
     isolated_paths,
     other_install_markers,
@@ -88,7 +88,7 @@ class UninstallTestPaths(Paths):
         return self.etc_dir.parent / "modprobe.d/loha-conntrack.conf"
 
 
-class RecordingAdapter(LocalRoutesFromInterfaces, SystemAdapter):
+class RecordingAdapter(FakeHostFiles, LocalRoutesFromInterfaces, SystemAdapter):
     def __init__(self):
         self.run_calls = []
         self.systemctl_calls = []
@@ -1179,7 +1179,7 @@ class InstallTests(unittest.TestCase):
         runtime_paths["default"].write_text("0\n", encoding="utf-8")
         make_directory(runtime_paths["all"].parent)
         runtime_paths["all"].write_text("0\n", encoding="utf-8")
-        adapter = SystemAdapter()
+        adapter = FakeHostFilesAdapter()
         rpfilter_report = collect_rp_filter_status(paths, config, adapter, runtime_paths=runtime_paths)
         conntrack_report = collect_conntrack_status(paths, config, adapter, runtime_paths=runtime_paths)
 

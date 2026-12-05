@@ -11,7 +11,7 @@ from loha.config import normalize_mapping
 from loha.i18n import load_catalog
 from loha.models import RPFilterStatusReport
 from loha.secure_fs import write_shared_text_atomic
-from loha.system import SystemAdapter
+from nft_fixtures import FakeHostFilesAdapter
 from loha.conntrack_status import (
     ConntrackRuntimeState,
     collect_conntrack_status,
@@ -58,7 +58,7 @@ class SystemFeatureFileTests(unittest.TestCase):
         }
 
     def _adapter(self):
-        return SystemAdapter()
+        return FakeHostFilesAdapter()
 
     def _rp_filter_host(self, mode: str, runtime_values):
         temp = tempfile.TemporaryDirectory()
@@ -80,7 +80,7 @@ class SystemFeatureFileTests(unittest.TestCase):
                 "RP_FILTER_MODE": mode,
             }
         )
-        apply_tuning_files(paths, config, ("forwarding_sysctl",), adapter=SystemAdapter(), write_text=lambda path, text: path.write_text(text, encoding="utf-8"), remove_path=_remove)
+        apply_tuning_files(paths, config, ("forwarding_sysctl",), adapter=FakeHostFilesAdapter(), write_text=lambda path, text: path.write_text(text, encoding="utf-8"), remove_path=_remove)
         runtime_values = {"ip_forward": "1", **runtime_values}
         for name, value in runtime_values.items():
             path = runtime_paths.get(name, runtime_paths["conf_base"] / name / "rp_filter")
@@ -105,7 +105,7 @@ class SystemFeatureFileTests(unittest.TestCase):
             paths,
             config,
             ("forwarding_sysctl",),
-            adapter=SystemAdapter(),
+            adapter=FakeHostFilesAdapter(),
             write_text=lambda path, text: path.write_text(text, encoding="utf-8"),
             remove_path=_remove,
         )
@@ -135,7 +135,7 @@ class SystemFeatureFileTests(unittest.TestCase):
             paths,
             config,
             ("conntrack_sysctl", "conntrack_modprobe"),
-            adapter=SystemAdapter(),
+            adapter=FakeHostFilesAdapter(),
             write_text=lambda path, text: path.write_text(text, encoding="utf-8"),
             remove_path=lambda path: path.unlink() if path.exists() else None,
         )
@@ -169,7 +169,7 @@ class SystemFeatureFileTests(unittest.TestCase):
                 paths,
                 config,
                 ("forwarding_sysctl", "conntrack_sysctl", "conntrack_modprobe"),
-                adapter=SystemAdapter(),
+                adapter=FakeHostFilesAdapter(),
                 write_text=write_text,
                 remove_path=lambda path: path.unlink() if path.exists() else None,
             )
@@ -229,7 +229,7 @@ class SystemFeatureFileTests(unittest.TestCase):
             paths,
             config,
             ("forwarding_sysctl",),
-            adapter=SystemAdapter(),
+            adapter=FakeHostFilesAdapter(),
             write_text=lambda path, text: path.write_text(text, encoding="utf-8"),
             remove_path=_remove,
         )
@@ -275,7 +275,7 @@ class SystemFeatureFileTests(unittest.TestCase):
             paths,
             config,
             ("forwarding_sysctl",),
-            adapter=SystemAdapter(),
+            adapter=FakeHostFilesAdapter(),
             write_text=lambda path, text: path.write_text(text, encoding="utf-8"),
             remove_path=_remove,
         )
@@ -317,7 +317,7 @@ class SystemFeatureFileTests(unittest.TestCase):
             paths,
             config,
             ("forwarding_sysctl",),
-            adapter=SystemAdapter(),
+            adapter=FakeHostFilesAdapter(),
             write_text=lambda path, text: path.write_text(text, encoding="utf-8"),
             remove_path=_remove,
         )
@@ -405,7 +405,7 @@ class SystemFeatureFileTests(unittest.TestCase):
         # System mode writes no file; this one is a leftover that cannot be read.
         paths.forwarding_sysctl.write_text("net.ipv4.conf.eth0.rp_filter = 2\n", encoding="utf-8")
 
-        class BrokenFileAdapter(SystemAdapter):
+        class BrokenFileAdapter(FakeHostFilesAdapter):
             def read_text_stable_with_identity(self, path, **kwargs):
                 if path == paths.forwarding_sysctl:
                     raise PermissionError("denied")
@@ -450,7 +450,7 @@ class SystemFeatureFileTests(unittest.TestCase):
                 "RP_FILTER_MODE": "loose_scoped",
             }
         )
-        apply_tuning_files(paths, config, ("forwarding_sysctl",), adapter=SystemAdapter(), write_text=lambda path, text: path.write_text(text, encoding="utf-8"), remove_path=_remove)
+        apply_tuning_files(paths, config, ("forwarding_sysctl",), adapter=FakeHostFilesAdapter(), write_text=lambda path, text: path.write_text(text, encoding="utf-8"), remove_path=_remove)
         for relative, value in (("ip_forward", "1"), ("default", "0"), ("all", "0")):
             make_directory(runtime_paths[relative].parent)
             runtime_paths[relative].write_text(value + "\n", encoding="utf-8")
@@ -537,7 +537,7 @@ class SystemFeatureFileTests(unittest.TestCase):
             paths,
             config,
             ("forwarding_sysctl",),
-            adapter=SystemAdapter(),
+            adapter=FakeHostFilesAdapter(),
             write_text=lambda path, text: path.write_text(text, encoding="utf-8"),
             remove_path=_remove,
         )
@@ -571,7 +571,7 @@ class SystemFeatureFileTests(unittest.TestCase):
             }
         )
 
-        class BrokenFileAdapter(SystemAdapter):
+        class BrokenFileAdapter(FakeHostFilesAdapter):
             def read_text_stable_with_identity(self, path, **kwargs):
                 if path == paths.forwarding_sysctl:
                     raise PermissionError("denied")
@@ -605,7 +605,7 @@ class SystemFeatureFileTests(unittest.TestCase):
             }
         )
 
-        class RecordingAdapter(SystemAdapter):
+        class RecordingAdapter(FakeHostFilesAdapter):
             def __init__(self):
                 self.read_paths = []
 
@@ -640,7 +640,7 @@ class SystemFeatureFileTests(unittest.TestCase):
             }
         )
 
-        class RecordingAdapter(SystemAdapter):
+        class RecordingAdapter(FakeHostFilesAdapter):
             def __init__(self):
                 self.read_paths = []
 
@@ -671,7 +671,7 @@ class SystemFeatureFileTests(unittest.TestCase):
             }
         )
 
-        class RaceAdapter(SystemAdapter):
+        class RaceAdapter(FakeHostFilesAdapter):
             def read_text(self, path):
                 raise AssertionError("unstable path reader was used")
 
@@ -700,7 +700,7 @@ class SystemFeatureFileTests(unittest.TestCase):
             }
         )
 
-        class RaceAdapter(SystemAdapter):
+        class RaceAdapter(FakeHostFilesAdapter):
             def read_text(self, path):
                 raise AssertionError("unstable path reader was used")
 
@@ -731,7 +731,7 @@ class SystemFeatureFileTests(unittest.TestCase):
             }
         )
 
-        class RaceAdapter(SystemAdapter):
+        class RaceAdapter(FakeHostFilesAdapter):
             def read_text_stable_with_identity(self, path, **kwargs):
                 path.unlink()
                 path.write_text(replacement.read_text(encoding="utf-8"), encoding="utf-8")
@@ -757,7 +757,7 @@ class SystemFeatureFileTests(unittest.TestCase):
             }
         )
 
-        class RaceAdapter(SystemAdapter):
+        class RaceAdapter(FakeHostFilesAdapter):
             def read_text_stable_with_identity(self, path, **kwargs):
                 path.rename(saved)
                 path.write_text("net.ipv4.ip_forward = 0\n", encoding="utf-8")
@@ -786,7 +786,7 @@ class SystemFeatureFileTests(unittest.TestCase):
                 "RP_FILTER_MODE": "loose_scoped",
             }
         )
-        apply_tuning_files(paths, config, ("forwarding_sysctl",), adapter=SystemAdapter(), write_text=lambda path, text: path.write_text(text, encoding="utf-8"), remove_path=_remove)
+        apply_tuning_files(paths, config, ("forwarding_sysctl",), adapter=FakeHostFilesAdapter(), write_text=lambda path, text: path.write_text(text, encoding="utf-8"), remove_path=_remove)
         for relative, value in (("ip_forward", "1"), ("default", "0"), ("all", "0")):
             make_directory(runtime_paths[relative].parent)
             runtime_paths[relative].write_text(value + "\n", encoding="utf-8")
@@ -796,7 +796,7 @@ class SystemFeatureFileTests(unittest.TestCase):
             (runtime_paths["conf_base"] / iface / "rp_filter").write_text("2\n", encoding="utf-8")
         (runtime_paths["conf_base"] / "eth9" / "rp_filter").write_text("0\n", encoding="utf-8")
 
-        class BrokenUnmanagedAdapter(SystemAdapter):
+        class BrokenUnmanagedAdapter(FakeHostFilesAdapter):
             def read_text_stable_with_identity(self, path, **kwargs):
                 if path == runtime_paths["conf_base"] / "eth9" / "rp_filter":
                     raise PermissionError("eth9 denied")
@@ -825,7 +825,7 @@ class SystemFeatureFileTests(unittest.TestCase):
                 "RP_FILTER_MODE": "loose_scoped",
             }
         )
-        apply_tuning_files(paths, config, ("forwarding_sysctl",), adapter=SystemAdapter(), write_text=lambda path, text: path.write_text(text, encoding="utf-8"), remove_path=_remove)
+        apply_tuning_files(paths, config, ("forwarding_sysctl",), adapter=FakeHostFilesAdapter(), write_text=lambda path, text: path.write_text(text, encoding="utf-8"), remove_path=_remove)
         make_directory(runtime_paths["default"].parent)
         runtime_paths["default"].write_text("0\n", encoding="utf-8")
         make_directory(runtime_paths["all"].parent)
@@ -837,7 +837,7 @@ class SystemFeatureFileTests(unittest.TestCase):
             make_directory(iface_path.parent)
             iface_path.write_text("2\n", encoding="utf-8")
 
-        class BrokenForwardingAdapter(SystemAdapter):
+        class BrokenForwardingAdapter(FakeHostFilesAdapter):
             def read_text_stable_with_identity(self, path, **kwargs):
                 if path == runtime_paths["ip_forward"]:
                     raise PermissionError("ip_forward denied")
@@ -864,7 +864,7 @@ class SystemFeatureFileTests(unittest.TestCase):
                 "RP_FILTER_MODE": "loose_scoped",
             }
         )
-        apply_tuning_files(paths, config, ("forwarding_sysctl",), adapter=SystemAdapter(), write_text=lambda path, text: path.write_text(text, encoding="utf-8"), remove_path=_remove)
+        apply_tuning_files(paths, config, ("forwarding_sysctl",), adapter=FakeHostFilesAdapter(), write_text=lambda path, text: path.write_text(text, encoding="utf-8"), remove_path=_remove)
         make_directory(runtime_paths["all"].parent)
         runtime_paths["all"].write_text("0\n", encoding="utf-8")
         for iface in ("eth0", "eth1", "eth9"):
@@ -894,7 +894,7 @@ class SystemFeatureFileTests(unittest.TestCase):
                 "RP_FILTER_MODE": "loose_scoped",
             }
         )
-        apply_tuning_files(paths, config, ("forwarding_sysctl",), adapter=SystemAdapter(), write_text=lambda path, text: path.write_text(text, encoding="utf-8"), remove_path=_remove)
+        apply_tuning_files(paths, config, ("forwarding_sysctl",), adapter=FakeHostFilesAdapter(), write_text=lambda path, text: path.write_text(text, encoding="utf-8"), remove_path=_remove)
         for relative, value in (("ip_forward", "1"), ("default", "0"), ("all", "0")):
             make_directory(runtime_paths[relative].parent)
             runtime_paths[relative].write_text(value + "\n", encoding="utf-8")
@@ -956,7 +956,7 @@ class SystemFeatureFileTests(unittest.TestCase):
             paths,
             config,
             ("conntrack_sysctl", "conntrack_modprobe"),
-            adapter=SystemAdapter(),
+            adapter=FakeHostFilesAdapter(),
             write_text=lambda path, text: path.write_text(text, encoding="utf-8"),
             remove_path=lambda path: path.unlink() if path.exists() else None,
         )
@@ -995,7 +995,7 @@ class SystemFeatureFileTests(unittest.TestCase):
                 "CONNTRACK_MODE": mode,
             }
         )
-        apply_tuning_files(paths, config, ("conntrack_sysctl", "conntrack_modprobe"), adapter=SystemAdapter(), write_text=lambda path, text: path.write_text(text, encoding="utf-8"), remove_path=_remove)
+        apply_tuning_files(paths, config, ("conntrack_sysctl", "conntrack_modprobe"), adapter=FakeHostFilesAdapter(), write_text=lambda path, text: path.write_text(text, encoding="utf-8"), remove_path=_remove)
         for name, value in runtime_values.items():
             make_directory(runtime_paths[name].parent)
             runtime_paths[name].write_text(value + "\n", encoding="utf-8")
@@ -1076,7 +1076,7 @@ class SystemFeatureFileTests(unittest.TestCase):
             "loose_scoped", {"all": "0", "default": "0", "eth0": "2", "eth1": "2"}
         )
 
-        class BuggyAdapter(SystemAdapter):
+        class BuggyAdapter(FakeHostFilesAdapter):
             def read_text_stable_with_identity(self, path, **kwargs):
                 raise RuntimeError("adapter bug")
 

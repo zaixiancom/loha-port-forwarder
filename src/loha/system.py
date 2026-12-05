@@ -125,6 +125,13 @@ def nft_table_missing(detail: str) -> bool:
     )
 
 
+# These reads cover sysctl and modprobe files and /proc values, all a few
+# kilobytes at most. Some sit in directories another user's group may be able
+# to write, such as /usr/local/lib/sysctl.d, so a planted huge file must not
+# exhaust memory: past this length a file counts as unreadable.
+SYSTEM_FILE_MAX_CHARS = 1 << 20
+
+
 class SystemAdapter:
     def command_exists(self, name: str) -> bool:
         raise NotImplementedError
@@ -211,6 +218,28 @@ class SystemAdapter:
         finally:
             if fd >= 0:
                 os.close(fd)
+
+    def observe_optional_text(self, path: Path) -> Tuple[str, str, bool]:
+        """Read a small system file as (text, error, missing).
+
+        A missing or blank file is missing. A file that is not a regular file,
+        is longer than SYSTEM_FILE_MAX_CHARS, is not UTF-8 or changes while it
+        is read gives an error instead.
+        """
+        raise NotImplementedError
+
+    def subdirectory_names(self, path: Path) -> Tuple[str, ...]:
+        """Name the directories in ``path``, not counting symbolic links; OSError when it cannot be listed."""
+        raise NotImplementedError
+
+    def expand_config_locations(self, locations: Sequence[Path]) -> Tuple[Path, ...]:
+        """List the files ``locations`` name, in order.
+
+        A directory stands for its ``*.conf`` files, sorted, and is skipped when
+        a link already led to it (/lib is often a link to /usr/lib); any other
+        location stands for itself. A location that cannot be examined is skipped.
+        """
+        raise NotImplementedError
 
     def read_sysctl_value(
         self,
@@ -436,6 +465,57 @@ class SubprocessSystemAdapter(SystemAdapter):
         if result.returncode != 0:
             stderr = result.stderr.strip() or result.stdout.strip() or "nft apply failed"
             raise ApplyError(stderr)
+
+    def observe_optional_text(self, path: Path) -> Tuple[str, str, bool]:
+        try:
+            path_stat = path.lstat()
+        except FileNotFoundError:
+            return "", "", True
+        except OSError as exc:
+            return "", f"{type(exc).__name__}: {exc}", False
+        if not stat.S_ISREG(path_stat.st_mode):
+            return "", f"refusing non-regular file: {path}", False
+        try:
+            text, opened_identity = self.read_text_stable_with_identity(path, max_chars=SYSTEM_FILE_MAX_CHARS)
+            initial_identity = (path_stat.st_dev, path_stat.st_ino)
+            if opened_identity != initial_identity:
+                raise OSError(f"file changed during read: {path}")
+            final_stat = path.lstat()
+            if (
+                (final_stat.st_dev, final_stat.st_ino) != initial_identity
+                or final_stat.st_size != path_stat.st_size
+                or final_stat.st_mtime_ns != path_stat.st_mtime_ns
+                or final_stat.st_ctime_ns != path_stat.st_ctime_ns
+            ):
+                raise OSError(f"file changed during read: {path}")
+            if not text.strip():
+                return "", "", True
+            return text, "", False
+        # The read raises OSError for anything wrong with the file itself, and
+        # a file that is not UTF-8 fails to decode; both make it unreadable.  Any
+        # other exception is a bug and must not be reported as a file problem.
+        except (OSError, UnicodeDecodeError) as exc:
+            return "", f"{type(exc).__name__}: {exc}", False
+
+    def subdirectory_names(self, path: Path) -> Tuple[str, ...]:
+        return tuple(entry.name for entry in path.iterdir() if entry.is_dir() and not entry.is_symlink())
+
+    def expand_config_locations(self, locations: Sequence[Path]) -> Tuple[Path, ...]:
+        found: List[Path] = []
+        seen_dirs = set()
+        for location in locations:
+            try:
+                if location.is_dir():
+                    real = os.path.realpath(location)
+                    if real in seen_dirs:
+                        continue
+                    seen_dirs.add(real)
+                    found.extend(sorted(location.glob("*.conf")))
+                else:
+                    found.append(location)
+            except OSError:
+                continue
+        return tuple(found)
 
     def scan_listeners(self) -> Optional[Set[Tuple[str, int, str]]]:
         """Each (proto, port, IPv4 address) a local socket receives on; None when ss cannot be read.

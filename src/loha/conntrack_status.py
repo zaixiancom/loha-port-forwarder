@@ -10,7 +10,6 @@ from .system_features import (
     CONNTRACK_BUCKETS_KEY,
     CONNTRACK_MAX_KEY,
     build_sysctl_policy,
-    observe_optional_text,
     system_feature_file_payloads,
 )
 
@@ -118,7 +117,7 @@ def describe_conntrack_runtime(
 def _read_runtime_value(
     adapter: SystemAdapter, path: Path, name: str, read_errors: Dict[str, str]
 ) -> str:
-    value, error, missing = observe_optional_text(adapter, path)
+    value, error, missing = adapter.observe_optional_text(path)
     if error:
         read_errors[name] = error
     elif missing:
@@ -165,8 +164,8 @@ def collect_conntrack_status(
     expected_sysctl_content = payloads["conntrack_sysctl"]
     expected_modprobe_content = payloads["conntrack_modprobe"]
 
-    sysctl_text, sysctl_read_error, sysctl_missing = observe_optional_text(adapter, paths.conntrack_sysctl)
-    modprobe_text, modprobe_read_error, modprobe_missing = observe_optional_text(adapter, paths.conntrack_modprobe)
+    sysctl_text, sysctl_read_error, sysctl_missing = adapter.observe_optional_text(paths.conntrack_sysctl)
+    modprobe_text, modprobe_read_error, modprobe_missing = adapter.observe_optional_text(paths.conntrack_modprobe)
     runtime_read_errors: Dict[str, str] = {}
     runtime_max = _read_runtime_value(
         adapter, runtime_paths.get("max", Path("/proc/sys/net/netfilter/nf_conntrack_max")), "max", runtime_read_errors

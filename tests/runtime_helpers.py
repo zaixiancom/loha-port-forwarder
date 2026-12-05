@@ -24,7 +24,9 @@ from loha.system import SystemAdapter
 from loha.system_features import build_sysctl_policy, sysctl_key_to_runtime_name
 from test_loader import FakeAdapter
 from nft_fixtures import (
+    FakeHostFiles,
     LocalRoutesFromInterfaces,
+    UnexpectedSystemAccess,
     FakeNftProbe,
     nft_table_document,
     simulate_nft_listing_from_desired,
@@ -226,10 +228,6 @@ def isolated_paths(test: unittest.TestCase) -> IsolatedPaths:
     )
 
 
-class UnexpectedSystemAccess(BaseException):
-    """A BaseException, so the product's ``except Exception`` handlers cannot swallow it."""
-
-
 def guard_system_adapter(test: unittest.TestCase) -> None:
     """Fail ``test`` if CLI code uses a system adapter the test did not inject.
 
@@ -336,6 +334,10 @@ class RuntimeAdapter(FakeAdapter):
     def read_sysctl_value(self, key, *, timeout_seconds=None):
         return self.values.get(key, "0")
 
+    @property
+    def proc_sys(self):
+        return self.values
+
     def nft_apply(self, ruleset, *, check_only=False):
         super().nft_apply(ruleset, check_only=check_only)
         if not check_only and "table ip loha_port_forwarder {" in ruleset:
@@ -382,7 +384,7 @@ class RuntimeAdapter(FakeAdapter):
             self.values["net.ipv4.ip_forward"] = "0"
 
 
-class FakeSmokeAdapter(LocalRoutesFromInterfaces, SystemAdapter):
+class FakeSmokeAdapter(FakeHostFiles, LocalRoutesFromInterfaces, SystemAdapter):
     def __init__(self, paths):
         self.paths = paths
         self.run_calls = []
@@ -510,20 +512,15 @@ class FakeSmokeAdapter(LocalRoutesFromInterfaces, SystemAdapter):
     def scan_listeners(self):
         return set()
 
-    def read_text(self, path: Path) -> str:
-        proc_map = {
-            "/proc/sys/net/ipv4/ip_forward": "1\n",
-            "/proc/sys/net/ipv4/conf/default/rp_filter": "0\n",
-            "/proc/sys/net/ipv4/conf/all/rp_filter": "0\n",
-            "/proc/sys/net/ipv4/conf/eth0/rp_filter": "0\n",
-            "/proc/sys/net/ipv4/conf/eth1/rp_filter": "0\n",
-            "/proc/sys/net/netfilter/nf_conntrack_max": "262144\n",
-            "/proc/sys/net/netfilter/nf_conntrack_buckets": "2048\n",
-        }
-        mapped = proc_map.get(str(path))
-        if mapped is not None:
-            return mapped
-        return super().read_text(path)
+    proc_sys = {
+        "net.ipv4.ip_forward": "1",
+        "net.ipv4.conf.default.rp_filter": "0",
+        "net.ipv4.conf.all.rp_filter": "0",
+        "net.ipv4.conf.eth0.rp_filter": "0",
+        "net.ipv4.conf.eth1.rp_filter": "0",
+        "net.netfilter.nf_conntrack_max": "262144",
+        "net.netfilter.nf_conntrack_buckets": "2048",
+    }
 
     def read_sysctl_value(self, key: str, *, timeout_seconds=None) -> str:
         values = {

@@ -19,7 +19,7 @@ from loha.models import ConntrackStatusReport, ControlPlaneStatus, Paths, RPFilt
 from loha.nft_semantics import NftDriftRecord, serialize_nft_drift_record
 from loha.rules import parse_rules_text, render_rules_text
 from loha.secure_fs import write_private_text_atomic
-from nft_fixtures import LocalRoutesFromInterfaces, FakeNftProbe
+from nft_fixtures import FakeHostFiles, LocalRoutesFromInterfaces, FakeNftProbe
 from loha.system import SystemAdapter
 from runtime_helpers import make_directory, other_install_markers
 
@@ -42,7 +42,7 @@ def fixture_document() -> str:
     return (Path(__file__).resolve().parent / "fixtures" / "doctor-listing-general.json").read_text()
 
 
-class FakeDoctorAdapter(LocalRoutesFromInterfaces, SystemAdapter):
+class FakeDoctorAdapter(FakeHostFiles, LocalRoutesFromInterfaces, SystemAdapter):
     def __init__(
         self,
         *,

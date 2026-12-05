@@ -135,13 +135,9 @@ class FakeHost(FakeSmokeAdapter):
     def read_sysctl_value(self, key, *, timeout_seconds=None):
         return self.values.get(key, "0")
 
-    def read_text(self, path):
-        text = str(path)
-        if text.startswith("/proc/sys/"):
-            key = text[len("/proc/sys/"):].replace("/", ".")
-            if key in self.values:
-                return self.values[key] + "\n"
-        return super().read_text(path)
+    @property
+    def proc_sys(self):
+        return self.values
 
     def nft_apply_with_evidence(self, ruleset, *, timeout_seconds=30.0):
         self.applied_rulesets.append(ruleset)

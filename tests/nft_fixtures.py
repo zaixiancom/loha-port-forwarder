@@ -1,6 +1,62 @@
-"""Canonical fake nft table documents shared by runtime adapters."""
+"""Canonical fake nft table documents shared by runtime adapters, and the fake host they run on."""
 
 import json
+import tempfile
+from pathlib import Path
+
+from loha.system import SubprocessSystemAdapter, SystemAdapter
+
+
+class UnexpectedSystemAccess(BaseException):
+    """A BaseException, so the product's ``except Exception`` handlers cannot swallow it."""
+
+
+_PROC_SYS = Path("/proc/sys")
+
+
+class FakeHostFiles:
+    """The host files a system adapter double shows, so no test result depends on the host's.
+
+    A path under the test run's temporary directory belongs to the test and is
+    read for real.  Under /proc/sys only the dotted keys in ``proc_sys`` exist,
+    and a directory holds the next part of each key below it.  The fake host
+    has no sysctl configuration files; any other host path is refused.
+    """
+
+    proc_sys: dict = {}
+
+    def observe_optional_text(self, path):
+        if _test_owned(path):
+            return SubprocessSystemAdapter.observe_optional_text(self, path)
+        value = self.proc_sys.get(".".join(_proc_sys_parts(path)))
+        return ("", "", True) if value is None else (value + "\n", "", False)
+
+    def read_text_stable_with_identity(self, path, **kwargs):
+        return SystemAdapter.read_text_stable_with_identity(self, path, **kwargs)
+
+    def subdirectory_names(self, path):
+        if _test_owned(path):
+            return SubprocessSystemAdapter.subdirectory_names(self, path)
+        parts = list(_proc_sys_parts(path))
+        keys = [key.split(".") for key in self.proc_sys]
+        return tuple(dict.fromkeys(key[len(parts)] for key in keys if len(key) > len(parts) + 1 and key[: len(parts)] == parts))
+
+    def expand_config_locations(self, locations):
+        return SubprocessSystemAdapter.expand_config_locations(self, [path for path in locations if _test_owned(path)])
+
+
+class FakeHostFilesAdapter(FakeHostFiles, SystemAdapter):
+    """An adapter that only reads files, from the fake host."""
+
+
+def _test_owned(path):
+    return Path(path).is_relative_to(tempfile.gettempdir())
+
+
+def _proc_sys_parts(path):
+    if not path.is_relative_to(_PROC_SYS):
+        raise UnexpectedSystemAccess(f"the fake host has no {path}")
+    return path.relative_to(_PROC_SYS).parts
 
 
 class LocalRoutesFromInterfaces:

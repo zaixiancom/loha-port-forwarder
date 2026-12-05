@@ -10,7 +10,7 @@ from loha.config import normalize_mapping, render_canonical_text
 from loha.exceptions import ApplyError
 from loha.i18n import build_runtime_i18n, resolve_locale_directory, runtime_template
 from loha.models import Paths
-from loha.system import SystemAdapter
+from nft_fixtures import FakeHostFilesAdapter
 from loha.system_apply import sync_system_features
 from loha.sysctl_readback import verify_managed_sysctl_values
 from loha.conntrack_status import collect_conntrack_status, conntrack_doctor_results
@@ -42,7 +42,7 @@ class TuningPaths(Paths):
         return self.etc_dir.parent / "modprobe.d/loha-conntrack.conf"
 
 
-class PolicyAdapter(SystemAdapter):
+class PolicyAdapter(FakeHostFilesAdapter):
     def __init__(self):
         self.run_calls = []
         self.reads = []
@@ -90,7 +90,7 @@ class SysctlConsumerTests(unittest.TestCase):
                 paths,
                 original,
                 ("forwarding_sysctl",),
-                adapter=SystemAdapter(),
+                adapter=FakeHostFilesAdapter(),
                 write_text=lambda path, text: _write(path, text),
                 remove_path=lambda path: path.unlink(missing_ok=True),
             )
@@ -171,7 +171,7 @@ class SysctlConsumerTests(unittest.TestCase):
                 paths,
                 config,
                 ("forwarding_sysctl", "conntrack_sysctl", "conntrack_modprobe"),
-                adapter=SystemAdapter(),
+                adapter=FakeHostFilesAdapter(),
                 write_text=lambda path, text: _write(path, text),
                 remove_path=lambda path: path.unlink(missing_ok=True),
             )
@@ -348,7 +348,7 @@ class SysctlConsumerTests(unittest.TestCase):
                 paths,
                 config,
                 ("forwarding_sysctl",),
-                adapter=SystemAdapter(),
+                adapter=FakeHostFilesAdapter(),
                 write_text=lambda path, text: _write(path, text),
                 remove_path=lambda path: path.unlink(missing_ok=True),
             )
@@ -367,7 +367,7 @@ class SysctlConsumerTests(unittest.TestCase):
                 _write(conf_base / iface / "rp_filter", "1\n")
 
             mismatch = collect_rp_filter_status(
-                paths, config, SystemAdapter(), runtime_paths=runtime_paths
+                paths, config, FakeHostFilesAdapter(), runtime_paths=runtime_paths
             )
             mismatch_results = rp_filter_doctor_results(mismatch)
             self.assertEqual("mismatch", mismatch.runtime_target_state)
@@ -378,7 +378,7 @@ class SysctlConsumerTests(unittest.TestCase):
 
             runtime_paths["all"].unlink()
             unknown = collect_rp_filter_status(
-                paths, config, SystemAdapter(), runtime_paths=runtime_paths
+                paths, config, FakeHostFilesAdapter(), runtime_paths=runtime_paths
             )
             unknown_results = rp_filter_doctor_results(unknown)
             self.assertEqual("unavailable", unknown.runtime_target_state)
@@ -394,7 +394,7 @@ class SysctlConsumerTests(unittest.TestCase):
                 paths,
                 config,
                 ("conntrack_sysctl", "conntrack_modprobe"),
-                adapter=SystemAdapter(),
+                adapter=FakeHostFilesAdapter(),
                 write_text=lambda path, text: _write(path, text),
                 remove_path=lambda path: path.unlink(missing_ok=True),
             )
@@ -406,7 +406,7 @@ class SysctlConsumerTests(unittest.TestCase):
             report = collect_conntrack_status(
                 paths,
                 config,
-                SystemAdapter(),
+                FakeHostFilesAdapter(),
                 runtime_paths={"max": max_path, "buckets": buckets_path},
             )
             results = conntrack_doctor_results(report)
@@ -442,7 +442,7 @@ class SysctlConsumerTests(unittest.TestCase):
                     paths,
                     config,
                     ("conntrack_sysctl", "conntrack_modprobe"),
-                    adapter=SystemAdapter(),
+                    adapter=FakeHostFilesAdapter(),
                     write_text=lambda path, text: _write(path, text),
                     remove_path=lambda path: path.unlink(missing_ok=True),
                 )
@@ -452,7 +452,7 @@ class SysctlConsumerTests(unittest.TestCase):
                 report = collect_conntrack_status(
                     paths,
                     config,
-                    SystemAdapter(),
+                    FakeHostFilesAdapter(),
                     runtime_paths={"max": runtime_root / "nf_conntrack_max", "buckets": runtime_root / "nf_conntrack_buckets"},
                 )
                 self.assertEqual("runtime_unavailable", report.runtime_state)

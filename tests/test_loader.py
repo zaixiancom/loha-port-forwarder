@@ -17,10 +17,10 @@ from loha.rules import parse_rules_text, render_rules_text
 from loha.system import SystemAdapter
 from loha.config import normalize_mapping
 from saved_state import commit_saved, read_saved_state
-from nft_fixtures import LocalRoutesFromInterfaces, FakeNftProbe, nft_table_document
+from nft_fixtures import FakeHostFiles, LocalRoutesFromInterfaces, FakeNftProbe, nft_table_document
 
 
-class FakeAdapter(LocalRoutesFromInterfaces, SystemAdapter):
+class FakeAdapter(FakeHostFiles, LocalRoutesFromInterfaces, SystemAdapter):
     def __init__(self, *, destroy_supported=False):
         self.applied = []
         self.ifaces = ("eth0", "eth1", "br0")

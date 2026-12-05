@@ -9,7 +9,6 @@ from .system_features import (
     SysctlKey,
     SysctlPolicy,
     build_sysctl_policy,
-    observe_optional_text,
     parse_sysctl_key_name,
     parse_sysctl_text,
     rp_filter_key,
@@ -246,7 +245,7 @@ def _read_runtime_value(
 ) -> str:
     """Read one /proc value, recording under name why it is unavailable."""
 
-    value, error, missing = observe_optional_text(adapter, path)
+    value, error, missing = adapter.observe_optional_text(path)
     if error:
         read_errors[name] = error
     elif missing:
@@ -254,17 +253,16 @@ def _read_runtime_value(
     return value.strip()
 
 
-def _unmanaged_interface_names(conf_base: Path, target_ifaces: Tuple[str, ...]) -> Tuple[Tuple[str, ...], str]:
+def _unmanaged_interface_names(
+    adapter: SystemAdapter, conf_base: Path, target_ifaces: Tuple[str, ...]
+) -> Tuple[Tuple[str, ...], str]:
     """List the interfaces LOHA does not manage, or the error that hid them."""
 
     try:
-        return tuple(
-            path.name
-            for path in conf_base.iterdir()
-            if path.is_dir() and not path.is_symlink() and path.name not in {"all", "default", *target_ifaces}
-        ), ""
+        names = adapter.subdirectory_names(conf_base)
     except OSError as exc:
         return (), f"{type(exc).__name__}: {exc}"
+    return tuple(name for name in names if name not in {"all", "default", *target_ifaces}), ""
 
 
 def _unmanaged_state(
@@ -343,7 +341,7 @@ def _observed_target_ifaces(config: CanonicalConfig, policy: SysctlPolicy) -> Tu
 def _read_rp_filter_file(adapter: SystemAdapter, path: Path) -> Tuple[str, str, bool, str]:
     """Return LOHA's rp_filter file text, read error, presence and detected mode."""
 
-    text, read_error, missing = observe_optional_text(adapter, path)
+    text, read_error, missing = adapter.observe_optional_text(path)
     if read_error:
         return text, read_error, not missing, "read_error"
     if missing:
@@ -394,7 +392,7 @@ def collect_rp_filter_status(
     runtime_unmanaged_values = {
         name: value for name, value in (("all", runtime_all_value), ("default", runtime_default_value)) if value
     }
-    unmanaged_iface_names, enumeration_error = _unmanaged_interface_names(conf_base, target_ifaces)
+    unmanaged_iface_names, enumeration_error = _unmanaged_interface_names(adapter, conf_base, target_ifaces)
     for iface in sorted(unmanaged_iface_names):
         value = _read_runtime_value(adapter, conf_base / iface / "rp_filter", iface, errors, missing)
         if value:
